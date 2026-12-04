@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Vite / tooling caches
+.vite/
+.cache/
+coverage/
+
+# OS / editor / logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Local env (never commit secrets)
+.env
+.env.*
+!.env.example

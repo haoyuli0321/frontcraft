@@ -1,0 +1,106 @@
+# frontcraft — llms.txt
+
+Paste this whole file into a web AI, then describe the page to build.
+Stack: React 19 + TypeScript + Vite + Tailwind CSS v4 unless the user says otherwise.
+Every line below is a rule or a number. Follow it literally. Full text lives in the index at the end.
+
+## 0. Build order (do not reorder)
+
+1. Detect the Tailwind major version first (see §2.1), then write the token file (`tokens.css` or the project's equivalent). Never write a component before its tokens exist.
+2. Read `rules/design-tokens.md` and `rules/anti-slop.md` in full. Read `rules/primitives.md` before any dialog, menu, select, tooltip, or popover. Read `rules/aesthetic-presets.md` and pick exactly one preset before writing tokens: Precision SaaS (dense console/data product), Editorial Warm (brand/editorial landing), Dark Technical (developer tool / dark console). P0: never let different categories collapse into one "white background + blue button" template.
+3. Load exactly one scenario skill: landing page → `skills/landing-page/SKILL.md`; dense product UI → `skills/saas-dashboard/SKILL.md`; motion → `skills/micro-interactions/SKILL.md`.
+4. Copy the Good form from `patterns/`; do not invent a layout a pattern covers.
+5. Build, type-check, then run `skills/self-check/SKILL.md` (§5). Max 3 fix rounds. A page that fails a check is not done.
+
+## 1. Anti-slop bans (S01–S22, full text: `rules/anti-slop.md`)
+
+- S01: No purple/blue gradient wash as a page or hero background. One solid surface token per section (`bg-background`, alternate `bg-muted`); accent on one element per viewport only.
+- S02: No emoji as icons or bullets. Use one inline SVG per item, 16px (`h-4 w-4`) or 20px (`h-5 w-5`), `stroke="currentColor"`, `strokeWidth={2}`, `aria-hidden="true"`.
+- S03: Max 1 card grid per page. Other sections use a 2-column split, `<dl>`, `<table>`, or `<ol>` from `patterns/layouts.md`; adjacent sections differ in at least 2 of: column count, alignment, background token, content type.
+- S04: Max 1 ALL-CAPS label per page, hero only, ≤ 3 words, `text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground`. Section headings use size and weight only.
+- S05: Buttons use `rounded-md` (6px). `rounded-full` only for status labels/tags (`h-6 px-2 text-xs`), avatars, icon-only circular buttons, toggle thumbs.
+- S06: No nested cards. Inside a card use `border-t border-border` rows, `divide-y divide-border` lists, or a `bg-muted` inset (`rounded-md bg-muted p-4`, no border).
+- S07: Every displayed number names its source and date in the same section (e.g. "Source: billing records, Jan–Dec 2025"). Counters animate only a value from props or fetched data, never a count-up on a hard-coded literal.
+- S08: No generic centred hero (huge centred heading + subtext + two buttons + screenshot below). Pick exactly one hero structure from `patterns/layouts.md`.
+- S09: Record exactly 2 font families + 1 mono in `tokens.css` (`--font-display`, `--font-sans`, `--font-mono`), each with a role comment. Display headings: `tracking-[-0.02em]` at 28–40px, `tracking-[-0.03em]` at 48–64px.
+- S10: Contrast is computed, never asserted. Normal text ≥ 4.5:1, large text (≥ 24px, or ≥ 18.66px bold) ≥ 3:1, non-text (borders, focus indicators, icons) ≥ 3:1, placeholder text ≥ 4.5:1. 4.49:1 fails.
+- S11: Vertical rhythm by content weight: hero `py-16 md:py-24`; standard section `py-12 md:py-16`; dense section `py-8 md:py-12`; footer `py-8`. Max 1 centred section per page, and it must be the shortest section.
+- S12: Resting cards use `border border-border bg-card` and no shadow. `shadow-sm` on hover for link cards only; `shadow-lg` for overlays only (popover, dialog, menu, toast). No `shadow-xl` / `shadow-2xl`. Max 3 elevation levels per page (counting `none`).
+- S13: Hover feedback changes only background-color or opacity, over 0.2s. No `hover:scale-*` except on one icon-only button per page, scale 1.05, ≤ 0.2s, never on a card, row, image, or heading.
+- S14: Zero unfinished markers or filler text in shipped code. Every text node is a sentence written for this product. Unwritten copy means the section is deleted, not shipped.
+- S15: Max 3 feature items per page; items differ in at least 2 of content type, length, layout. Titles name a concrete capability ("Deploys finish in under 60 seconds"), not a generic adjective.
+- S16: No trust-logo strip. Max 1 named customer case per page: name, one sentence stating what they use the product for, one verifiable link. No agreed customer → no section.
+- S17: Headings use a solid token (`text-foreground`) plus a size step and a weight step. Gradient text only on a single word inside a heading, only when the heading already differs from body text by ≥ 2 size steps and 1 weight step.
+- S18: No blurred gradient blobs or glow orbs behind content. Separate sections with `border-t border-border`, a `bg-muted` surface, or a 1px frame around a figure.
+- S19: Max 2 primary buttons per page, with different labels naming the action and its object ("Start free trial", "View pricing"). Other section endings use a text link or nothing.
+- S20: No fabricated testimonials. A real quote needs full name, role, company, date, a verifiable link, and one specific fact. Max 1 quote per page.
+- S21: A bar/column chart's value axis starts at 0 by default (gridlines labelled from 0, every bar value-labelled, `aria-label` states the axis starts at 0). A truncated axis is allowed only when all three hold at once: a visible truncation mark on the axis, axis-label text stating the truncation, and every bar value-labelled. Grep: `axisMin = [1-9]`, `yMin`, `domain={[1-9`.
+- S22: No crude geometric SVG doodle as the Hero's main visual (an `<svg>` whose children are only circle/rect/polygon/path primitives, with no `<text>`, no `<image>`, no data-bound value, and no caption). Product/SaaS pages: the Hero must show a high-fidelity miniature interactive UI or structural diagram with real field names and values. Brand/editorial pages: strong typographic composition, a data spec card, or real photography — always with a caption.
+
+## 2. Design tokens (full spec: `rules/design-tokens.md`)
+
+- 2.1 Tailwind version: read `package.json` (`tailwindcss` 4.x → v4, 3.x → v3); if ambiguous, `@import "tailwindcss"` in CSS → v4, `@tailwind base` → v3. v4 uses OKLCH + `@theme inline`; v3 uses space-separated HSL triplets + `hsl(var(--…))` in `tailwind.config.js`. The two conventions never mix. Record the version in line 1 of the token file.
+- 2.2 Type ramp (9 steps only): 12/14/16/18/22/28/36/48/64 px, line-heights 16/20/24/28/28/36/40/48/64 px. Max 3 sizes per screen. Weights 400 (body), 500 (labels/buttons), 600 (headings); 700 only for the single hero heading; never 300/800/900. Body line length 45–75 characters (`max-w-prose` or `max-w-3xl`).
+- 2.3 Spacing: base `--spacing: 0.25rem` (4px); divide pixels by 4 to get the class (`p-4` = 16px). Max 3 arbitrary Tailwind values per page (`p-[13px]`), each with a justification comment on the line above; a 4th fails, an uncommented one fails, one duplicating a scale step fails.
+- 2.4 Colour: pick exactly one system and record it in the token file: (a) Radix 12-step roles (steps 1–2 backgrounds, 3–5 interactive, 6–8 borders, 9–10 solids, 11–12 text; never step 9 for body text, never step 11/12 for a background) or (b) shadcn semantic pairs (`--background`/`--foreground`, `--card`, `--primary`, `--muted`, `--border`, `--ring`, …). No hard-coded hex, RGB, or palette class (`bg-blue-600`, `text-gray-500`) in components. Max 1 accent colour per page (`--primary`); status colours only for status. Dark-mode values differ from light values; recompute contrast separately for dark mode.
+- 2.5 Contrast (WCAG 2.2 AA): normal text ≥ 4.5:1, large text ≥ 3:1, non-text ≥ 3:1. Compute with linearised sRGB luminance `L = 0.2126R + 0.7152G + 0.0722B`, ratio `(L1 + 0.05) / (L2 + 0.05)`. For OKLCH tokens, convert to sRGB first. Reference values (light): `text-muted-foreground` on `bg-background` = 4.73:1; dark = 7.63:1 — verify per project, do not assume.
+- 2.6 Radius: one `--radius` token (default `0.625rem` / 10px; allowed 6/8/10px). Derive `--radius-sm` (−4px), `--radius-md` (−2px), `--radius-lg` (= radius), `--radius-xl` (+4px). Buttons, inputs, cards use `rounded-md`. Max 2 radius values per page (excluding `rounded-full` for labels/avatars).
+- 2.7 Elevation: resting `none`; `shadow-sm` = `0 1px 2px rgb(0 0 0 / 0.05)`; `shadow-md` = `0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`; `shadow-lg` = `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)`.
+- 2.8 Breakpoints (do not redefine): sm 640, md 768, lg 1024, xl 1280, 2xl 1536 px. No horizontal scroll at 390px; hiding overflow with `overflow-x: hidden` on `<body>` is a failure — fix the layout.
+- 2.9 Aesthetic presets (full spec: `rules/aesthetic-presets.md`): pick exactly one preset before writing tokens — Precision SaaS (dense console: white canvas, 1px borders as structure, 14px product type, blue only for actions/main series), Editorial Warm (brand/editorial landing: Fraunces serif display, warm cream canvas, visible warm hairlines, real spec tables and captioned figures), Dark Technical (developer tool / dark console: near-black three-step surfaces, mono-first type, one restrained cool data colour, near-white primary button). Each preset fixes canvas/surface/border hierarchy, colour tension, type contrast, and material detail — follow its minimum landing checklist. P0: never ship two different categories in the same "white background + blue button" template.
+- 2.10 Charts & numbers (full spec: `rules/design-tokens.md` §9): the main trend chart is a line/area chart (1.5–2px stroke, ≤ 12% opacity fill); bars only as a categorical comparison (≤ 8 categories, bar ≤ 50% of slot, 0-based axis per S21) or as an auxiliary bar list. Line/marker colours must compute ≥ 3:1 against the chart background (light `--chart-4`/`--chart-5` and dark `--chart-1` fail as lines — fill only). Every KPI carries trend context (delta vs a named period, a sparkline, or one sentence); a bare number with a label fails. Every rendered number uses the one shared `Intl.NumberFormat` formatter (`$1,907.00`, never `$1907.00`); hand-built money strings at call sites fail.
+
+## 3. Motion budgets (full spec: `rules/design-tokens.md` §7, `skills/micro-interactions/SKILL.md`)
+
+- Named spring presets only, defined once in `lib/motion.ts`, imported everywhere: `snappy` (stiffness 400, damping 30, buttons/toggles), `bouncy` (300, 12, notifications), `smooth` (200, 20, dialogs/drawers), `gentle` (120, 14, backgrounds). Mass 1, do not change. No inline `stiffness`/`damping` in components. Import from `motion/react`, never from `framer-motion`.
+- Durations: micro-interactions 0.2–0.5s; exits 0.15–0.2s (faster than entrances). No duration above 0.5s for feedback motion.
+- Stagger 0.06s between children, first-child delay 0.1–0.15s, total stagger ≤ 0.5s per sequence (cap at 8 animated items).
+- Animate transform and opacity only. Never animate `width`, `height`, `top`, `left`, `margin`, `padding`.
+- Max 1 orchestrated entrance per viewport; max 1 hero effect per page; 0 on data-dense screens. A canvas/WebGL hero has a still twin.
+- Reduced motion is mandatory: `<MotionConfig reducedMotion="user">` at the root; every looping/canvas effect has a reduced-motion branch settling to its final state; CSS floor `@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }`. No auto-playing animation over 5s without a pause control.
+- Scroll reveals: `viewport={{ once: true, margin: "-10%" }}`.
+
+## 4. Primitives (full spec: `rules/primitives.md`)
+
+- Dialog, Menu, Select, Tooltip, Popover compose Radix Primitives (`radix-ui/*`) or Base UI (`@base-ui/react/*`). Never hand-roll an overlay. Never duplicate `role="dialog"` / `aria-modal` — the primitive sets them.
+- No `outline: none` without a visible `:focus-visible` replacement (2px ring, 2px offset, `ring-ring`).
+
+## 5. Self-check gate (full text: `skills/self-check/SKILL.md`)
+
+Run all 11 checks in order before claiming done; a check is PASS or FAIL, no partial passes. Max 3 fix rounds; after round 3, stop and report the failing checks.
+
+1. `npm run build` and `npx tsc -b` both exit 0; no `// @ts-ignore` suppressions.
+2. Zero unfinished markers, filler text, `href="#"`, or empty click handlers in shipped code.
+3. Zero unsourced numbers, logos, or testimonials.
+4. Contrast computed for every text/background pair (normal ≥ 4.5:1, large/non-text ≥ 3:1); record the ratios in the handover verdict.
+5. Zero hand-rolled overlays; zero duplicated `role` / `aria-modal`.
+6. Motion budgets: 0 layout-property animations, 0 feedback durations > 0.5s, 0 inline springs outside `lib/motion.ts`, 0 `framer-motion` imports, `MotionConfig reducedMotion="user"` present, stagger total ≤ 0.5s.
+7. Arbitrary Tailwind values ≤ 3 per page, each commented; 0 hard-coded colours in `.tsx`.
+8. Anti-slop spot-checks: gradient wash 0, emoji-as-icon 0, ALL-CAPS labels ≤ 1, `rounded-full` buttons 0, nested cards 0, bare `outline-none` 0.
+9. Render at 1440 / 1024 / 768 / 390 px: no overflow at any width, 0 clipped elements, 0 tap targets below 44 × 44 px at 390px, heading ≤ 36px at 390px.
+10. Keyboard walk: Tab order follows visual order, focus visible at every step, Escape closes dialogs and returns focus, menus/selects arrow-navigable, skip link first Tab stop on pages with navigation, no traps.
+11. Charts, numbers & KPI context: main trend chart is line/area (1.5–2px stroke, ≤ 12% fill); 0 thick saturated bar charts as the main chart; every KPI has trend context (delta vs a named period, sparkline, or one sentence); every rendered number uses the shared `Intl.NumberFormat` formatter (`$1,907.00`, never `$1907.00`); 0 hand-built money strings at call sites.
+12. Paste the filled handover verdict template from `skills/self-check/SKILL.md` check 12. Verdict is PASS only if checks 1–11 all pass.
+
+## 6. Full index
+
+- [AGENTS.md](AGENTS.md) — root entry point: rules → one skill → patterns → verify.
+- [CLAUDE.md](CLAUDE.md) — Claude Code entry point; points at `AGENTS.md`.
+- [.cursor/rules/frontcraft.mdc](.cursor/rules/frontcraft.mdc) — Cursor always-on rule; also `tokens.mdc`, `anti-slop.mdc`.
+- [DECISIONS.md](DECISIONS.md) — the 14 architecture decisions (D1–D14) and why.
+- [rules/aesthetic-presets.md](rules/aesthetic-presets.md) — additive visual system: 3 presets (Precision SaaS, Editorial Warm, Dark Technical) with surface hierarchies, colour tension, type contrast, material detail, and the P0 ban on one "white + blue button" template for all categories.
+- [rules/design-tokens.md](rules/design-tokens.md) — executable token spec (§1 version detection, §2 type, §3 spacing, §4 colour, §5 contrast, §6 radius/elevation/breakpoints, §7 motion, §8 copy-pasteable `tokens.css` starter, §9 charts & numbers).
+- [rules/anti-slop.md](rules/anti-slop.md) — 22 banned patterns (S01–S22), each with a greppable test and an exact replacement.
+- [rules/primitives.md](rules/primitives.md) — behaviour-base rules: Radix Primitives / Base UI, never hand-roll an overlay.
+- [skills/landing-page/SKILL.md](skills/landing-page/SKILL.md) — scenario skill: marketing / product landing page.
+- [skills/saas-dashboard/SKILL.md](skills/saas-dashboard/SKILL.md) — scenario skill: dense dashboard, console, settings, admin.
+- [skills/micro-interactions/SKILL.md](skills/micro-interactions/SKILL.md) — scenario skill: motion and micro-interactions.
+- [skills/self-check/SKILL.md](skills/self-check/SKILL.md) — handover gate: 11 numbered checks + handover verdict (Check 12).
+- [patterns/layouts.md](patterns/layouts.md) — layout recipes with `Bad vs Good` pairs.
+- [patterns/components.md](patterns/components.md) — component recipes in vendored shadcn style (Radix + `cva` + `cn()` + `asChild`).
+- [patterns/motion-recipes.md](patterns/motion-recipes.md) — motion recipes with named spring presets and a reduced-motion branch in every recipe.
+- [research/github-breakdown.md](research/github-breakdown.md) — research basis: teardown of Radix, shadcn/ui, Base UI, Motion, Magic UI, Aceternity, React Bits, Primer, and existing design skills.
+- [examples/editorial-landing/README.md](examples/editorial-landing/README.md) — Fieldnotes: editorial landing, serif display, strict grid.
+- [examples/saas-console/README.md](examples/saas-console/README.md) — Ledgerline: high-density failed-payments console, 14px product type, 1px borders.
+- [examples/interaction-showcase/README.md](examples/interaction-showcase/README.md) — Tidepool: restrained interactive showcase, spring presets, reduced-motion branch.
+- [benchmarks/AB-REPORT.md](benchmarks/AB-REPORT.md) — A/B benchmark: pages built with frontcraft vs unguided control pages.

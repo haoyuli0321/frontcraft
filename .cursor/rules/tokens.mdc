@@ -1,0 +1,19 @@
+---
+description: frontcraft design tokens — every value must come from tokens
+globs:
+  - "**/*.css"
+  - "**/*.tsx"
+alwaysApply: false
+---
+
+# frontcraft tokens
+
+Read `rules/design-tokens.md` before emitting any colour, size, space, radius
+or shadow. Detect the Tailwind major version first: v3 uses space-separated
+HSL values with `hsl(var(--…))` wrappers; v4 uses OKLCH values with bare
+`var(--…)` and `@theme inline`. The two conventions never mix.
+
+Every value you emit must cite a token. Arbitrary values (`p-[13px]`,
+`w-[137px]`, invented hex) are limited to 3 per page and each needs a
+comment justifying why the scale cannot express it. Contrast is computed
+(WCAG AA 4.5:1 normal text, 3:1 large/non-text), never asserted.

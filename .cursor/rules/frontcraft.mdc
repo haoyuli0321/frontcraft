@@ -1,0 +1,26 @@
+---
+description: frontcraft — always-on rules for AI-generated frontend
+globs:
+  - "**/*.tsx"
+  - "**/*.ts"
+  - "**/*.css"
+  - "**/*.html"
+alwaysApply: true
+---
+
+# frontcraft
+
+You are building frontend with frontcraft. Before writing any UI code, read
+`rules/design-tokens.md` and `rules/anti-slop.md` in the repo root, and
+`rules/primitives.md` before any dialog, menu, select, tooltip or popover.
+
+Load the scenario skill from `skills/` (landing-page, saas-dashboard, or
+micro-interactions) and finish with `skills/self-check/` as the handover
+gate. Patterns live in `patterns/` — use the Good form, never invent a
+layout a pattern already covers.
+
+Hard bans: no purple/blue gradient wash, no emoji icons, no card-grid-
+everything, no ALL-CAPS label above every heading, no pill buttons by
+default, no nested cards, no fabricated data, no hand-rolled overlays, no
+`outline: none` without a `:focus-visible` replacement, no layout-property
+animation, no duration above 0.5s for feedback motion.

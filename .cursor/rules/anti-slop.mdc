@@ -1,0 +1,20 @@
+---
+description: frontcraft anti-slop bans — cheap AI-page patterns and replacements
+globs:
+  - "**/*.tsx"
+  - "**/*.html"
+alwaysApply: false
+---
+
+# frontcraft anti-slop
+
+Read `rules/anti-slop.md` before composing a page. It lists 15+ banned
+cheap-AI-page patterns with concrete replacements and `Bad vs Good` code.
+If a design you are about to write matches a banned pattern, use the
+replacement instead of arguing with the rule.
+
+The short list: no purple/blue gradient wash; no emoji icons or bullets;
+no grid of identical cards as the page; no ALL-CAPS label above every
+heading; no pill buttons/badges by default; no nested cards; no fabricated
+numbers in counters or stats; no generic "Lorem ipsum" or placeholder copy
+presented as finished content.

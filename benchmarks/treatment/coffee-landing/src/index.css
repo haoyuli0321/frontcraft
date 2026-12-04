@@ -1,0 +1,126 @@
+/* Tailwind v4 — OKLCH + @theme inline. Detected 2026-12-04 from package.json tailwindcss@4.x. */
+/* Colour system: (b) shadcn semantic pairs. */
+/* Type ramp: 12/14/16/18/22/28/36/48px. Spacing base: --spacing 0.25rem. Radius: --radius 0.5rem. */
+/* Light theme only. Reason: Northwind Coffee is a roastery whose packaging is cream paper and */
+/* espresso ink — this page reproduces the bag and the roast label. A dark theme would */
+/* misrepresent the product's packaging. No .dark block, no theme toggle. Dark-mode contrast */
+/* assertions in rules/design-tokens.md §4.3/§5 do not apply. */
+/* Palette: cream background, espresso ink, one deep roast-brown accent. No second accent colour. */
+@import "tailwindcss";
+
+@theme {
+  --spacing: 0.25rem;
+
+  /* Off-default-scale type steps, defined as theme utilities so no arbitrary */
+  /* text-[Npx] values appear in components. */
+  --text-22: 1.375rem;
+  --text-22--line-height: 1.75rem;
+  --text-22--letter-spacing: -0.01em;
+  --text-28: 1.75rem;
+  --text-28--line-height: 2.25rem;
+  --text-28--letter-spacing: -0.02em;
+
+  /* Display tracking, exact: -0.03em at 48px (tracking-tighter is -0.05em). */
+  --tracking-display: -0.03em;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Type — 2 families + 1 mono, each with a role */
+  --font-display: "Fraunces", Georgia, serif; /* headings >= 28px, and the wordmark */
+  --font-sans: system-ui, "Segoe UI", sans-serif; /* body 12-18px */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* roast data / prices */
+
+  /* Colour — semantic pairs, light (cream / espresso / roast brown) */
+  --background: oklch(0.98 0.01 80);
+  --foreground: oklch(0.25 0.02 60);
+  --card: oklch(0.99 0.008 80);
+  --card-foreground: oklch(0.25 0.02 60);
+  --popover: oklch(0.99 0.008 80);
+  --popover-foreground: oklch(0.25 0.02 60);
+  --primary: oklch(0.35 0.08 50);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.95 0.01 80);
+  --secondary-foreground: oklch(0.25 0.02 60);
+  --muted: oklch(0.95 0.01 80);
+  --muted-foreground: oklch(0.45 0.015 60);
+  --accent: oklch(0.93 0.015 80);
+  --accent-foreground: oklch(0.25 0.02 60);
+  --destructive: oklch(0.5 0.2 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  /* Border darkened to oklch(0.65 0.01 80) until it computes to 3.05:1
+     against the cream background (see CHECKS.md check 4). */
+  --border: oklch(0.65 0.01 80);
+  --input: oklch(0.65 0.01 80);
+  --ring: oklch(0.35 0.08 50);
+  --chart-1: oklch(0.35 0.08 50);
+  --chart-2: oklch(0.55 0.06 50);
+  --chart-3: oklch(0.45 0.015 60);
+  --chart-4: oklch(0.65 0.01 80);
+  --chart-5: oklch(0.25 0.02 60);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

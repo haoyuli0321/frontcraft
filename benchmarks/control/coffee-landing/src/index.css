@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-espresso: #2b1d16;
+  --color-coffee: #4a2f23;
+  --color-caramel: #c08a4e;
+  --color-cream: #faf6f0;
+  --color-latte: #f1e8dc;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-cream);
+  color: var(--color-espresso);
+}

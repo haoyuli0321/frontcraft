@@ -1,0 +1,194 @@
+/* Tailwind v4 — OKLCH + @theme inline. Detected 2026-12-04 from package.json tailwindcss@4.x. */
+/* Colour system: (b) shadcn semantic pairs. Choice: (b). */
+/* Type ramp: 12/14/16/18/22/28/36/48px. Spacing base: --spacing 0.25rem. Radius: --radius 0.625rem. */
+/* Accent: one deep sea-teal (--primary, oklch chroma 0.09, hue 195). Status colour is used only for status. */
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --spacing: 0.25rem;
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* Type — 2 families + 1 mono, each with a role */
+  --font-display: Georgia, "Times New Roman", serif; /* headings >= 28px */
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif; /* body 12-18px */
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace; /* code / data */
+
+  /* Colour — semantic pairs, light. Contrast ratios computed per pair: see CHECKS.md. */
+  --background: oklch(0.99 0.005 210);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.42 0.09 195);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.967 0.001 286.375);
+  /* Muted foreground darkened from the starter 0.556 to 0.52 so muted text
+     on a muted surface still computes to 4.99:1 in light mode. */
+  --muted-foreground: oklch(0.52 0 0);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  /* Focus ring uses the primary teal so the ring computes to 7.72:1 against
+     the page background (the starter grey ring computes to 2.52:1). */
+  --ring: oklch(0.42 0.09 195);
+  --chart-1: oklch(0.42 0.09 195);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.78 0.09 195);
+  --primary-foreground: oklch(0.2 0.03 195);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  /* Dark destructive darkened from the starter 0.704 to 0.58 so white text
+     on it computes to 4.54:1 (the starter value computes to 2.77:1). */
+  --destructive: oklch(0.58 0.19 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.78 0.09 195);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  /* Type ramp steps above the default scale, as theme tokens (not arbitrary values). */
+  --text-22: 1.375rem;
+  --text-22--line-height: 1.75rem;
+  --text-22--letter-spacing: -0.01em;
+  --text-28: 1.75rem;
+  --text-28--line-height: 2.25rem;
+  --text-28--letter-spacing: -0.02em;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+
+/* M8 marquee ticker: duplicated content, translate -50%, 30s loop.
+   Pause on hover and on focus-within (WCAG 2.2.2). */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee 30s linear infinite;
+}
+
+.marquee-track:hover,
+.marquee-track:focus-within {
+  animation-play-state: paused;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* M7 spotlight: one surface per screen, radial gradient positioned by the
+   --x / --y CSS variables set from the pointer (no React state per move).
+   The gradient lives in CSS so no colour value appears in any .tsx file. */
+.spotlight-glow {
+  background: radial-gradient(
+    240px circle at var(--x, 50%) var(--y, 50%),
+    rgb(0 0 0 / 0.04),
+    transparent 70%
+  );
+}
+
+.dark .spotlight-glow {
+  background: radial-gradient(
+    240px circle at var(--x, 50%) var(--y, 50%),
+    rgb(255 255 255 / 0.08),
+    transparent 70%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
