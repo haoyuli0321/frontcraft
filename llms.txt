@@ -8,11 +8,11 @@ Every line below is a rule or a number. Follow it literally. Full text lives in 
 
 1. Detect the Tailwind major version first (see §2.1), then write the token file (`tokens.css` or the project's equivalent). Never write a component before its tokens exist.
 2. Read `rules/design-tokens.md` and `rules/anti-slop.md` in full. Read `rules/primitives.md` before any dialog, menu, select, tooltip, or popover. Read `rules/aesthetic-presets.md` and pick exactly one preset before writing tokens: Precision SaaS (dense console/data product), Editorial Warm (brand/editorial landing), Dark Technical (developer tool / dark console). P0: never let different categories collapse into one "white background + blue button" template.
-3. Load exactly one scenario skill: landing page → `skills/landing-page/SKILL.md`; dense product UI → `skills/saas-dashboard/SKILL.md`; motion → `skills/micro-interactions/SKILL.md`.
+3. Load exactly one scenario skill: landing page → `skills/landing-page/SKILL.md`; dense product UI → `skills/saas-dashboard/SKILL.md`; motion → `skills/micro-interactions/SKILL.md`; rebuild an existing site → `skills/website-rebuild/SKILL.md` (rights check first, then Map → Observe → Build → Compare; the source's design is the spec).
 4. Copy the Good form from `patterns/`; do not invent a layout a pattern covers.
 5. Build, type-check, then run `skills/self-check/SKILL.md` (§5). Max 3 fix rounds. A page that fails a check is not done.
 
-## 1. Anti-slop bans (S01–S22, full text: `rules/anti-slop.md`)
+## 1. Anti-slop bans (S01–S23, full text: `rules/anti-slop.md`)
 
 - S01: No purple/blue gradient wash as a page or hero background. One solid surface token per section (`bg-background`, alternate `bg-muted`); accent on one element per viewport only.
 - S02: No emoji as icons or bullets. Use one inline SVG per item, 16px (`h-4 w-4`) or 20px (`h-5 w-5`), `stroke="currentColor"`, `strokeWidth={2}`, `aria-hidden="true"`.
@@ -36,6 +36,7 @@ Every line below is a rule or a number. Follow it literally. Full text lives in 
 - S20: No fabricated testimonials. A real quote needs full name, role, company, date, a verifiable link, and one specific fact. Max 1 quote per page.
 - S21: A bar/column chart's value axis starts at 0 by default (gridlines labelled from 0, every bar value-labelled, `aria-label` states the axis starts at 0). A truncated axis is allowed only when all three hold at once: a visible truncation mark on the axis, axis-label text stating the truncation, and every bar value-labelled. Grep: `axisMin = [1-9]`, `yMin`, `domain={[1-9`.
 - S22: No crude geometric SVG doodle as the Hero's main visual (an `<svg>` whose children are only circle/rect/polygon/path primitives, with no `<text>`, no `<image>`, no data-bound value, and no caption). Product/SaaS pages: the Hero must show a high-fidelity miniature interactive UI or structural diagram with real field names and values. Brand/editorial pages: strong typographic composition, a data spec card, or real photography — always with a caption.
+- S23: No rebuilding a site you have no right to rebuild. The plan records a rights basis (owner + permission) and a terms-of-service check, both dated before any fetch. Only your own site, a site with written permission, private study, or a legal migration the owner requested. Never phishing, impersonation, or passing off another party's logo, brand assets, or original copy as your own.
 
 ## 2. Design tokens (full spec: `rules/design-tokens.md`)
 
@@ -87,18 +88,20 @@ Run all 11 checks in order before claiming done; a check is PASS or FAIL, no par
 - [AGENTS.md](AGENTS.md) — root entry point: rules → one skill → patterns → verify.
 - [CLAUDE.md](CLAUDE.md) — Claude Code entry point; points at `AGENTS.md`.
 - [.cursor/rules/frontcraft.mdc](.cursor/rules/frontcraft.mdc) — Cursor always-on rule; also `tokens.mdc`, `anti-slop.mdc`.
-- [DECISIONS.md](DECISIONS.md) — the 14 architecture decisions (D1–D14) and why.
+- [DECISIONS.md](DECISIONS.md) — the 15 architecture decisions (D1–D15) and why.
 - [rules/aesthetic-presets.md](rules/aesthetic-presets.md) — additive visual system: 3 presets (Precision SaaS, Editorial Warm, Dark Technical) with surface hierarchies, colour tension, type contrast, material detail, and the P0 ban on one "white + blue button" template for all categories.
 - [rules/design-tokens.md](rules/design-tokens.md) — executable token spec (§1 version detection, §2 type, §3 spacing, §4 colour, §5 contrast, §6 radius/elevation/breakpoints, §7 motion, §8 copy-pasteable `tokens.css` starter, §9 charts & numbers).
-- [rules/anti-slop.md](rules/anti-slop.md) — 22 banned patterns (S01–S22), each with a greppable test and an exact replacement.
+- [rules/anti-slop.md](rules/anti-slop.md) — 23 banned patterns (S01–S23), each with a greppable test and an exact replacement.
 - [rules/primitives.md](rules/primitives.md) — behaviour-base rules: Radix Primitives / Base UI, never hand-roll an overlay.
 - [skills/landing-page/SKILL.md](skills/landing-page/SKILL.md) — scenario skill: marketing / product landing page.
 - [skills/saas-dashboard/SKILL.md](skills/saas-dashboard/SKILL.md) — scenario skill: dense dashboard, console, settings, admin.
 - [skills/micro-interactions/SKILL.md](skills/micro-interactions/SKILL.md) — scenario skill: motion and micro-interactions.
+- [skills/website-rebuild/SKILL.md](skills/website-rebuild/SKILL.md) — scenario skill: rebuild an existing site as clean, editable code — rights check first, then Map → Observe → Build → Compare.
 - [skills/self-check/SKILL.md](skills/self-check/SKILL.md) — handover gate: 11 numbered checks + handover verdict (Check 12).
 - [patterns/layouts.md](patterns/layouts.md) — layout recipes with `Bad vs Good` pairs.
 - [patterns/components.md](patterns/components.md) — component recipes in vendored shadcn style (Radix + `cva` + `cn()` + `asChild`).
 - [patterns/motion-recipes.md](patterns/motion-recipes.md) — motion recipes with named spring presets and a reduced-motion branch in every recipe.
+- [patterns/rebuild-compare.md](patterns/rebuild-compare.md) — rebuild comparison method: matched-size comparison, width scan, evidence checklist, motion-driver table, generated-site inspection, asset extraction.
 - [research/github-breakdown.md](research/github-breakdown.md) — research basis: teardown of Radix, shadcn/ui, Base UI, Motion, Magic UI, Aceternity, React Bits, Primer, and existing design skills.
 - [examples/editorial-landing/README.md](examples/editorial-landing/README.md) — Fieldnotes: editorial landing, serif display, strict grid.
 - [examples/saas-console/README.md](examples/saas-console/README.md) — Ledgerline: high-density failed-payments console, 14px product type, 1px borders.

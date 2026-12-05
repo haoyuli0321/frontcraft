@@ -27,6 +27,9 @@ Load exactly one skill for the page you are building:
 - Dense product UI (dashboard, settings, tables, admin) →
   `skills/saas-dashboard/SKILL.md`
 - Motion and micro-interactions → `skills/micro-interactions/SKILL.md`
+- Rebuild an existing site's layout as clean code →
+  `skills/website-rebuild/SKILL.md` (rights check first, then Map →
+  Observe → Build → Compare; the source's design is the spec)
 
 Load `skills/self-check/SKILL.md` at the end of every build (it is the
 handover gate, not optional).

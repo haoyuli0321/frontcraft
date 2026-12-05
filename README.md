@@ -14,7 +14,7 @@ For Claude Code, Cursor, Codex, Antigravity, or any other IDE agent. The repo is
    - **Cursor**: `.cursor/rules/frontcraft.mdc` is always-on and loads `rules/` for every `.tsx` / `.ts` / `.css` / `.html` file.
    - **Codex / Antigravity**: `AGENTS.md` at the repo root is the entry point — Codex reads it automatically; in Antigravity attach it to the conversation.
    - **Other IDE agents**: attach `AGENTS.md` to the conversation, or paste its contents into the agent's instructions / rules file.
-3. Attach one scenario skill for your page type: landing page → `skills/landing-page/SKILL.md`; dense product UI → `skills/saas-dashboard/SKILL.md`; motion → `skills/micro-interactions/SKILL.md`.
+3. Attach one scenario skill for your page type: landing page → `skills/landing-page/SKILL.md`; dense product UI → `skills/saas-dashboard/SKILL.md`; motion → `skills/micro-interactions/SKILL.md`; rebuild an existing site → `skills/website-rebuild/SKILL.md`.
 4. Describe the page you want. The agent reads `rules/design-tokens.md` and `rules/anti-slop.md` first, writes the token file before any component, and finishes with `skills/self-check/SKILL.md` as the handover gate.
 5. Do not accept the page until the self-check verdict is PASS (build + type check green, contrast computed, rendered at 1440 / 1024 / 768 / 390 px). Per-tool details are in [Use it in 1 minute](#use-it-in-1-minute) below.
 
@@ -22,7 +22,7 @@ For Claude Code, Cursor, Codex, Antigravity, or any other IDE agent. The repo is
 
 For ChatGPT, Claude, Gemini, or any web chat model with no repo access.
 
-1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (100 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
+1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (109 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
 2. Paste it into a new chat with the web AI as the first message.
 3. In the same message, or the next one, describe the page: what it is, who it is for, and the stack (default: React 19 + TypeScript + Vite + Tailwind CSS v4). Example: "Build a pricing page for a developer tool, three tiers, monthly/yearly toggle, following the pasted rules."
 4. When the model delivers code, ask it to run the self-check gate from the pasted file (`skills/self-check/SKILL.md`, check 11) and paste the filled verdict; a page with any FAIL is not done.
@@ -44,7 +44,7 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 
 > Build the page following frontcraft: read the attached rules first, write the token file before any component, use the attached skill for the page type, and finish with `skills/self-check/SKILL.md` as the handover gate. Do not hand over until every check in it passes.
 
-**Which skill?** Landing / marketing page → `skills/landing-page/SKILL.md`. Dense product UI (dashboard, settings, tables, admin) → `skills/saas-dashboard/SKILL.md`. Motion and micro-interactions → `skills/micro-interactions/SKILL.md`. Every build ends with `skills/self-check/SKILL.md`.
+**Which skill?** Landing / marketing page → `skills/landing-page/SKILL.md`. Dense product UI (dashboard, settings, tables, admin) → `skills/saas-dashboard/SKILL.md`. Motion and micro-interactions → `skills/micro-interactions/SKILL.md`. Rebuild an existing site as clean code → `skills/website-rebuild/SKILL.md`. Every build ends with `skills/self-check/SKILL.md`.
 
 ## What is inside
 
@@ -54,17 +54,19 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [llms.txt](llms.txt) | One-file condensed version for web AI: paste the whole file into a chat model, then describe the page. Anti-slop bans, token values, motion budgets, self-check gate, full index. |
 | [CLAUDE.md](CLAUDE.md) | Claude Code entry point; points at `AGENTS.md`. |
 | [.cursor/rules/](.cursor/rules/frontcraft.mdc) | Cursor rules: `frontcraft.mdc` (always-on), `tokens.mdc`, `anti-slop.mdc`. |
-| [DECISIONS.md](DECISIONS.md) | The 14 architecture decisions (D1–D14) and why each was made. |
+| [DECISIONS.md](DECISIONS.md) | The 15 architecture decisions (D1–D15) and why each was made. |
 | [rules/design-tokens.md](rules/design-tokens.md) | Executable token spec: Tailwind v3/v4 detection, one colour system per project, type and spacing scales, computed contrast. |
-| [rules/anti-slop.md](rules/anti-slop.md) | 20 banned cheap-template patterns (S01–S20), each with a greppable test and an exact replacement. |
+| [rules/anti-slop.md](rules/anti-slop.md) | 23 banned cheap-template patterns (S01–S23), each with a greppable test and an exact replacement. |
 | [rules/primitives.md](rules/primitives.md) | Behaviour-base rules: compose Radix Primitives (or Base UI where noted), never hand-roll an overlay. |
 | [skills/landing-page/SKILL.md](skills/landing-page/SKILL.md) | Scenario skill: marketing / product landing page. |
 | [skills/saas-dashboard/SKILL.md](skills/saas-dashboard/SKILL.md) | Scenario skill: high-density dashboard, console, settings, admin. |
 | [skills/micro-interactions/SKILL.md](skills/micro-interactions/SKILL.md) | Scenario skill: motion and micro-interactions with named spring presets and hard budgets. |
+| [skills/website-rebuild/SKILL.md](skills/website-rebuild/SKILL.md) | Scenario skill: rebuild an existing site as clean, editable code — rights check first, then Map → Observe → Build → Compare. |
 | [skills/self-check/SKILL.md](skills/self-check/SKILL.md) | The handover gate: 11 numbered checks (build, placeholders, contrast, primitives, motion, arbitrary values, anti-slop, render widths, keyboard walk). |
 | [patterns/layouts.md](patterns/layouts.md) | Layout recipes with `Bad vs Good` pairs, taken from top-tier open-source projects. |
 | [patterns/components.md](patterns/components.md) | Component recipes in the vendored shadcn style (Radix + `cva` + `cn()` + `asChild`). |
 | [patterns/motion-recipes.md](patterns/motion-recipes.md) | Motion recipes with named spring presets and a reduced-motion branch in every recipe. |
+| [patterns/rebuild-compare.md](patterns/rebuild-compare.md) | Rebuild comparison method: matched-size comparison, width scan, evidence checklist, motion-driver table, generated-site inspection, asset extraction. |
 | [research/github-breakdown.md](research/github-breakdown.md) | The research the decisions rest on: a teardown of Radix, shadcn/ui, Base UI, Motion, Magic UI, Aceternity, React Bits, Primer, and the existing design skills. |
 | [benchmarks/AB-REPORT.md](benchmarks/AB-REPORT.md) | A/B benchmark: pages built with frontcraft vs unguided control pages. See below. |
 

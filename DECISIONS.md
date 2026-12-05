@@ -2,7 +2,10 @@
 
 > Every decision below is a judgement call with a recorded reason. If a decision
 > turns out wrong, change the decision *and* this file in the same commit.
-> Research basis: `research/github-breakdown.md` (M1, fetched 2026-12-04).
+> Research basis: `research/github-breakdown.md` (M1, fetched 2026-12-04),
+> plus the 2026-12-05 study of
+> [JCodesMore/ai-website-cloner-template](https://github.com/JCodesMore/ai-website-cloner-template)
+> (MIT) behind D15.
 
 ## D1 — Repository name: `frontcraft`
 
@@ -186,6 +189,48 @@ sensitive). This applies to every milestone, no exceptions.
 
 ---
 
+## D15 — Website-rebuild skill: four-step rebuild method adapted from ai-website-cloner-template
+
+**Decision.** Add `skills/website-rebuild/SKILL.md` (Map → Observe →
+Build → Compare, with a rights-first step 0 and a five-item delivery),
+`patterns/rebuild-compare.md` (matched-size comparison, width scan,
+evidence checklist, motion-driver table, generated-site inspection,
+asset extraction with byte verification), and anti-slop rule S23
+(rebuilding a site you have no right to rebuild).
+
+**Source.** Method adapted from
+[JCodesMore/ai-website-cloner-template](https://github.com/JCodesMore/ai-website-cloner-template)
+(MIT, Copyright (c) 2025 JCodesMore), studied 2026-12-05 in a separate
+research directory (`~/workspace/research/ai-website-cloner-template`,
+never merged into this repo). Rewritten in frontcraft's own system —
+tokens, anti-slop rules, self-check gate — not copied. The source's
+value is method, not tooling: its `scripts/` directory is empty and
+its `src/` is a minimal scaffold (one button component), so no code
+was borrowed. The licence is recorded here per D11.
+
+**Reason.** frontcraft had no path for rebuilding an existing site:
+the three scenario skills all design new pages. A rebuild needs
+different rules — the source's design is the spec (no preset applied),
+evidence is a page brief per page, and the proof is a matched-size
+comparison, not a fresh visual review. The motion-driver table and
+the asset byte-verification rules fill gaps the existing rules did
+not cover (static visual rules only).
+
+**Deliberately not taken.** The source's three-layer portable-skill
+shape (`.agents/skills/` plus a thin Claude Code command bridge) is
+already covered by D8 — `skills/` is the canonical skill set,
+`AGENTS.md` is the single source of truth, `CLAUDE.md` imports it —
+so no second structure was added. The source's Next.js scaffold,
+Docker setup, and `npm run check` were not taken: frontcraft is
+Vite-based and its production check is `npm run build` + `tsc -b`
+plus `scripts/verify.mjs` (D9). The source's compliance section is
+documentation-only; frontcraft lands the red line as S23 plus skill
+step 0, so the self-check gate enforces it.
+
+**Constraint.** A rebuild never applies a frontcraft aesthetic
+preset. The source's measured tokens are the spec; re-skinning the
+source is a different page, not a reproduction.
+
 ## Directory structure
 
 ```
@@ -213,12 +258,15 @@ frontcraft/
 │   │   └── SKILL.md           # M3
 │   ├── micro-interactions/
 │   │   └── SKILL.md           # M3
+│   ├── website-rebuild/
+│   │   └── SKILL.md           # D15 — rebuild an existing site as clean code
 │   └── self-check/
 │       └── SKILL.md           # visual + code self-check checklist (M3)
 ├── patterns/
 │   ├── layouts.md             # M3
 │   ├── components.md          # M3
-│   └── motion-recipes.md      # M3
+│   ├── motion-recipes.md      # M3
+│   └── rebuild-compare.md     # D15 — matched-size comparison, motion-driver table, asset extraction
 ├── examples/
 │   ├── editorial-landing/     # M4 — Vite + React + TS + Tailwind v4
 │   ├── saas-console/          # M4

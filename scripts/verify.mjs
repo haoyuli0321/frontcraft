@@ -302,7 +302,7 @@ const LINK_FILES = [
     .readdirSync(path.join(ROOT, "rules"))
     .filter((f) => f.endsWith(".md"))
     .map((f) => path.join("rules", f)),
-  ...["landing-page", "saas-dashboard", "micro-interactions", "self-check"].map(
+  ...["landing-page", "saas-dashboard", "micro-interactions", "website-rebuild", "self-check"].map(
     (s) => path.join("skills", s, "SKILL.md"),
   ),
   ...fs

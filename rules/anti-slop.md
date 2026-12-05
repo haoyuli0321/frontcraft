@@ -7,7 +7,7 @@ must be fixed before handover, regardless of how it looks in a single screenshot
 
 Conventions used in this file:
 
-- **Pattern ID:** `S01`–`S22`. Cite the ID in review comments (for example,
+- **Pattern ID:** `S01`–`S23`. Cite the ID in review comments (for example,
   `S01: gradient wash`).
 - **Detect:** a command that can be run, or a visual test with a numeric
   threshold. If the test passes, the pattern is present.
@@ -1474,6 +1474,62 @@ export function HeroFigure() {
 
 ---
 
+## S23 — Rebuilding a site you have no right to rebuild
+
+**Detect:** process test, not a code grep. Open the rebuild plan
+(`docs/rebuilds/<site>/`): it must record a rights basis (the site
+owner plus the permission) and a terms-of-service check, both dated
+before any fetch. The pattern is present when a rebuild exists and
+the plan records neither — or when the rebuild reuses another party's
+logo, brand assets, or original copy with no recorded permission.
+
+```bash
+grep -rniE 'rights basis|terms of service|permission' docs/rebuilds/ 2>/dev/null
+# Every rebuild plan must name its rights basis and its terms check. No match = failure.
+```
+
+**Why:** a rebuild copies another party's design, brand assets, and
+copy into a deliverable. Without a recorded rights basis, the output
+is an infringing copy presented as finished work — and nothing in
+the build can tell whose work it is. The mechanism is the absence
+of a check: the fetch, the asset download, and the copy all happen
+before anyone asks who owns the source. A documentation-only ban
+does not stop it; the check must sit in the skill's first step (see
+`skills/website-rebuild/SKILL.md` step 0) and in the plan, where the
+self-check gate can enforce it.
+
+**Replacement:** step 0 of `skills/website-rebuild/SKILL.md` is
+mandatory before any fetch: record the rights basis in one line
+(owner + permission); read the target site's terms of service and
+record the result — if the terms prohibit scraping or reproduction,
+the rebuild does not happen. Allowed bases only: your own site, a
+site you have written permission for, private study (never
+published as your own work), or a legal migration the owner
+requested. Extracted assets keep any attribution the source
+carries. Phishing, impersonation, and passing off another party's
+logo, brand assets, or original copy as your own are never allowed,
+whatever the brief says.
+
+**Bad vs Good (plan excerpts — the test is the plan, not the code):**
+
+```md
+// Bad — S23: no rights basis, no terms check, another party's assets taken as own
+Rebuild acme.example as our own site.
+Keep the logo and the homepage copy.
+Make it look premium.
+```
+
+```md
+// Good — S23: rights basis and terms check recorded before any fetch
+Rebuild: acme.example (client owns the site; migration requested
+2026-12-01; terms checked 2026-12-01 — reproduction for migration
+permitted).
+Scope: / , /pricing, /docs — desktop 1440 px and mobile 390 px.
+Out of scope: /blog (keeps pointing at acme.example/blog, disclosed).
+```
+
+---
+
 ## Checklist (run before handover)
 
 - [ ] `grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]' src/` returns 0 matches (S02).
@@ -1498,3 +1554,7 @@ export function HeroFigure() {
   high-fidelity miniature product UI / structural diagram, a strong
   typographic composition, a data spec card, or real photography —
   each with a caption naming the subject (S22).
+- [ ] The rebuild plan records a rights basis and a terms-of-service
+  check, both dated before any fetch; no third-party logo, brand
+  asset, or original copy is reused without recorded permission
+  (S23).
