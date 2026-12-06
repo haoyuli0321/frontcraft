@@ -258,6 +258,23 @@ heading.
   photograph carries a 12 px `--muted-foreground` caption naming
   what it is and its date (`"Roast 04, roasted 2026-12-01"`).
   An uncaptioned figure is an unfinished figure.
+- **Photography (when the product has a real photo).** A photograph
+  is content, not decoration. Source only photos you have the right
+  to use — your own shoot, or licensed stock with the licence
+  recorded in the caption or a credits note (S23: never pass
+  another party's assets off as your own). Grade warm so the photo
+  sits on the cream canvas — no cold blue-white cast, no heavy
+  filter that falsifies the product. Crop 4:3 or 3:2 for a hero
+  figure; frame it with a 1 px `--border` hairline and the same
+  `rounded-md` radius as the cards. The photo shows the product;
+  it is not the proof — the proof stays on the page, as the data
+  spec card beside the photo or a spec table in the next section.
+  Bad: a generic stock latte-art photo, uncaptioned, full-bleed
+  behind the headline with the text overlaid — it shows no product
+  and proves nothing. Good: the roastery's own photo of the actual
+  roast (bag and beans, dated), 4:3, hairline-framed, captioned
+  `"Roast 04, Yirgacheffe — roasted 2026-12-01, Portland roastery"`,
+  with the data spec card kept beside it.
 - **Whitespace:** generous but structured — hero `py-16 md:py-24`,
   standard section `py-12 md:py-16`, page padding 64 px on
   desktop. Generosity comes from the section rhythm and the
@@ -278,6 +295,10 @@ heading.
   pages use a high-fidelity miniature UI / structural figure,
   brand pages use strong typographic composition, data spec cards,
   or real photography — each with a caption).
+- [ ] Any photograph is the real product (own shoot or licensed,
+  licence recorded), warm-graded, 4:3 or 3:2, hairline-framed,
+  captioned with subject and date — and the proof stays on the
+  page (spec card beside the photo, or a spec table next section).
 - [ ] Proof section shows the product itself (screenshot, spec
   table, dated numbers) — no fabricated logos, stats, or quotes
   (S07, S16, S20).
