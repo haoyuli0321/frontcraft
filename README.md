@@ -22,10 +22,10 @@ For Claude Code, Cursor, Codex, Antigravity, or any other IDE agent. The repo is
 
 For ChatGPT, Claude, Gemini, or any web chat model with no repo access.
 
-1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (153 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
+1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (157 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
 2. Paste it into a new chat with the web AI as the first message.
 3. In the same message, or the next one, describe the page: what it is, who it is for, and the stack (default: React 19 + TypeScript + Vite + Tailwind CSS v4). Example: "Build a pricing page for a developer tool, three tiers, monthly/yearly toggle, following the pasted rules."
-4. When the model delivers code, ask it to run the self-check gate from the pasted file (`skills/self-check/SKILL.md`, check 11) and paste the filled verdict; a page with any FAIL is not done.
+4. When the model delivers code, ask it to run the self-check gate from the pasted file (`skills/self-check/SKILL.md`, check 16) and paste the filled verdict; a page with any FAIL is not done.
 5. For the full rules behind any line in `llms.txt`, follow the links in its §6 index — they point at the files in this repo.
 
 ## Use it in 1 minute
@@ -65,7 +65,7 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [skills/website-rebuild/SKILL.md](skills/website-rebuild/SKILL.md) | Scenario skill: rebuild an existing site as clean, editable code — rights check first, then Map → Observe → Build → Compare; or extract its design system as a DESIGN.md document (mode 2 in the same skill). |
 | [skills/website-rebuild/references/prompt-enhancement.md](skills/website-rebuild/references/prompt-enhancement.md) | Prompt enhancement for DESIGN.md briefs: vague-term table, structured prompt template, no-theme-leak rule, shape/adjective translation tables. |
 | [skills/presentation-deck/SKILL.md](skills/presentation-deck/SKILL.md) | Scenario skill: fixed 1920×1080 presentation deck — stage rules, density modes, Phase 0–5 flow, 3-preview style discovery. |
-| [skills/self-check/SKILL.md](skills/self-check/SKILL.md) | The handover gate: 15 numbered checks (build, placeholders, contrast, primitives, motion, arbitrary values, anti-slop, render widths, keyboard walk, charts, accessibility, performance budgets, gate mechanism, copy-lint). |
+| [skills/self-check/SKILL.md](skills/self-check/SKILL.md) | The handover gate: 15 numbered checks + handover verdict (Check 16) — build, placeholders, contrast, primitives, motion, arbitrary values, anti-slop, render widths, keyboard walk, charts, accessibility, performance budgets, gate mechanism, copy-lint. |
 | [patterns/layouts.md](patterns/layouts.md) | Layout recipes with `Bad vs Good` pairs, taken from top-tier open-source projects. |
 | [patterns/components.md](patterns/components.md) | Component recipes in the vendored shadcn style (Radix + `cva` + `cn()` + `asChild`). |
 | [patterns/motion-recipes.md](patterns/motion-recipes.md) | Motion recipes with named spring presets and a reduced-motion branch in every recipe. |
@@ -112,7 +112,7 @@ Round 1 had failed: the treatment won on rules and correctness but looked unfini
 ## Verify a page you build with it
 
 1. `npm run build` and `npx tsc -b` must both exit 0.
-2. Run [skills/self-check/SKILL.md](skills/self-check/SKILL.md) end to end: no placeholder copy, contrast computed for every text/background pair (WCAG AA), no hand-rolled overlay, motion budgets checked, at most 3 arbitrary Tailwind values per page, anti-slop greps clean, rendered at 1440 / 1024 / 768 / 390 px, keyboard walk done. Run the copy-lint from rules/copy.md C14 (0 ban words, 0 stock lines, devices within their C07 budgets) as the new self-check copy check before the handover verdict. Maximum 3 fix rounds; a page that fails a check is not done.
+2. Run [skills/self-check/SKILL.md](skills/self-check/SKILL.md) end to end: no placeholder copy, contrast computed for every text/background pair (WCAG AA), no hand-rolled overlay, motion budgets checked, at most 3 arbitrary Tailwind values per page, anti-slop greps clean, rendered at 1440 / 1024 / 768 / 390 px, keyboard walk done. Run the copy-lint from rules/copy.md C14 (0 ban words, 0 stock lines, devices within their C07 budgets) as self-check Check 15 before the handover verdict. Maximum 3 fix rounds; a page that fails a check is not done.
 3. Check the whole repo with `node scripts/verify.mjs` (no placeholder copy, no dead links, every app builds, no dead `href="#"` in shipped pages). It exits non-zero on any failure.
 
 ## Licence

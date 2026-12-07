@@ -11,7 +11,7 @@ Read these two files in full before writing any code:
   version first (v3 HSL vs v4 OKLCH — the two never mix), then read the
   project's token file. Every colour, size, space, radius and shadow you emit
   must come from tokens. No invented hex values.
-- `rules/anti-slop.md` — 15+ banned cheap-AI-page patterns with their
+- `rules/anti-slop.md` — 31 banned cheap-AI-page patterns with their
   replacements. If a design you are about to write matches a banned pattern,
   stop and use the replacement.
 

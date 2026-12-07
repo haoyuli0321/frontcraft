@@ -414,6 +414,26 @@ grep -rn 'inert' <src>/ --include='*.tsx'
   statically. A swapping word that resizes its line, swaps
   faster than 2.5s per value, or loops with no pause control is
   a FAIL.
+- **Copy (S25, `rules/copy.md`):** spot-checked here, fully
+  checked in Check 15. The h1 names the category in 2–8 words;
+  every button is verb + object from the allowlist, 1–5 words;
+  0 ban words in the spot grep below. A page whose h1 is a
+  slogan, whose buttons say "Learn more", or whose shipped copy
+  contains a C08 ban word is a FAIL.
+
+```bash
+# Ban words in shipped copy — must be 0 (spot-check; Check 15 runs the full 47-word lint)
+grep -rniE 'delve|tapestry|elevate|unlock|seamless|robust|empower|supercharge|next-generation|world-class|best-in-class|industry-leading|mission-critical|future-proof' <src>/ --include='*.tsx'
+```
+
+- **Diagrams (S26, `patterns/diagrams.md`):** spot-checked here,
+  fully checked in Check 11. Every figure on the page stays
+  inside the complexity budget (≤ 9 nodes, ≤ 12 arrows, ≤ 2
+  emphases, ≤ 2 annotations); dumbbell points sit on one shared
+  scale and are never moved; slopegraph axes share one
+  domain/unit/origin; a waterfall walk reconciles exactly with
+  its printed equation. A figure over budget, a moved point, or
+  a waterfall that does not reconcile is a FAIL.
 - **Focus:** `grep -rn 'outline-none\|outline: none' <src>/` — every
   match must have a visible `:focus-visible` replacement (a `ring`
   class on the same element). A bare `outline-none` is a FAIL.
@@ -442,7 +462,10 @@ counter, one slide in view with ≤ 24px peek, 3–8 slides, one
 fixed height, off-screen slides `inert`, instant switch under
 reduced motion; text swap M17: slot sized to the widest value,
 each value ≥ 2.5s, swap 0.3s opacity + 4px rise, one pass by
-default, final value static under reduced motion.
+default, final value static under reduced motion; copy S25: h1 names the
+category, buttons verb + object, 0 ban words in the spot grep;
+diagrams S26: every figure inside the complexity budget, shared
+scales, waterfall reconciles.
 
 ## Check 9 — Render at 1440 / 1024 / 768 / 390 px
 

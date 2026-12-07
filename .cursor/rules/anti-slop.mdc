@@ -8,7 +8,7 @@ alwaysApply: false
 
 # frontcraft anti-slop
 
-Read `rules/anti-slop.md` before composing a page. It lists 15+ banned
+Read `rules/anti-slop.md` before composing a page. It lists 31 banned
 cheap-AI-page patterns with concrete replacements and `Bad vs Good` code.
 If a design you are about to write matches a banned pattern, use the
 replacement instead of arguing with the rule.
