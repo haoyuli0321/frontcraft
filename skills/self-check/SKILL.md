@@ -382,6 +382,38 @@ grep -rnE 'fonts\.googleapis|api\.fontshare\.com|cdn\.fontshare\.com|fonts\.gsta
   hero effect. A looping Hero with no still twin, no pause
   control, or text floating unmeasured over moving pixels is a
   FAIL.
+- **Carousel (S31, `patterns/carousel.md`):** one slide in view,
+  at most 24px peek, 3–8 slides, one fixed height for every
+  slide; 44px prev/next buttons, dots as buttons with
+  `aria-current`, a visible `"n of N"` counter with
+  `aria-live="polite"`, Left / Right / Home / End keys; autoplay
+  off by default, interval ≥ 5s, pause on hover / focus-within /
+  drag / hidden tab, manual navigation stops autoplay until
+  Play, a 32px pause disc whenever autoplay is on, never on
+  text-heavy slides; off-screen slides carry `inert`; under
+  reduced motion the track switches instantly with no autoplay
+  and no drag.
+
+```bash
+# A carousel interval with no pause control — must be 0
+grep -rnE 'setInterval|autoPlay|autoplay' <src>/ --include='*.tsx'
+# Every match must sit beside a pause control (aria-pressed + "Pause autoplay")
+# and a hover/focus pause.
+# Off-screen slides that stay focusable — must be 0
+grep -rn 'inert' <src>/ --include='*.tsx'
+# Every slide that is not the active slide must carry inert.
+```
+
+- **Text swap (M17, `patterns/motion-recipes.md`):** one slot,
+  1–3 words per value, at most 4 values, the slot sized to the
+  widest value (all values stacked in one grid cell, inactive
+  ones `visibility: hidden`); each value visible ≥ 2.5s, swap
+  0.3s opacity + 4px rise, no scale, no blur; one pass by
+  default ending on the final value, looping only with the M15
+  pause control; reduced motion renders the final value
+  statically. A swapping word that resizes its line, swaps
+  faster than 2.5s per value, or loops with no pause control is
+  a FAIL.
 - **Focus:** `grep -rn 'outline-none\|outline: none' <src>/` — every
   match must have a visible `:focus-visible` replacement (a `ring`
   class on the same element). A bare `outline-none` is a FAIL.
@@ -403,7 +435,14 @@ fonts S30: every `--font-*` token names its source and licence,
 every webfont URL resolves to a source named in `tokens.css`;
 motion hero S22: a looping video or canvas Hero passes only with a
 still twin, a pause control, a reduced-motion still, and measured
-text contrast.
+text contrast; carousel S31: autoplay off by default, interval
+≥ 5s, pause control whenever autoplay is on, manual navigation
+stops autoplay until Play, 44px prev/next, dots as buttons, live
+counter, one slide in view with ≤ 24px peek, 3–8 slides, one
+fixed height, off-screen slides `inert`, instant switch under
+reduced motion; text swap M17: slot sized to the widest value,
+each value ≥ 2.5s, swap 0.3s opacity + 4px rise, one pass by
+default, final value static under reduced motion.
 
 ## Check 9 — Render at 1440 / 1024 / 768 / 390 px
 

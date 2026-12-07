@@ -317,6 +317,38 @@ one in place of the other.
   with no particles. The still state is the finished composition, not
   an empty stage.
 
+### Step 12 — Carousel and text swap (S31, M17, patterns/carousel.md)
+
+A carousel is a control the reader operates, not a moving
+picture. This step is the control contract only — the geometry,
+the autoplay rules, the forms, and the Bad vs Good live in
+`patterns/carousel.md`; the text-swap recipe lives in
+`patterns/motion-recipes.md` M17.
+
+- **One slide in view, 24px peek, 3–8 slides, one fixed height.**
+  The track moves one step per advance on the smooth spring
+  (200/20), `x` only. A track whose height changes between
+  slides is a layout shift on every advance.
+- **Controls.** 44px prev/next buttons, dots as buttons with
+  `aria-current`, a visible `"n of N"` counter (`aria-live`
+  polite), Left / Right / Home / End keys. Off-screen slides
+  carry `inert` — a focusable off-screen slide is a FAIL.
+- **Autoplay off by default.** Interval ≥ 5s; pause on hover,
+  focus-within, drag, and hidden tab; any manual navigation
+  stops autoplay until Play is pressed again; a 32px pause disc
+  (M15) whenever autoplay is on; never on text-heavy slides
+  (> 25 words of body copy); at most 1 autoplaying carousel per
+  page.
+- **Reduced motion.** The track switches instantly, no autoplay,
+  no drag; coverflow forms flatten.
+- **Text swap (M17).** One slot, 1–3 words per value, at most 4
+  values, slot sized to the widest value (all values stacked in
+  one grid cell, inactive ones `visibility: hidden`); each value
+  ≥ 2.5s, swap 0.3s opacity + 4px rise, no scale, no blur; one
+  pass by default, ending on the final value; looping needs the
+  M15 pause control; reduced motion renders the final value
+  statically.
+
 ## Motion-budget table
 
 | Element | Preset / transition | Duration | Properties | Reduced motion |
@@ -336,6 +368,8 @@ one in place of the other.
 | Skeleton | CSS `animate-pulse` | — | opacity only | static grey blocks |
 | Progress bar | tween | 0.2–0.5 s | `scaleX` | instant to final value |
 | Scrub narrative | camera keyframes, linear | scrub-driven (no fixed duration) | `transform` / `opacity` only | still finished composition, no video loaded |
+| Carousel slide change | smooth (200/20) | 0.2–0.5 s | `x` only, one step per advance | instant switch, no autoplay, no drag |
+| Text swap | tween `easeOut` | 0.3 s per swap, value visible ≥ 2.5 s | `opacity` + `y: 4px` | final value rendered statically, no swap |
 
 ## Checks (run before claiming done)
 
@@ -369,6 +403,19 @@ one in place of the other.
     listener (the engine's target recorder) and one rAF loop; camera
     keyframes hand off glide to glide; reduced motion shows the
     finished composition with no video loaded.
+12. Carousel (S31, patterns/carousel.md) and text swap (M17,
+    patterns/motion-recipes.md): one slide in view, ≤ 24px peek,
+    3–8 slides, one fixed height; 44px prev/next, dots as buttons
+    with `aria-current`, visible `"n of N"` counter, Left / Right /
+    Home / End keys; off-screen slides carry `inert`; autoplay off
+    by default, interval ≥ 5s, pause on hover / focus-within /
+    drag / hidden tab, manual navigation stops autoplay until
+    Play, 32px pause disc whenever autoplay is on, never on
+    text-heavy slides; reduced motion switches instantly with no
+    autoplay and no drag. Text swap: slot sized to the widest
+    value, each value ≥ 2.5s, swap 0.3s opacity + 4px rise, no
+    scale, no blur, one pass by default, final value static under
+    reduced motion.
 
 ## Failure modes
 
@@ -385,6 +432,9 @@ one in place of the other.
 | Glass button follows the pointer | Pull gesture copied from the source kit | Delete the pull; frontcraft has no pull gesture (D16) |
 | Glass text unreadable over a dark band | Tint checked against one backdrop only | Compute the text ratio against the lightest and the darkest backdrop; raise the tint or switch grades (§3 of `patterns/liquid-glass.md`) |
 | Scrub seams visible as cuts | Legs do not share a glide at the handoff, or seam frames are not actually rendered frames | Match speed and direction across the seam (Step 11 contract); frame-match the endpoints per patterns/scroll-narrative.md §4 |
+| Carousel advances on its own and cannot be stopped | Autoplay on by default, or an interval with no pause control | Autoplay off by default; a 32px pause disc whenever it is on; manual navigation stops it until Play (S31) |
+| Focus disappears into a slide that is not on screen | Off-screen slides stay focusable | Every non-active slide carries `inert` (S31) |
+| Headline words jump the line sideways on every swap | The swap slot sizes to each value in turn | Stack all values in one grid cell so the slot is the widest value; inactive values `visibility: hidden` (M17) |
 
 ## Bad vs Good
 

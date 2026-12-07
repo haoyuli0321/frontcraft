@@ -54,9 +54,9 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [llms.txt](llms.txt) | One-file condensed version for web AI: paste the whole file into a chat model, then describe the page. Anti-slop bans, token values, motion budgets, self-check gate, full index. |
 | [CLAUDE.md](CLAUDE.md) | Claude Code entry point; points at `AGENTS.md`. |
 | [.cursor/rules/](.cursor/rules/frontcraft.mdc) | Cursor rules: `frontcraft.mdc` (always-on), `tokens.mdc`, `anti-slop.mdc`. |
-| [DECISIONS.md](DECISIONS.md) | The 26 architecture decisions (D1–D26) and why each was made. |
+| [DECISIONS.md](DECISIONS.md) | The 28 architecture decisions (D1–D28) and why each was made. |
 | [rules/design-tokens.md](rules/design-tokens.md) | Executable token spec: Tailwind v3/v4 detection, one colour system per project, type and spacing scales, computed contrast. §9.5 adds dumbbell/slopegraph honesty rules. |
-| [rules/anti-slop.md](rules/anti-slop.md) | 30 banned cheap-template patterns (S01–S30), each with a greppable test and an exact replacement. |
+| [rules/anti-slop.md](rules/anti-slop.md) | 31 banned cheap-template patterns (S01–S31), each with a greppable test and an exact replacement. |
 | [rules/copy.md](rules/copy.md) | Copy system (C01–C14): five rules, word budgets, device budgets, two generations of tells, 12 voice registers, interface copy, headline test, contact rules, copy-lint. |
 | [rules/primitives.md](rules/primitives.md) | Behaviour-base rules: compose Radix Primitives (or Base UI where noted), never hand-roll an overlay. |
 | [skills/landing-page/SKILL.md](skills/landing-page/SKILL.md) | Scenario skill: marketing / product landing page. |
@@ -87,7 +87,7 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [research/github-breakdown.md](research/github-breakdown.md) | The research the decisions rest on: a teardown of Radix, shadcn/ui, Base UI, Motion, Magic UI, Aceternity, React Bits, Primer, and the existing design skills. |
 | [benchmarks/AB-REPORT.md](benchmarks/AB-REPORT.md) | A/B benchmark: pages built with frontcraft vs unguided control pages. See below. |
 
-## The eight examples
+## The nine examples
 
 Each is a complete Vite app and a different visual system — the point is that the rules are not a house style. Run any of them with `npm install && npm run build && npm run preview` inside its folder.
 
@@ -101,6 +101,7 @@ Each is a complete Vite app and a different visual system — the point is that 
 | [examples/diagrams/](examples/diagrams/README.md) | **Harbor Roast** — dense chart reference: five charts (line, bar, slopegraph, dumbbell, waterfall), one interactive architecture figure with drill-down, and one Explainer — all from one demo dataset, hand-written inline SVG. |
 | [examples/type-specimen/](examples/type-specimen/README.md) | **Type Specimen** — Gambetta, General Sans, and JetBrains Mono: the three roles, live load status per weight, the sixteen verified free-commercial families, the loading recipe. |
 | [examples/cinematic-hero/](examples/cinematic-hero/README.md) | **Dune & Tide** — a small inn whose Hero is a procedural canvas seascape: still twin, pause control, reduced-motion still, text on a solid token surface. |
+| [examples/carousel/](examples/carousel/README.md) | **Meridian Press** — four prints from the winter series, one slide in view, 24px peek, autoplay off by default, inert off-screen slides, M13 drag snap. |
 
 ## Does it work? The A/B benchmark
 

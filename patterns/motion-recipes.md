@@ -873,6 +873,115 @@ presets, frontcraft's presets govern (M1 press stays 0.96 on snappy;
 the source's .985 press scale is recorded here as the source value,
 not adopted).
 
+## M17 — Text swap: one word changes, the line never moves
+
+**Source:** the rotating value-prop lines in the 60fps.design
+feed (read 2026-12-07: Brick "Intro Value Prop Text Flip",
+Runmo "Intro Value Prop Carousel" — video clips of real iOS
+apps, no timing data published, no footage copied). The
+numbers below are frontcraft's own: M10's 4px text-swap travel,
+the 0.3s cross-fade, the M15 pause rule.
+
+**When to use:** One word or short phrase that rotates inside a
+headline or a lead line — the qualifier changes, the sentence
+stays: "Printed slow. Printed *well*." The swap is the
+headline's one moving part.
+
+**When NOT to use:** On a value the reader must compare (a
+price, a date, a number — a swapping number is a count-up
+without a source, M6), on more than one slot per page, or on
+any text longer than a headline line. A paragraph that swaps
+its words is unreadable by construction.
+
+**Recipe**
+
+| Token | Value |
+|---|---|
+| Values | 1–3 words each, at most 4 values. The static part of the line carries the category (C01); only the qualifier swaps. |
+| Width | The slot is sized to the widest value, once, so the line never reflows: all values stacked in one grid cell (`display: inline-grid`, every value in `grid-area: 1/1`), inactive values `visibility: hidden` (they still take space), the active value `visible`. A slot that grows and shrinks with each value is a layout shift on every swap. |
+| Timing | Each value visible ≥ 2.5s (long enough to read a 1–3 word value), swap 0.3s, `ease-out`. |
+| Swap | Opacity + 4px rise only (M10's text-swap travel). No scale, no blur — blur on text mid-swap is unreadable, and scale on a word is a layout change. |
+| Run | One pass by default: each value shows once, and the swap stops on the final value — which is the page's real headline word. Looping needs the M15 pause control (32px disc): a swap that runs longer than 5s without one fails. |
+| Reduced motion | No swap: the final value renders immediately, static. |
+| No script | The first value renders (server-rendered HTML); the swap is an enhancement, never the content. |
+
+**Relation to M12:** M12 cross-fades icons (scale 0.25→1,
+blur 4px→0). A text swap is not an icon swap: text takes no
+scale and no blur, and the slot is pre-sized to the widest
+value — an icon has no width to hold. **Relation to M8:** a
+marquee moves text sideways forever; a swap changes one word
+in place, once (or on a pause-controlled loop). The two are
+never combined: a swapping word inside a moving marquee is
+two motions on one line.
+
+**Bad vs Good**
+
+```tsx
+// BAD — values swap every 800ms (unreadable), the slot resizes to each
+// value so the line jumps, the swap scales and blurs the word, it loops
+// forever with no pause control, and under reduced motion it keeps going.
+const words = ["fast", "secure", "simple"];
+function BadSwap() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((v) => (v + 1) % words.length), 800);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <h1>
+      Ship{" "}
+      <motion.span
+        key={i}
+        initial={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
+        animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+      >
+        {words[i]}
+      </motion.span>
+    </h1>
+  );
+}
+
+// GOOD — one grid cell sized to the widest value, 2.5s per value, 0.3s
+// opacity + 4px rise, one pass ending on the final value, reduced motion
+// renders the final value statically, no script shows the first value.
+const WORDS = ["well", "by hand", "to last"];
+const FINAL = WORDS.length - 1;
+
+function TextSwap({ words = WORDS }: { words?: string[] }) {
+  const reduceMotion = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const done = index >= words.length - 1;
+
+  useEffect(() => {
+    if (reduceMotion || done) return;
+    const t = window.setTimeout(() => setIndex((i) => i + 1), 2500);
+    return () => window.clearTimeout(t);
+  }, [index, done, reduceMotion]);
+
+  const shown = reduceMotion ? FINAL : index;
+  return (
+    <span
+      className="inline-grid"
+      aria-live="off" // the swap is decoration; the static line carries the meaning
+    >
+      {words.map((w, i) => (
+        <motion.span
+          key={w}
+          aria-hidden={i !== shown}
+          className="col-start-1 row-start-1"
+          style={{ visibility: i === shown ? "visible" : "hidden" }}
+          initial={false}
+          animate={reduceMotion ? { opacity: 1, y: 0 } : { opacity: i === shown ? 1 : 0, y: i === shown ? 0 : 4 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+        >
+          {w}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+```
+
 ---
 
 ## Motion checklist (before handover)
@@ -906,3 +1015,10 @@ not adopted).
 13. Loops follow M15: cycle 2.5–4s, ≤1 per screen, pause button 32px
     for anything moving past 5s, tech budget (1 timed loop + 1
     effect, 1 count, ≤4 live WebGL contexts).
+14. Carousels follow patterns/carousel.md (S31): one slide in view,
+    ≤24px peek, 3–8 slides, one fixed height, 44px prev/next, dots
+    as buttons, live counter, inert off-screen slides, autoplay off
+    by default with a 32px pause disc when on. Text swaps follow
+    M17: slot sized to the widest value, ≥2.5s per value, 0.3s
+    opacity + 4px rise, one pass by default, final value static
+    under reduced motion.

@@ -7,7 +7,7 @@ must be fixed before handover, regardless of how it looks in a single screenshot
 
 Conventions used in this file:
 
-- **Pattern ID:** `S01`–`S29`. Cite the ID in review comments (for example,
+- **Pattern ID:** `S01`–`S31`. Cite the ID in review comments (for example,
   `S01: gradient wash`).
 - **Detect:** a command that can be run, or a visual test with a numeric
   threshold. If the test passes, the pattern is present.
@@ -2144,6 +2144,60 @@ families, the weights actually loaded, and the licence table.
 
 ---
 
+## S31 — A carousel with no controls, or autoplay the reader cannot stop
+
+**Detect:** grep for `setInterval`, `autoPlay`, or `autoplay` in a
+carousel file, and for the pause control beside it. Grep for
+`inert` on slides that are not the active slide. Visual test:
+advance the carousel and watch the content below it — if it
+moves, the slides are different heights.
+
+```bash
+grep -rnE 'setInterval|autoPlay|autoplay' src/ --include='*.tsx'
+# Every match must sit beside a pause control (aria-pressed + "Pause autoplay")
+# and a hover/focus pause. An interval with no pause control is a failure.
+grep -rn 'inert' src/components/Carousel* src/App.tsx
+# Every slide that is not the active slide must carry inert (or aria-hidden
+# with no focusable descendants). A focusable off-screen slide is a failure.
+```
+
+**Why:** a carousel that starts moving on its own takes the
+reader's attention without asking, and a carousel with no pause
+control gives it back only by leaving the page. Autoplay at 2s
+advances before the caption can be read, so the reader either
+reads nothing or chases the slides. Off-screen slides that stay
+in the tab order are worse: the reader tabs into a slide they
+cannot see, and focus disappears into content that is not on
+screen. Slides of different heights move the content below the
+carousel on every advance — a layout shift the reader did not
+cause. The mechanism in every case is the same: the carousel
+was built as a moving picture, not as a control the reader
+operates.
+
+**Replacement:** the full contract in `patterns/carousel.md`.
+Short form: autoplay off by default, interval ≥ 5s, pause on
+hover / focus-within / drag / hidden tab, manual navigation
+stops autoplay until Play is pressed again, a 32px pause disc
+(M15) whenever autoplay is on, never on text-heavy slides
+(> 25 words of body copy), at most 1 autoplaying carousel per
+page. Controls: 44px prev/next buttons, dots as supplementary
+buttons with `aria-current`, a visible `"n of N"` counter with
+`aria-live="polite"`, Left / Right / Home / End keys. One slide
+in view, at most 24px of peek, 3–8 slides, one fixed height for
+every slide. Off-screen slides carry `inert`. Under reduced
+motion the track switches instantly, there is no autoplay, and
+no drag.
+
+**Bad vs Good:** see `patterns/carousel.md` §10 — the Bad
+carousel autoplays at 2s with no pause control, no buttons,
+dots as `<div>`s, focusable off-screen slides, and slides of
+different heights; the Good carousel is off by default with a
+pause control, 44px prev/next, dots as buttons, a live
+counter, keyboard support, `inert` off-screen slides, and one
+fixed slide height.
+
+---
+
 ## Checklist (run before handover)
 
 - [ ] `grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]' src/` returns 0 matches (S02).
@@ -2205,3 +2259,10 @@ families, the weights actually loaded, and the licence table.
   body 7:1 and secondary 4.5:1 measured on the ground result and recorded
   in the page's check record; on dark, arcs is button-only in the bottom
   third.
+- [ ] Carousel (S31, patterns/carousel.md): autoplay off by default,
+  interval ≥ 5s, pause control whenever autoplay is on, manual
+  navigation stops autoplay until Play; 44px prev/next, dots as
+  buttons with `aria-current`, visible "n of N" counter; one slide
+  in view, at most 24px peek, 3–8 slides, one fixed height;
+  off-screen slides carry `inert`; under reduced motion the track
+  switches instantly with no autoplay and no drag.

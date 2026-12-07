@@ -1121,6 +1121,138 @@ re-checks the transfer budget against the actual file; the canvas
 demo is a stand-in for the contract, not a claim that video
 behaves the same.
 
+## D27 — Carousel discipline: one slide, one peek, autoplay off by default
+
+**Decision.** Add `patterns/carousel.md` (geometry, controls,
+autoplay, reduced motion, three forms, Detect greps, Bad vs
+Good), anti-slop rule S31 (a carousel with no controls, or
+autoplay the reader cannot stop), and the runnable demo
+`examples/carousel/` (Meridian Press, a fictional letterpress
+studio: four prints, one slide in view, 24px peek, autoplay off
+by default, `inert` off-screen slides, M13 drag snap). The
+self-check gains the carousel sub-check in Check 8, and the
+micro-interactions skill gains Step 12.
+
+**Source.** Technique names from the public catalogue listing
+of [SceneAI](https://sceneai.art) (read 2026-12-07: "3D
+Infinite Coverflow Carousel", "Curved Image Gallery", "3D
+Image Ring", "Liquid Glass Curl Carousel"). No prompt text is
+copied from the source — the prompts are the source's paid
+product (free part, $49 premium, $199 lifetime) — and no media
+is copied. The pattern takes the technique names and writes its
+own contract in frontcraft's numbers: D5 presets, M13 drag
+snap, M15 pause control, check 12 (WCAG 2.2). The licence
+question does not arise for names, and the source's terms are
+not a licence grant for its prompts; nothing is taken that
+needs one.
+
+**Reason.** frontcraft had no carousel discipline at all: the
+only mentions in the repo were incidental (a rebuild checklist
+item, a prompt-enhancement word list). A carousel is one of the
+most common generated components, and its failure modes are
+all control failures, not taste failures: autoplay the reader
+cannot stop, dots as `<div>`s, off-screen slides left in the
+tab order, slides of different heights moving the page below
+on every advance. D26 had already named the "depth carousel"
+as a technique without giving it a discipline; this decision
+supplies it. The numbers become the pattern file and S31, so a
+carousel is checkable like every other rule.
+
+**Deliberately not taken.** The SceneAI prompts themselves are
+not taken: the forty-odd section prompts, the prompt library
+(paid), the animated-background shelf (80+ backgrounds), and
+the gradients stay with the source — a prompt is a brief, and
+this pattern governs what the result must satisfy once it
+exists. The animated backgrounds add nothing frontcraft does
+not already cover (S18 bans the blurred blob, texture.md owns
+print artifacts, section-grounds.md owns washes, M15 owns
+loops). The coverflow and 3D-ring forms are taken as forms
+only: inactive slides tilt at most 45° and flatten under
+reduced motion; no 3D library is added, and no WebGL is
+involved. Glass on a slide counts toward the S24 budget; no
+new glass rule is written.
+
+**Evaluated in the same pass, not taken.** (1) land-book.com:
+a pure inspiration gallery (screenshots + links, filterable by
+industry, style, and colour; some templates paid, $79–$99).
+No anatomical text, no rules. frontcraft already covers its
+ground — L1–L8, the hero postures, the section recipes, S27
+openings — so there is nothing to turn into a rule. (2)
+recent.design (formerly Godly): a pure curated gallery, free
+to browse, animated thumbnails, one tech-stack annotation per
+entry (framework, hosting, styling, component library). The
+annotation is metadata about other sites, not a rule; the
+gallery itself is inspiration. (3) landdding.com: a pure
+inspiration gallery (daily/weekly picks, Design and AI
+categories, templates, blog). Same verdict as (1) and (2):
+nothing rule-shaped. The three galleries are recorded here so
+the next pass does not re-evaluate them as if they were
+unseen.
+
+**Constraint.** A carousel is a control, not a layout: at most
+2 per page, at most 1 autoplaying, 3–8 slides, one fixed
+height. Manual navigation clamps at the ends (Previous
+disabled on the first slide, Next on the last); autoplay wraps
+from the last slide to the first — the two do not share a rule
+because they are not the same action. A hero carousel claims
+the page's one hero effect (D6). A slide that opens a detail
+view uses the M5 shared element; the carousel itself does not
+animate the opening.
+
+## D28 — Text swap: one word changes, the line never moves
+
+**Decision.** Add recipe M17 to `patterns/motion-recipes.md`
+(text swap: slot sized to the widest value, ≥ 2.5s per value,
+0.3s opacity + 4px rise, one pass by default, final value
+static under reduced motion), a step in
+`skills/micro-interactions/SKILL.md` (Step 12, shared with
+the carousel), and the text-swap sub-check in self-check
+Check 8. No new example: the recipe is code-level, and it
+follows the D23 precedent (M10–M16 were added without a new
+example). The demo gap is recorded in the pattern file's
+neighbour — the carousel example's check record states it.
+
+**Source.** The rotating value-prop lines in the public feed
+listing of [60fps.design](https://60fps.design) (read
+2026-12-07: Brick "Intro Value Prop Text Flip", Runmo "Intro
+Value Prop Carousel" — video clips of real iOS apps, free to
+browse). No timing data is published by the source and no
+footage is copied; the numbers are frontcraft's own (M10's 4px
+text-swap travel, the 0.3s cross-fade, the M15 pause rule).
+
+**Reason.** The 60fps vocabulary was audited against the
+existing recipes before anything was added: card scale morph
+maps to M5 (shared element), bottom-sheet open to M2 + M13
+(dialog entrance + drag snap), drag-to-adjust wheel to M13,
+splash animations to M11/M16 (staged hero entrance), looping
+pictures and counters to M15, ticket pop and shuffle to M15
+loops. The one uncovered item is the rotating word inside a
+headline: a staple of generated landing pages with real
+failure modes — the slot resizing to each value (a layout
+shift on every swap), a sub-second interval (unreadable), a
+scale-and-blur swap (unreadable mid-swap), a loop with no
+pause control. M17 names the failure and the fix, so a text
+swap is checkable like every other recipe.
+
+**Deliberately not taken.** The 60fps video clips themselves
+are not taken: they are recordings of other apps' interfaces,
+and frontcraft has no video shelf. The spring/duration numbers
+in the surrounding literature (Emil Kowalski's tables,
+read 2026-12-07) are not taken either: frontcraft already has
+its own duration table (M10) and its four named presets (D5),
+and a second table would contradict the first. The bottom
+sheet is not taken as a separate recipe: it composes from M2
+(dialog/drawer entrance) and M13 (drag snap) already, and a
+third name for the same composition would be a duplicate.
+
+**Constraint.** One swap slot per page; 1–3 words per value,
+at most 4 values; the static part of the line carries the
+category (C01). A swap never runs on a value the reader must
+compare (a price, a date, a number — a swapping number is a
+count-up without a source, M6). Looping needs the M15 pause
+control; without it, the swap runs one pass and stops on the
+final value, which is the page's real headline word.
+
 ## Directory structure
 
 ```
@@ -1138,7 +1270,7 @@ frontcraft/
 ├── research/
 │   └── github-breakdown.md    # M1
 ├── rules/
-│   ├── anti-slop.md           # 30 banned slop patterns + replacements (M3, D17–D26)
+│   ├── anti-slop.md           # 31 banned slop patterns + replacements (M3, D17–D28)
 │   ├── design-tokens.md       # executable token spec (M3)
 │   ├── aesthetic-presets.md   # 7 presets (M3, D17, D22)
 │   ├── copy.md                # copy system C01–C14 (D20)
@@ -1173,6 +1305,7 @@ frontcraft/
 │   ├── section-grounds.md     # D21 amendment — five soft grounds, deal discipline
 │   ├── font-pairing.md        # D25 — pairing rules, verified Fontshare table, CSS API recipe
 │   ├── cinematic-hero.md      # D26 — motion-media Hero contract: still twin, pause, budget
+│   └── carousel.md            # D27 — carousel: one slide, peek, controls, autoplay, reduced motion
 │   ├── page-shapes.md         # D22 — 21 page shapes, fingerprint, SaaS deck
 │   ├── section-compositions.md  # D22 — 17 compositions, hero postures, nav forms
 │   ├── heroes.md              # D22 — 11 dealt heroes, place hero, hero rules
@@ -1185,7 +1318,8 @@ frontcraft/
 │   ├── scroll-narrative/      # D18 — six-beat scrub narrative, no video file
 │   └── diagrams/              # D19 — Harbor Roast: 5 charts, drill-down figure, Explainer
 │   ├── type-specimen/         # D25 — three faces, live load status, sixteen-family table
-│   └── cinematic-hero/        # D26 — Dune & Tide: canvas seascape hero, still twin, pause control
+│   ├── cinematic-hero/        # D26 — Dune & Tide: canvas seascape hero, still twin, pause control
+│   └── carousel/              # D27 — Meridian Press: four prints, one slide, peek, autoplay off
 ├── benchmarks/
 │   ├── AB-REPORT.md           # A/B verdict (round-1 FAIL + re-run PASS) (M5)
 │   ├── control/               # unguided baseline apps (M5; deliberately unpolished)
