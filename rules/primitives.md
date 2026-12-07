@@ -807,6 +807,36 @@ export function GoodBaseUIButton() {
 
 ---
 
+## 9. Forms & feedback (numbers)
+
+Form behaviour is owned by the primitive where one exists (Base UI
+Field / Fieldset / Form wiring, §1.1) and by these numbers everywhere
+else. The labelling rules in §6 still stand: every input has a visible
+`<label>` (or Field wiring), a placeholder is never a label, and a
+placeholder that duplicates the label text is allowed only when the
+label is visible.
+
+| Rule | Value |
+|---|---|
+| Toast lifetime | auto-dismiss in 3–5s; a toast carrying an action or an error stays until dismissed; toasts never steal focus (`aria-live="polite"`) |
+| Validation timing | validate on blur, not on keystroke; do not flag a field before the user has entered something and left it; report empty required fields on submit |
+| Error summary | after a failed submit, put a focusable error summary at the top; each item links to its invalid field; focus the summary on submit (without a summary, focus the first invalid field) |
+| Inline errors | show a specific error below the related field, connected with `aria-describedby`; mark the field `aria-invalid="true"`; clear the error, its styling, and `aria-invalid` as soon as the value is valid; re-check on input once a field has shown an error |
+| Submit button | keep submit enabled and show what to fix on click; disable it only while the request is in flight (with an idempotency key) |
+| Values on error | a failed submit shows the form again with every entered value kept, passing and failing; never reset or clear it |
+| Paste | never block paste, including password, confirmation, and one-time-code fields |
+| Disabled state | reduced opacity 0.38–0.5 + cursor change + semantic attribute |
+| Mobile input height | ≥ 44px |
+| IME Enter | for a custom Enter shortcut, cancel the handled Enter default *before* the `isComposing` / 229 guard; keep IME confirmation separate from submission; preserve the newline/modifier policy; always provide an explicit submit button |
+| Bottom navigation | ≤ 5 items |
+| z-index scale | 0 / 10 / 20 / 40 / 100 / 1000 — define the layers, do not invent per-component values |
+| Destructive actions | confirm before a destructive action (or offer undo, e.g. an "Undo delete" toast); a destructive confirmation whose label states its one requirement may keep its button disabled until that is met |
+| Forgiving formats | trim whitespace; ignore spaces, hyphens, and brackets in numbers and codes; accept accents and apostrophes in names |
+| Unsaved changes | ask before leaving, closing, or cancelling with unsaved edits — never when nothing changed |
+| Error recovery | an error message states its cause and how to fix it, and names a recovery path (retry, edit, help link) |
+
+---
+
 ## Checklist (run before handover)
 
 - [ ] §1: one behaviour base per project; Radix imports are unified
@@ -833,3 +863,11 @@ export function GoodBaseUIButton() {
 - [ ] §8: the four Bad vs Good pairs (dialog, dropdown menu, tooltip,
   polymorphic button) are the forms used in the project; no Bad form
   remains in source.
+- [ ] §9: toasts auto-dismiss in 3–5s (action/error toasts stay);
+  validation on blur, never on keystroke; a focusable error summary
+  sits at the top after a failed submit and each item links to its
+  field; submit is never pre-disabled; paste is never blocked;
+  disabled opacity is 0.38–0.5; mobile inputs are ≥ 44px high;
+  custom Enter shortcuts cancel the default before the
+  `isComposing`/229 guard; bottom navigation has ≤ 5 items;
+  z-index values come only from 0 / 10 / 20 / 40 / 100 / 1000.

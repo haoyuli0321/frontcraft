@@ -219,7 +219,7 @@ export default function App() {
             animate="show"
             className="grid grid-cols-12 items-center gap-6 lg:gap-8"
           >
-            <div className="col-span-12 lg:col-span-7">
+            <div className="col-span-12 lg:col-span-6">
               <motion.p
                 variants={itemVariants}
                 className="text-sm font-medium tracking-wide text-muted-foreground"
@@ -251,7 +251,7 @@ export default function App() {
                 </a>
               </motion.div>
             </div>
-            <motion.figure variants={itemVariants} className="col-span-12 max-w-md lg:col-span-5">
+            <motion.figure variants={itemVariants} className="col-span-12 max-w-md lg:col-span-6">
               <RoastSpecCard />
               <figcaption className="mt-2 text-sm text-muted-foreground">
                 Roast 04 specification — Yirgacheffe, Ethiopia, light roast, 250 g, roasted

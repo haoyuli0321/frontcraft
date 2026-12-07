@@ -225,6 +225,98 @@ const y = shouldReduceMotion ? 0 : 24;
 Run `skills/self-check/SKILL.md` in full, especially check 6 (motion
 budgets). Fix rounds: max 3, then stop and report.
 
+### Step 10 — Glass controls (S24, `patterns/liquid-glass.md`)
+
+Glass is a material, not a motion effect, so it gets its own step
+instead of being folded into the press feedback above. The material
+spec — three grades, measured tints, the press light, the budgets —
+lives in `patterns/liquid-glass.md`; this step is the motion
+contract only.
+
+- **Press:** a glass button compresses to scale 0.97 on the
+  `snappy` preset, exactly like any other button (step 2). The
+  press light — a white radial highlight, strength 0.30 on light /
+  0.16 on dark, radius about 0.9× the longer side — appears on
+  press only (pointer down, Space, Enter), rise 0.24 s, fade
+  0.42 s. It never appears on hover, never on rest, and never
+  follows the pointer. In the CSS implementation the light is a
+  child span (`.glass-press`) that turns on with `:active`; the
+  WebGL version centres it on the press point, the CSS version
+  centres it on the control — both are a press light, not a hover
+  light.
+- **No hover swell.** The source kit's button swells under the
+  pointer; frontcraft does not take it. Hover on glass is a
+  background/opacity tween only (S13 stands). A glass button that
+  grows on hover is a failed check.
+- **No pull.** The source kit's button follows a dragged pointer
+  like gel; frontcraft has no pull gesture. A button that moves
+  after the pointer is a failed check.
+- **Label change:** a label that changes inside a glass button
+  (Save → Saved) comes in out of a blur, letter by letter for
+  plain text, over 0.25 s (`quick`) to 0.40 s — inside the
+  0.2–0.5 s feedback budget. A label change with no blur-fade, or
+  over 0.5 s, is a failed check.
+- **Lens travel:** a segmented control's glass lens slides to the
+  newly selected option on the `smooth` preset (source spring
+  ω 14, ζ 0.75). The lens is the selection; the options are plain
+  text.
+- **Reduced motion:** the glass is static — no swell, no press
+  scale, no travelling lens, no pull. The frost and the tint stay;
+  they are not motion.
+- **Budgets (S24):** at most 1 glass card and at most 3 glass
+  controls per viewport; 0 glass on data-dense screens; `live`
+  glass at most 1 per page and never with a canvas/WebGL hero on
+  the same page. One row of glass controls is 40 px or 48 px tall,
+  one height per row; separate glass buttons stay ≥ 8 px apart.
+
+### Step 11 — Scroll-narrative camera work (S28, patterns/scroll-narrative.md)
+
+A scroll narrative is the page's single Hero effect (D6 amendment):
+at most one per page, 5–7 beats, 0 on data-dense screens. This step is
+the camera contract only — the budgets, the parameter table, the seam
+method, and the hardening checklist live in
+patterns/scroll-narrative.md. The four named spring presets above are
+the feedback-motion vocabulary; the camera moves below are the
+scroll-narrative vocabulary, and the two sit side by side: a page uses
+springs for state changes and camera keyframes for the scrub, never
+one in place of the other.
+
+- **Motion handoff contract.** Every leg returns, in its last second,
+  to a slow, steady forward glide; the next leg begins with the same
+  glide and continues it. Speed and direction must match across the
+  seam, or the seam reads as a cut. Inside a leg the camera is free;
+  only the handoff is constrained. In the DOM implementation the
+  keyframes are the glide states: interpolate linearly between them,
+  never with an easing curve on the scroll-to-progress map.
+- **The five mid-section moves.** Pick the move that fits the beat's
+  subject; do not rotate through all five for variety.
+  - Half-orbit — product / luxury: a slow half-circle around the
+    subject, then continue past it.
+  - Crane-up reveal — scale (atrium, campus, hall): rise to show how
+    large the space is.
+  - Low lateral track — production line / counter: camera low, moving
+    sideways, foreground parallax.
+  - Push-in + ease back — craft / detail: push in until the detail
+    nearly fills the frame, then ease back out — never a hard stop at
+    full frame.
+  - Rise-and-swoop — travel / outdoors: climb first, then dive down
+    over the subject.
+- **Locked-isometric clause.** When a beat is declared
+  locked-isometric, the camera keeps exactly the same high isometric
+  angle for the whole beat: no rotation, no orbit, no tilt — only a
+  straight horizontal travel, with the world sliding past below at the
+  same angle. A locked-isometric beat that rotates, even a little,
+  breaks its own premise and must be re-declared as a different move.
+- **Scrub, not scroll-jacking.** Native scroll only — no Lenis or
+  equivalent smooth-scroll library. One passive scroll listener
+  records the target; a rAF loop owns every write and interpolates
+  displayed progress toward the target at 0.18 per frame. Seeks are
+  coalesced (never queue a new seek while one is settling).
+- **Reduced motion.** The video is never loaded and the scrub never
+  runs: the still frame (or the finished DOM composition) remains,
+  with no particles. The still state is the finished composition, not
+  an empty stage.
+
 ## Motion-budget table
 
 | Element | Preset / transition | Duration | Properties | Reduced motion |
@@ -238,8 +330,12 @@ budgets). Fix rounds: max 3, then stop and report.
 | List removal | tween | 0.15–0.2 s | `opacity`, `y: -8` | opacity fade only |
 | Scroll reveal | tween or gentle (120/14) | 0.2–0.5 s | `y: 24 → 0`, opacity | no reveal; content visible |
 | Background shift | gentle (120/14) | 0.2–0.5 s | transform only | static final state |
+| Glass press | snappy (400/30) | 0.2–0.5 s | `scale: 0.97` + press light (rise 0.24 s, fade 0.42 s, press only) | no movement, no light |
+| Glass label change | tween `easeOut` | 0.25–0.4 s | `opacity` + `blur` | instant label swap |
+| Glass lens travel | smooth (200/20) | 0.2–0.5 s | `x` / `layout` | instant to selected option |
 | Skeleton | CSS `animate-pulse` | — | opacity only | static grey blocks |
 | Progress bar | tween | 0.2–0.5 s | `scaleX` | instant to final value |
+| Scrub narrative | camera keyframes, linear | scrub-driven (no fixed duration) | `transform` / `opacity` only | still finished composition, no video loaded |
 
 ## Checks (run before claiming done)
 
@@ -261,6 +357,18 @@ budgets). Fix rounds: max 3, then stop and report.
 8. Imports are from `motion/react`; count of `framer-motion` imports
    is 0.
 9. Hover scale appears at most once per page, capped at 1.02.
+10. Glass controls (S24, `patterns/liquid-glass.md`): at most 1 glass
+    card and at most 3 glass controls per viewport, 0 on data-dense
+    screens; the press light appears on press only (never on hover
+    or rest, never following the pointer); no hover swell, no pull;
+    label changes blur-fade in 0.25–0.4 s; the glass is static under
+    reduced motion (frost and tint stay).
+11. Scroll narrative (S28, patterns/scroll-narrative.md): at most 1
+    per page and it is the page's only Hero effect, 0 on data-dense
+    screens; 5–7 beats; no smooth-scroll library; one passive scroll
+    listener (the engine's target recorder) and one rAF loop; camera
+    keyframes hand off glide to glide; reduced motion shows the
+    finished composition with no video loaded.
 
 ## Failure modes
 
@@ -273,6 +381,10 @@ budgets). Fix rounds: max 3, then stop and report.
 | Layout jumps when an item is removed | `height` animated by hand | Use `layout` on the `snappy` spring for reflow; animate `opacity` for the exit |
 | Motion ignores the OS setting | No `MotionConfig` or no per-component branch | Add the root wrapper and the `useReducedMotion()` branch to every moving component |
 | Hover makes the page feel cheap | Scale on every card | Remove all hover scale except at most one element at 1.02; use fill/opacity instead |
+| Glass lights up on hover | Press light wired to `:hover` instead of `:active` | Move the light to `:active` only; hover is a background/opacity tween (S24) |
+| Glass button follows the pointer | Pull gesture copied from the source kit | Delete the pull; frontcraft has no pull gesture (D16) |
+| Glass text unreadable over a dark band | Tint checked against one backdrop only | Compute the text ratio against the lightest and the darkest backdrop; raise the tint or switch grades (§3 of `patterns/liquid-glass.md`) |
+| Scrub seams visible as cuts | Legs do not share a glide at the handoff, or seam frames are not actually rendered frames | Match speed and direction across the seam (Step 11 contract); frame-match the endpoints per patterns/scroll-narrative.md §4 |
 
 ## Bad vs Good
 

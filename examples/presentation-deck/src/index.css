@@ -1,0 +1,368 @@
+/* Tailwind v4 — OKLCH + @theme inline. Detected 2026-12-06 from package.json tailwindcss@4.x. */
+/* Colour system: (b) shadcn semantic pairs. */
+/* Type ramp: page ramp 12/14/16/18/22/28/36/48/64px for the controls overlay; */
+/* slide type is the stage scale in §2.1 of skills/presentation-deck/SKILL.md */
+/* (display 96–112, title 56–64, body 28, small 20 — authored stage pixels). */
+/* Spacing base: --spacing 0.25rem. Radius: --radius 0.5rem. */
+/* Preset: Swiss Modern, adapted for a deck — white canvas, near-black ink, */
+/* one red signal used for large display words and rules only (3.67:1 on white, */
+/* large text / non-text only, never body or small text). Light theme only. */
+/* Reason: the deck is a single authored surface; a dark theme would be a */
+/* second deck, not a theme of this one. Dark-mode contrast assertions in */
+/* rules/design-tokens.md §4.3/§5 do not apply. */
+@import "tailwindcss";
+
+@theme {
+  --spacing: 0.25rem;
+
+  /* Stage type steps, defined as plain CSS classes below (.deck-display etc.),
+     not as Tailwind text utilities: stage sizes are authored pixels, not
+     page-ramp steps, and must not appear as arbitrary values in components. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Type — 2 families + 1 mono, each with a role */
+  --font-display: "Archivo", "Arial Narrow", sans-serif; /* display >= 56px at stage size, weight 600–700 */
+  --font-sans: system-ui, "Segoe UI", sans-serif; /* body 28px at stage size, overlay 12–16px */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* chrome, page numbers, data */
+
+  /* Colour — semantic pairs, light */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.145 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  /* Border darkened from the starter 0.922 until it computes to 3.23:1
+     against the white canvas (non-text, >= 3:1) — the starter value is
+     1.26:1 and its rules are invisible. */
+  --border: oklch(0.65 0 0);
+  --input: oklch(0.65 0 0);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+
+  /* Deck signal red (#ff3300): oklch(0.6463 0.2409 32.62), computed 3.67:1
+     on white. Large display words (>= 24px at stage size) and rules only.
+     Never body or small text — it fails 4.5:1. Not a second --primary:
+     --primary stays near-black and owns every button. */
+  --deck-signal: oklch(0.6463 0.2409 32.62);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-deck-signal: var(--deck-signal);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+
+/* === Deck stage (patterns/deck-stage.md §1–§5) ========================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas. React sets transform: translate(...) scale(...). */
+.deck-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage. Switching is visibility +
+   opacity + pointer-events — never display:none (a later layout class
+   can override display:none and show every slide at once). */
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+.slide img,
+.slide video,
+.slide canvas,
+.slide svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system.
+   The positioned element is a plain div: the motion.div inside it
+   owns only the opacity fade, so no animation ever overwrites the
+   centring transform. */
+.deck-controls {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+
+/* Stage type scale — authored stage pixels (skill §2.1). Plain CSS classes,
+   not Tailwind arbitrary values: these sizes are stage coordinates. */
+.deck-display {
+  font-family: var(--font-display);
+  font-size: 96px;
+  line-height: 96px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.deck-title {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 64px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.deck-numeral {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 64px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.deck-body {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 40px;
+  font-weight: 400;
+}
+.deck-small {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 400;
+}
+.deck-kicker {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Slide chrome: page number, bottom-right inside the slide. */
+.deck-page-number {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+/* Signal rule: 4px solid red rule under slide titles (non-text, 3.67:1). */
+.deck-rule {
+  width: 96px;
+  height: 4px;
+  background: var(--deck-signal);
+}
+
+/* Entrances (patterns/deck-stage.md §4). Triggered by .visible on the
+   active slide. Deliberate deck exception to the page 0.5 s feedback cap:
+   slide entrances run 0.6 s (blur 0.8 s); see CHECKS.md check 6. */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.6s var(--ease-out-expo),
+    transform 0.6s var(--ease-out-expo);
+}
+.visible .reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 0.6s,
+    transform 0.6s var(--ease-out-expo);
+}
+.visible .reveal-scale {
+  opacity: 1;
+  transform: scale(1);
+}
+.reveal:nth-child(1) { transition-delay: 0.1s; }
+.reveal:nth-child(2) { transition-delay: 0.2s; }
+.reveal:nth-child(3) { transition-delay: 0.3s; }
+.reveal:nth-child(4) { transition-delay: 0.4s; }
+
+/* Tap zones (touch devices only): left third back, right third forward.
+   Disabled on fine pointers. */
+.deck-tapzone {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 900;
+  -webkit-tap-highlight-color: transparent;
+}
+.deck-tapzone--back { left: 0; width: 33.333%; }
+.deck-tapzone--fwd { right: 0; width: 33.333%; }
+@media (hover: hover) and (pointer: fine) {
+  .deck-tapzone { display: none; }
+}
+
+/* 7. Print: one fixed-size slide per page (patterns/deck-stage.md §5). */
+@media print {
+  html,
+  body {
+    width: 1920px;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  .deck-viewport {
+    position: static;
+    overflow: visible;
+    background: #fff;
+  }
+
+  .deck-stage {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none !important;
+    background: none;
+  }
+
+  .slide {
+    position: relative;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    width: 1920px;
+    height: 1080px;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .slide:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .deck-controls,
+  .deck-tapzone {
+    display: none !important;
+  }
+
+  /* Entrance states settle too: a .reveal child starts at opacity 0
+     until its slide turns .visible, so without this reset a printed
+     deck shows only the slide that was active on screen. */
+  .reveal,
+  .reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* 8. Reduced motion (patterns/deck-stage.md §5): entrances settle instantly. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.2s !important;
+  }
+}

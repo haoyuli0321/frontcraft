@@ -1,0 +1,24 @@
+/* Figure-scoped motion CSS for the architecture diagram.
+ * Reveal transitions use the diagram motion clock from the token file
+ * (patterns/diagrams.md §11): --motion-step 480ms, --motion-hold 720ms.
+ * The comet is SMIL (animateMotion), rendered only in Live mode and never
+ * under reduced motion — the component does not render it then, and this
+ * rule is the second layer. Wide figures (viewBox 1040) keep their
+ * readable width: min-width equals the viewBox width. */
+
+.reveal-item {
+  transition:
+    opacity var(--motion-step) var(--motion-ease),
+    transform var(--motion-step) var(--motion-ease);
+}
+
+.diagram-scroll--wide svg {
+  min-width: 1040px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

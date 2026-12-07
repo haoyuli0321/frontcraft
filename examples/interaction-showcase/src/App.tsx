@@ -73,6 +73,13 @@ const BUDGET_ROWS: Array<{
     reduced: "Static list",
   },
   {
+    element: "Glass controls (M9)",
+    preset: "snappy · 400 / 30",
+    duration: "press 0.24s in, 0.42s out; label 0.25s",
+    properties: "scale 0.97, press light, blur-fade label",
+    reduced: "Static glass; instant label swap",
+  },
+  {
     element: "Hero tide visual",
     preset: "tween · easeOut",
     duration: "0.3s fade",
@@ -179,7 +186,7 @@ function Footer() {
               </li>
               <li>
                 <a href="#interactions" className={linkClass}>
-                  Eight interactions
+                  Nine interactions
                 </a>
               </li>
               <li>
@@ -237,6 +244,11 @@ function Footer() {
               <li>
                 <a href="#demo-m8" className={linkClass}>
                   M8 · Ticker
+                </a>
+              </li>
+              <li>
+                <a href="#demo-m9" className={linkClass}>
+                  M9 · Glass controls
                 </a>
               </li>
             </ul>

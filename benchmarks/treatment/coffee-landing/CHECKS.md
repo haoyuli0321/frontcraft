@@ -46,6 +46,38 @@ visual-upgrade iteration below (2026-12-04).
   hero and the corrected caption with no new issue, so the round was
   used for re-verification only (rebuilt, re-screenshotted at
   1440/1024/768/390, greps re-run).
+- Round 5 (2026-12-06, fix option A only — hero balance 7/5 → 6/6,
+  no copy change): the AB-REPORT re-run 2 note that the spec card's
+  "Bag" and "Tasting notes" values wrap to two lines at 1024px is
+  fixed by layout, not by shortening copy (option B was rejected —
+  it would drop the "to order" detail). In `src/App.tsx` the hero
+  grid goes copy `lg:col-span-7` → `lg:col-span-6` and figure
+  `lg:col-span-5` → `lg:col-span-6`; no copy changed anywhere (not
+  the "Bag" value, not "Tasting notes", not the figcaption). The
+  figure keeps `max-w-md`: measured at 1024px the 6-column track is
+  464px, so the 448px cap still binds — but the card's inner width
+  (448 − 40px card padding = 408px) is enough for both rows, so no
+  cap lift was needed. Measured at 1024px (CDP, `dd`
+  scrollHeight/clientHeight; single line = 20px): before — card
+  381.34px, "Bag" 40/40 (wraps), "Tasting notes" 40/40 (wraps);
+  after — card 448px, "Bag" 20/20 single line, "Tasting notes"
+  20/20 single line; all other rows single line before and after.
+  Regression: no horizontal overflow at 1440/1024/768/390
+  (scrollWidth = clientWidth at each width); 1440px screenshot —
+  hero centred and balanced, all seven spec rows single line,
+  figcaption intact; 390px screenshot — stacked layout unchanged,
+  no clipping. Screenshots: `benchmarks/ab-shots/r3-coffee-1024-before.png`,
+  `r3-coffee-1024.png`, `r3-coffee-1440.png`, `r3-coffee-390.png`.
+  Re-verified after the fix: `npx tsc -b` exit 0, `npm run build`
+  exit 0, 0 hardcoded hex/rgb/oklch/hsl in `.tsx`, no placeholder
+  markers, the
+  same 3 arbitrary values in `src/App.tsx` as recorded in check 7
+  (`w-[40%]`, `w-[20%]`, `grid-cols-[120px_1fr]` — no new ones),
+  contrast pairs unchanged (no token or colour moved). Side effect
+  of the narrower copy column: the hero display heading now wraps
+  to three lines at 1024px (two before); at 1440px it still wraps
+  to two lines. Not committed or pushed — change left in the
+  working tree.
 
 ## 1. Build + typecheck — PASS
 

@@ -95,6 +95,23 @@ Dark mode (only if the product ships one): `--background`
 `oklch(0.269 0 0)`, `--border` `oklch(1 0 0 / 10%)` — the §8
 starter dark values.
 
+**Ground coverage (background tokens).** The page uses three
+grounds, in the same order at 390 px: `--background` as the main
+ground (lightness 0.80–0.97, or white), covering ≥ 55% of the
+page's height (≥ 60% on software and product pages); `--muted`
+as the alt ground, the same hue within 20°, 0.06–0.15 darker and
+never under 0.70 — panels, tiles, cards, and at most one full
+band; a dark ground at lightness ≤ 0.05 (near-black, never
+charcoal, never violet) for at most one dark body section, one
+screen tall, at the page's middle or later, never right under the
+hero — the footer may be dark. A brand band (one section in the
+brand's own colour, lightness 0.03–0.60, saturation ≥ 0.25) may
+replace the dark band once, in the second half; every word on it
+takes the colour that computes to 7:1, and the primary button is
+inverted. Grounds change in big blocks at the section edge: never
+on a wrapper, no band inside a section, no inset coloured box
+standing in for a ground.
+
 ### Colour tension
 
 - **Neutral ~90% of the page.** `--foreground` `oklch(0.145 0 0)`
@@ -202,6 +219,23 @@ field with structure from hairlines, not from contrast blocks:
 | Surface | `--card` | `oklch(0.99 0.008 80)` (proven) | Cards and figures — a half-step lighter than canvas, so a card reads as paper on paper |
 | Subtle fill | `--muted` | `oklch(0.95 0.01 80)` (proven) | Secondary fills, inset blocks, striped rows |
 | Border | `--border` | `oklch(0.65 0.01 80)` (proven) | A visible warm hairline: 3.05:1 against `--background`, so rules and frames are actually seen, not implied |
+
+**Ground coverage (background tokens).** The page uses three
+grounds, in the same order at 390 px: `--background` as the main
+ground, a warm cream (lightness 0.80–0.97, warm hue), covering
+≥ 55% of the page's height; `--muted` as the alt ground, the same
+hue within 20°, 0.06–0.15 darker and never under 0.70 — panels,
+tiles, cards, and at most one full band; a dark ground at
+lightness ≤ 0.05 (near-black, never charcoal, never violet) for
+at most one dark body section, one screen tall, at the page's
+middle or later, never right under the hero — the footer may be
+dark. A brand band (one section in the brand's own colour,
+lightness 0.03–0.60, saturation ≥ 0.25) may replace the dark band
+once, in the second half; every word on it takes the colour that
+computes to 7:1, and the primary button is inverted. Grounds
+change in big blocks at the section edge: never on a wrapper, no
+band inside a section, no inset coloured box standing in for a
+ground.
 
 ### Colour tension
 
@@ -339,6 +373,20 @@ lightness steps plus 1 px hairlines, never from shadows or glows:
 | Subtle fill | `--muted` | `oklch(0.269 0 0)` | Hover fills, inset blocks, secondary strips |
 | Border | `--border` | `oklch(1 0 0 / 10%)` | 1 px hairline; on dark, a border is a faint light line, not a dark line |
 
+**Ground coverage (background tokens).** This preset is already a
+dark page: the main ground is the dark ground (lightness ≤ 0.05,
+near-black canvas, `--background`); the alt ground is one step
+lighter than the canvas (`--card` / `--muted`, +3% L per level —
+see design-tokens §4.3 derivation table); a light ground
+(lightness 0.80–0.97) appears in at most one bright closing band
+on an otherwise dark page. A brand band (one section in the
+brand's own colour, lightness 0.03–0.60, saturation ≥ 0.25) may
+appear once, in the second half; every word on it takes the
+colour that computes to 7:1, and the primary button is inverted.
+Grounds change in big blocks at the section edge: never on a
+wrapper, no band inside a section, no inset coloured box standing
+in for a ground.
+
 ### Colour tension
 
 - **Dark neutrals ~90% of the page.** `--foreground`
@@ -424,6 +472,346 @@ A dark page that is only dark: near-black background, grey text,
 one neon-blue button, and nothing else. Darkness is not a design
 system — without the mono-forward type, the hairline structure,
 and the restrained data colour, it is P0 with the lights off.
+
+---
+
+## §4 — Swiss Modern
+
+**One-line positioning:** a clean, precise, Bauhaus-inspired page
+— pure white, pure black, one red signal, a visible grid, and
+asymmetric layouts. Nothing decorative; the grid is the ornament.
+
+**Applies to:** developer tools, design portfolios, documentation,
+editorial pages that want precision over warmth. Skill:
+`skills/landing-page/SKILL.md`.
+
+### Surface hierarchy (canvas / surface / subtle border)
+
+| Step | Token | Value (light) | Job |
+|---|---|---|---|
+| Canvas | `--background` | `oklch(1 0 0)` | Page background — pure white |
+| Surface | `--card` | `oklch(1 0 0)` | Cards — same value as canvas; the 1 px `--border` is what makes a card a card |
+| Subtle fill | `--muted` | `oklch(0.967 0.001 286.375)` | Secondary strips, hover fill, inset blocks |
+| Border | `--border` | `oklch(0.65 0 0)` | A visible grid line: 3.23:1 against `--background`, so the grid is actually seen, not implied |
+
+**Ground coverage (background tokens).** The page uses three
+grounds, in the same order at 390 px: `--background` as the main
+ground (pure white, lightness 1.00), covering ≥ 55% of the page's
+height; `--muted` as the alt ground, the same hue within 20°,
+0.06–0.15 darker and never under 0.70 — panels, tiles, cards,
+and at most one full band; a dark ground at lightness ≤ 0.05
+(near-black, never charcoal, never violet) for at most one dark
+body section, one screen tall, at the page's middle or later,
+never right under the hero — the footer may be dark. A brand band
+(one section in the brand's own colour, lightness 0.03–0.60,
+saturation ≥ 0.25) may replace the dark band once, in the second
+half; every word on it takes the colour that computes to 7:1,
+and the primary button is inverted. Grounds change in big blocks
+at the section edge: never on a wrapper, no band inside a
+section, no inset coloured box standing in for a ground.
+
+### Colour tension
+
+- **Black and white ~95% of the page.** `--foreground`
+  `oklch(0.145 0 0)` on `--background` computes to 19.80:1;
+  `--muted-foreground` `oklch(0.556 0 0)` computes to 4.74:1.
+- **One red signal, large and structural only.** The red
+  `#ff3300` (`oklch(0.6463 0.2409 32.62)`) computes to 3.67:1 on
+  white and 3.49:1 on cream, so it never carries body or small
+  text: it marks large display words (≥ 24 px), large numerals,
+  and 4 px rules. `--primary` stays near-black
+  `oklch(0.205 0 0)` (17.18:1 with `--primary-foreground`) and
+  owns every button and link. No second accent colour.
+- **Charts and data:** series from `--chart-1`…`--chart-5` in
+  their §8 starter assignments. A chart on this preset is a black
+  line on white with one red series at most — never a rainbow.
+
+### Type contrast
+
+| Role | Size / weight | Token |
+|---|---|---|
+| Display heading | 48–64 px / 600–700, tracking −0.03em | `--font-display: "Archivo", "Arial Narrow", sans-serif` |
+| Section heading | 28 px / 600, tracking −0.02em | `font-display` |
+| Lead paragraph | 18 px / 400 | `text-lg leading-7` |
+| Body | 16 px / 400, max 65ch | `text-base leading-6` |
+| Caption / spec data | 12–14 px / 400–500, mono for data | `--font-mono: "IBM Plex Mono", ui-monospace, monospace` |
+
+Display : body ratio is ≈ 3 : 1 (48–64 px vs 16 px). The source's
+Archivo 800 is capped at 700 (page rule: 800 is not used); the
+weight cap is compensated with a size step, not a second family.
+Nunito is the source's body family; a page may use it or the
+system sans — record the choice in the token file either way.
+Weight 700 only on the single hero heading.
+
+### Material detail
+
+- **The grid is visible.** Sections and figures are separated by
+  1 px `--border` rules on a visible grid, not by whitespace
+  alone and never by a shadow. Cards: `border border-border
+  bg-card`, no shadow at rest.
+- **Asymmetric layouts.** Content sits on the grid off-centre
+  (L1 asymmetric grid, or a 7/5 split); a centred section is the
+  exception, not the default, and at most one per page (S11).
+- **Geometric shapes are layout devices, never the hero visual.**
+  A red square, a black rule, or a grid block may structure a
+  section; a geometric SVG doodle as the hero's main visual is
+  still S22 and fails.
+- **Radius:** `--radius: 0.5rem` (8 px family). Buttons
+  `rounded-md`; pills only for labels.
+- **Whitespace:** hero `py-16 md:py-24`, standard section `py-12
+  md:py-16`. Generosity comes from the section rhythm and the type
+  scale, not from empty fields.
+- **Motion:** at most 1 hero effect per page, with a still twin
+  and a reduced-motion branch.
+
+### Minimum landing checklist
+
+- [ ] `tokens.css` carries the table above, with the preset named
+  in a header comment.
+- [ ] Archivo display + body sans + mono recorded with roles;
+  display heading 48–64 px with `tracking-[-0.03em]`; weight 800
+  capped at 700.
+- [ ] The red signal appears only on large display words (≥ 24 px),
+  large numerals, and rules — 0 occurrences as body or small text.
+- [ ] The grid is visible: every section boundary is a 1 px
+  `--border` rule or a `--muted` surface change.
+- [ ] Hero visual satisfies S22 (no geometric SVG doodle; product
+  pages use a high-fidelity miniature UI / structural figure,
+  brand pages use strong typographic composition, a data spec card,
+  or real photography — each with a caption).
+- [ ] No two sections share a layout signature; at most one
+  centred section (the hero).
+
+### Anti-pattern (what this preset must not become)
+
+A page that is white, black, and red in the wrong proportions:
+red buttons with white text (3.67:1, fails 4.5:1), red body copy,
+or a red gradient wash. The red is a signal, not a theme — if
+removing the red leaves a page with no hierarchy, the hierarchy
+was never built; the fix is size, weight, and the grid, not more
+red.
+
+---
+
+## §5 — Paper & Ink
+
+**One-line positioning:** an editorial, literary page — warm cream
+paper, charcoal ink, one crimson accent, drop caps, pull quotes,
+and elegant horizontal rules. The page reads like a printed essay.
+
+**Applies to:** editorial / magazine pages, long-form writing,
+research and policy briefs, literary brands. Skill:
+`skills/landing-page/SKILL.md`. Hero assets must satisfy S22.
+
+### Surface hierarchy (canvas / surface / subtle border)
+
+| Step | Token | Value (light) | Job |
+|---|---|---|---|
+| Canvas | `--background` | `oklch(0.9823 0.0029 84.56)` (warm cream `#faf9f7`) | Page background — cream, not white |
+| Surface | `--card` | `oklch(0.99 0.008 80)` | Cards and figures — a half-step lighter than canvas, so a card reads as paper on paper |
+| Subtle fill | `--muted` | `oklch(0.95 0.01 80)` | Secondary fills, inset blocks, striped rows |
+| Border | `--border` | `oklch(0.65 0.01 80)` | A visible warm hairline: 3.05:1 against `--background`, so rules and frames are actually seen, not implied |
+
+**Ground coverage (background tokens).** The page uses three
+grounds, in the same order at 390 px: `--background` as the main
+ground, a warm cream (lightness 0.80–0.97, warm hue), covering
+≥ 55% of the page's height; `--muted` as the alt ground, the same
+hue within 20°, 0.06–0.15 darker and never under 0.70 — panels,
+tiles, cards, and at most one full band; a dark ground at
+lightness ≤ 0.05 (near-black, never charcoal, never violet) for
+at most one dark body section, one screen tall, at the page's
+middle or later, never right under the hero — the footer may be
+dark. A brand band (one section in the brand's own colour,
+lightness 0.03–0.60, saturation ≥ 0.25) may replace the dark band
+once, in the second half; every word on it takes the colour that
+computes to 7:1, and the primary button is inverted. Grounds
+change in big blocks at the section edge: never on a wrapper, no
+band inside a section, no inset coloured box standing in for a
+ground.
+
+### Colour tension
+
+- **Warm neutrals ~85% of the page.** `--foreground` charcoal
+  `oklch(0.2178 0 89.88)` (`#1a1a1a`) on `--background` computes
+  to 16.54:1; `--muted-foreground` `oklch(0.4495 0 89.88)`
+  (`#555555`) computes to 7.09:1 on `--background`.
+- **One accent, crimson, and it can carry text.** `--primary` is
+  crimson `oklch(0.5308 0.1969 19.54)` (`#c41e3a`), 5.55:1 on
+  `--background` as link text and 5.84:1 on white;
+  `--primary-foreground` `oklch(0.985 0 0)` on `--primary` is
+  4.63:1. The accent is a deep literary red, not a bright signal —
+  the page's tension comes from cream-vs-charcoal and
+  serif-vs-serif, not from a bright colour. No second accent colour.
+- **Charts and data:** series from `--chart-1`…`--chart-5` in
+  warm assignments; data is shown as spec tables and definition
+  lists first; a chart is the exception, not the default visual.
+- **Photography / illustration:** real photography or a
+  high-fidelity product figure with a caption (S22). Colour in
+  photography is the page's second colour source and is allowed to
+  be saturated — the photograph is content, not a UI accent.
+
+### Type contrast
+
+| Role | Size / weight | Token |
+|---|---|---|
+| Display heading | 48–64 px / 600, tracking −0.03em | `--font-display: "Cormorant Garamond", Georgia, serif` |
+| Section heading | 28 px / 600, tracking −0.02em | `font-display` |
+| Lead paragraph | 18 px / 400 | `text-lg leading-7` |
+| Body | 16 px / 400, max 65ch | `text-base leading-6`, `--font-sans: "Source Serif 4", Georgia, serif` |
+| Caption / spec data | 12–14 px / 400–500 | `--font-mono: "IBM Plex Mono", ui-monospace, monospace` |
+
+Display : body ratio is ≈ 3 : 1 (48–64 px vs 16 px). Both families
+are serifs with distinct jobs — Cormorant Garamond carries display
+and drop caps, Source Serif 4 carries body — so the contrast
+between them is weight and size, not family. Weight 700 only on
+the single hero heading.
+
+### Material detail
+
+- **Rules, not shadows.** Sections separated by a 1 px
+  `--border` rule or a `--muted` surface change — never by
+  whitespace alone, never by a shadow. Cards: `border
+  border-border bg-card`, no shadow at rest.
+- **Drop caps and pull quotes are the ornament.** One drop cap per
+  article (first paragraph, display family, crimson or charcoal);
+  one pull quote per page at most, set in display serif at 28 px
+  with a 1 px rule above and below. A second pull quote means the
+  page is two articles — split it.
+- **Captions are part of the material.** Every figure, table, and
+  photograph carries a 12 px `--muted-foreground` caption naming
+  what it is and its date. An uncaptioned figure is an unfinished
+  figure.
+- **Radius:** `--radius: 0.5rem` (8 px family). Buttons
+  `rounded-md`; pills only for labels.
+- **Whitespace:** generous but structured — hero `py-16 md:py-24`,
+  standard section `py-12 md:py-16`, page padding 64 px on
+  desktop. Generosity comes from the section rhythm and the type
+  scale, not from empty fields.
+- **Motion:** at most 1 hero effect per page, with a still twin
+  and a reduced-motion branch.
+
+### Minimum landing checklist
+
+- [ ] `tokens.css` carries the table above, with the preset named
+  in a header comment.
+- [ ] Cormorant Garamond display + Source Serif 4 body + mono
+  recorded with roles; display heading 48–64 px with
+  `tracking-[-0.03em]`.
+- [ ] At most 1 drop cap per article and at most 1 pull quote per
+  page, each with rules above and below.
+- [ ] Hero visual satisfies S22 (no geometric SVG doodle; product
+  pages use a high-fidelity miniature UI / structural figure,
+  brand pages use strong typographic composition, a data spec card,
+  or real photography — each with a caption).
+- [ ] Proof section shows the product itself (screenshot, spec
+  table, dated numbers) — no fabricated logos, stats, or quotes
+  (S07, S16, S20).
+- [ ] No two sections share a layout signature; at most one
+  centred section (the hero).
+
+### Anti-pattern (what this preset must not become)
+
+A cream page with crimson everywhere: crimson buttons, crimson
+headings, crimson rules on every section. The crimson is one
+accent — if it appears in more than one role per viewport (button
+plus heading plus rule), it stops being an accent and becomes a
+second theme. The fix is charcoal for headings and rules, and
+crimson for one action or one emphasis per viewport.
+
+---
+
+## §6 — Paper Desk (pilot)
+
+Pilot preset: contents only, following the Hallmark theme-file
+structure (frontmatter plus Tokens / Type / Surfaces / Range /
+Motion). Token values are assigned at first use from the ramp
+method (`rules/design-tokens.md` §4.5) and recomputed for
+contrast under §5 — no value is invented here.
+
+**One-line positioning:** a stationery / paperwork voice — warm
+grey paper, one warm signal colour, a grotesk sans throughout
+with a mono outlier for figures, restrained posture.
+
+**Applies to:** paperwork products — records, letters,
+statements, forms, invoicing. Skill: `skills/landing-page/SKILL.md`.
+
+**Tokens.** Paper in three steps (page, second surface, third
+surface), ink, muted, a hairline rule in two steps, one accent
+with its ink, a focus ring in the accent, a cotton card surface,
+a desk surface. Card radius 8 px, input radius 6 px, one soft
+card shadow.
+
+**Type.** Display grotesk sans 600 with tight tracking, body the
+same face 400/500, labels one step smaller in sentence case,
+figures in mono (tabular figures).
+
+**Surfaces.** Each paper object takes a lit edge top and left, a
+shade edge bottom and right, and a cast falling right; the hero
+ground is a desk; the product's task is told in its own documents
+(a sheet, an envelope, a reply card) built in the hero and reused
+below; the settled state (paid, signed, booked) is pressed into
+the stock in the accent.
+
+**Range.** The job played as paperwork; records, letters, and
+statements as the page's material; photographs rare and muted.
+
+**Motion.** One reveal at most, none where the page keeps still;
+transform and opacity only.
+
+**Minimum landing checklist**
+
+- [ ] `tokens.css` carries the token list above, with the preset
+  named in a header comment and every value recomputed for
+  contrast.
+- [ ] The hero ground is a desk and the task is told in the
+  product's own documents.
+- [ ] The settled state is pressed into the stock in the accent,
+  once per page.
+
+---
+
+## §7 — Type Specimen (pilot)
+
+Pilot preset: contents only, from shape 10 Specimen in
+`patterns/page-shapes.md`, following the Hallmark theme-file
+structure. Token values are assigned at first use from the ramp
+method (`rules/design-tokens.md` §4.5) and recomputed for
+contrast under §5 — no value is invented here.
+
+**One-line positioning:** a type-led editorial voice — large
+serif display, asymmetric spans, hairline rules, generous
+whitespace, editorial posture.
+
+**Applies to:** pages about type, publishing, or writing (a
+foundry, a journal, a press); the editorial genre alone does not
+qualify. Skill: `skills/landing-page/SKILL.md`.
+
+**Tokens.** Paper and ink with one muted step, one hairline rule,
+one accent used only for the typographic call to action, card
+radius from the project token, no card shadow at rest.
+
+**Type.** Serif display face for headings at 28 px and above with
+tight tracking, plain sans for body 12–18 px, mono for code and
+data; the typeface is the proof, so the display face is named and
+recorded with its role.
+
+**Surfaces.** Hairline rules as the divider language, asymmetric
+spans (2-1-3 ratios), a typographic call to action (a word in a
+weight, no box) where the action is the point.
+
+**Range.** Pages about type, publishing, or writing.
+
+**Motion.** Type-unmask once on the hero at most, resting under
+reduced motion; nothing else moves by itself.
+
+**Minimum landing checklist**
+
+- [ ] `tokens.css` carries the token list above, with the preset
+  named in a header comment and every value recomputed for
+  contrast.
+- [ ] The display face is named and recorded with its role.
+- [ ] The call to action is typographic (a word in a weight, no
+  box).
 
 ---
 

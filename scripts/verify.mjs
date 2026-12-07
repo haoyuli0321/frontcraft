@@ -302,7 +302,7 @@ const LINK_FILES = [
     .readdirSync(path.join(ROOT, "rules"))
     .filter((f) => f.endsWith(".md"))
     .map((f) => path.join("rules", f)),
-  ...["landing-page", "saas-dashboard", "micro-interactions", "website-rebuild", "self-check"].map(
+  ...["landing-page", "saas-dashboard", "micro-interactions", "website-rebuild", "presentation-deck", "self-check"].map(
     (s) => path.join("skills", s, "SKILL.md"),
   ),
   ...fs
@@ -368,8 +368,12 @@ const APPS = [
   "examples/editorial-landing",
   "examples/saas-console",
   "examples/interaction-showcase",
+  "examples/presentation-deck",
+  "examples/scroll-narrative",
+  "examples/diagrams",
   "benchmarks/treatment/coffee-landing",
   "benchmarks/treatment/podcast-dashboard",
+  "benchmarks/treatment/podcast-dashboard-dark",
   "benchmarks/control/coffee-landing",
   "benchmarks/control/podcast-dashboard",
 ];
@@ -418,8 +422,12 @@ const HREF_APPS = [
   "examples/editorial-landing",
   "examples/saas-console",
   "examples/interaction-showcase",
+  "examples/presentation-deck",
+  "examples/scroll-narrative",
+  "examples/diagrams",
   "benchmarks/treatment/coffee-landing",
   "benchmarks/treatment/podcast-dashboard",
+  "benchmarks/treatment/podcast-dashboard-dark",
 ];
 
 function check5() {

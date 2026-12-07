@@ -15,6 +15,7 @@ import {
 } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { Button } from "./ui/button";
+import { TideVisual } from "./TideVisual";
 import { Badge } from "./ui/badge";
 import {
   Dialog,
@@ -514,15 +515,121 @@ function MarqueeDemo() {
   );
 }
 
+/** M9 — glass controls: one frosted card over the tide curve, a clear
+ *  button, a tinted button, a one-word badge, and a glass switch.
+ *  The glass is plain CSS (the .glass-* classes in src/index.css,
+ *  patterns/liquid-glass.md §2) — no WebGL, no new dependency.
+ *  Under reduced motion the glass is static: no press scale, no
+ *  travelling light, instant label swap. */
+function GlassControlsDemo({ now }: { now: Date }) {
+  const reduceMotion = useDemoReducedMotion();
+  const station = stations[0];
+  const current = tideNow(station, now);
+  const [saved, setSaved] = useState(false);
+  const [showWalkers, setShowWalkers] = useState(true);
+
+  return (
+    <DemoCard
+      id="demo-m9"
+      recipe="M9"
+      title="Glass controls"
+      description="One frosted card over the tide curve, a clear button, a tinted button, a one-word badge, and a glass switch. The glass is plain CSS — backdrop blur, a white tint, and a 1 px rim — so it renders the same with no WebGL, and it freezes under reduced motion."
+      className="md:col-span-2"
+    >
+      <div className="relative overflow-hidden rounded-md border border-border bg-card">
+        <TideVisual station={station} now={now} />
+        <div className="glass-card m-4 rounded-lg p-4 md:absolute md:left-4 md:top-4 md:m-0 md:max-w-xs">
+          <p className="text-sm font-medium text-foreground">{station.name}</p>
+          {/* Card text is foreground, not muted: muted text computes to
+              4.29:1 (light) / 2.45:1 (dark) where the tide line passes
+              under the card, below the 4.5:1 floor (S24). */}
+          <p className="mt-1 text-sm leading-6 text-foreground">
+            {formatHeight(current.heightM)} · {current.direction} · next{" "}
+            {current.nextTurn.kind.toLowerCase()} at {current.nextTurn.time} (
+            {formatHeight(current.nextTurn.heightM)}).
+          </p>
+          {showWalkers ? (
+            <p className="mt-1 text-sm text-foreground">
+              {station.walkersToday} walkers today · {station.area}.
+            </p>
+          ) : null}
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md bg-muted p-4">
+        <motion.button
+          type="button"
+          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+          transition={springs.snappy}
+          onClick={() => setSaved((value) => !value)}
+          aria-pressed={saved}
+          className="glass-button relative inline-flex h-10 min-h-11 items-center justify-center overflow-hidden rounded-md px-4 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          <span aria-hidden="true" className="glass-press pointer-events-none absolute inset-0" />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={saved ? "saved" : "save"}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
+              animate={reduceMotion ? { opacity: 1 } : { opacity: 1, filter: "blur(0px)" }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+              className="relative"
+            >
+              {saved ? "Saved to my walks" : "Save this walk"}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
+        <a
+          href="#motion-budget"
+          className="glass-tinted relative inline-flex h-10 min-h-11 items-center justify-center overflow-hidden rounded-md px-4 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          <span aria-hidden="true" className="glass-press pointer-events-none absolute inset-0" />
+          <span className="relative">How glass moves</span>
+        </a>
+        {/* arbitrary: 22px — glass badge height from patterns/liquid-glass.md §5 (the kit's badge is 22px tall) */}
+        <span className="glass-badge inline-flex h-[22px] w-16 items-center justify-center rounded-full text-xs font-semibold">
+          New
+        </span>
+        <span className="flex min-h-11 items-center gap-2">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showWalkers}
+            aria-label="Show walkers in the glass card"
+            onClick={() => setShowWalkers((value) => !value)}
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-md px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-6 w-11 items-center rounded-full border border-input bg-muted px-0.5"
+            >
+              <motion.span
+                animate={{ x: showWalkers ? 20 : 0 }}
+                transition={reduceMotion ? { duration: 0 } : springs.snappy}
+                className="glass-knob block h-5 w-5 shrink-0 rounded-full"
+              />
+            </span>
+          </button>
+          <span className="text-sm text-foreground">Walkers</span>
+        </span>
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground" aria-live="polite">
+        {saved
+          ? "Walk saved. The button label changed out of a blur in 0.25s; the press light appears on press only, never on hover."
+          : "Nothing saved yet. Press the glass button: it compresses to 0.97 on the snappy spring and the press light rises in 0.24s."}
+      </p>
+    </DemoCard>
+  );
+}
+
 export function InteractionDemos({ now }: { now: Date }) {
   return (
     <section id="interactions" className="px-6 py-12 md:py-16">
       <div className="mx-auto max-w-7xl">
         <h2 className="font-display text-28 font-semibold tracking-tight text-foreground">
-          Eight interactions
+          Nine interactions
         </h2>
         <p className="mt-2 max-w-prose text-base leading-7 text-muted-foreground">
-          One page, eight interactions, zero noise. Each demo is labelled
+          One page, nine interactions, zero noise. Each demo is labelled
           with its recipe from the motion system, and each one works.
         </p>
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -534,6 +641,7 @@ export function InteractionDemos({ now }: { now: Date }) {
           <CountUpDemo />
           <SpotlightDemo />
           <MarqueeDemo />
+          <GlassControlsDemo now={now} />
         </div>
       </div>
     </section>

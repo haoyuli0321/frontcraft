@@ -182,6 +182,117 @@
   );
 }
 
+/* M9 glass controls: plain-CSS glass (patterns/liquid-glass.md §2,
+   rule S24). No WebGL, no new dependency: backdrop blur + a white
+   tint + a 1 px rim light. These classes are the no-WebGL look of
+   the glass, so there is no separate fallback to maintain. */
+
+/* Frosted card — one small card over colour, imagery, or motion.
+   Frost 3px, tint 0.85 white (light) / 0.62 dark grey (dark),
+   saturation 1.5x. The soft shadow is part of the material: it is
+   what separates frosted glass from a flat panel (S24 allows
+   exactly this shadow, on at most 1 glass card per viewport). */
+.glass-card {
+  background: rgb(255 255 255 / 0.85);
+  -webkit-backdrop-filter: blur(3px) saturate(1.5);
+  backdrop-filter: blur(3px) saturate(1.5);
+  border: 1px solid rgb(0 0 0 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 16.5px 36px rgb(0 0 0 / 0.08),
+    0 26.4px 55.9px rgb(0 0 0 / 0.08);
+  color: var(--foreground);
+}
+
+.dark .glass-card {
+  background: rgb(40 40 40 / 0.62);
+  border-color: rgb(255 255 255 / 0.45);
+}
+
+/* Clear button — tint 0.60 white (light) / 0.10 white (dark),
+   blur 12px, rim light on the top edge. Text is the foreground
+   token; the ratio is computed against both backdrops (S24). */
+.glass-button {
+  background: rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  border: 1px solid rgb(0 0 0 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 1px 2px rgb(0 0 0 / 0.05);
+  color: var(--foreground);
+}
+
+.dark .glass-button {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.15);
+}
+
+/* Tinted button — the element's own background token, blur 12px,
+   text from that background's foreground token. */
+.glass-tinted {
+  background: var(--primary);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  color: var(--primary-foreground);
+}
+
+/* Glass switch knob — clear glass on the track, 20px. The track is
+   a plain muted surface; only the knob is glass. */
+.glass-knob {
+  background: rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  border: 1px solid rgb(0 0 0 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.dark .glass-knob {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.15);
+}
+
+/* One-word badge — 22 x 64 px, one word of at most 6 letters. */
+.glass-badge {
+  background: var(--primary);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  color: var(--primary-foreground);
+}
+
+/* Press light — a white radial highlight, strength 0.30 (light) /
+   0.16 (dark), radius about 0.9x the longer side. It appears on
+   :active only: rise 0.24s, fade 0.42s. Never on hover, never
+   following the pointer. The CSS version centres the light; the
+   WebGL version tracks the press point. */
+.glass-press {
+  background: radial-gradient(
+    120px circle at center,
+    rgb(255 255 255 / 0.3),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.42s ease-out;
+}
+
+.glass-button:active .glass-press,
+.glass-tinted:active .glass-press {
+  opacity: 1;
+  transition-duration: 0.24s;
+}
+
+.dark .glass-press {
+  background: radial-gradient(
+    120px circle at center,
+    rgb(255 255 255 / 0.16),
+    transparent 70%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

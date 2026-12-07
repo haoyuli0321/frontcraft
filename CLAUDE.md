@@ -10,7 +10,8 @@ in full and follow it in order. This file adds only Claude Code specifics.
    before writing code, and `rules/primitives.md` before any dialog, menu,
    select, tooltip or popover.
 2. **One scenario skill.** Load exactly one of `skills/landing-page/`,
-   `skills/saas-dashboard/`, `skills/micro-interactions/` (each has a
+   `skills/saas-dashboard/`, `skills/micro-interactions/`,
+   `skills/presentation-deck/`, `skills/website-rebuild/` (each has a
    `SKILL.md`), then `skills/self-check/` as the handover gate.
 3. **Patterns over invention.** `patterns/` holds `Bad vs Good` recipes from
    top-tier open-source projects. Use the Good form.

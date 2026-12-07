@@ -1,0 +1,177 @@
+/* Tailwind v4 — OKLCH + @theme inline. Detected 2026-12-04 from package.json tailwindcss@4.x. */
+/* Colour system: (b) shadcn semantic pairs. */
+/* Preset: Dark Technical — rules/aesthetic-presets.md §3. */
+/* Dark Technical arm of the Podmetrics dashboard (benchmark treatment).
+   The light theme values from the white treatment (Precision SaaS,
+   rules/aesthetic-presets.md §1) are superseded in this arm: every token
+   below is the §3 dark value, and every text/background pair is
+   recomputed for dark mode in CHECKS.md (check 4) — no light-mode pair
+   from the white app is carried over. The app ships in this one dark
+   theme only: no .dark block and no theme toggle, so every pair on the
+   page is one of the computed dark pairs in CHECKS.md. */
+/* Type ramp in use: 12/14/22px only (page title and KPI values 22px/600, product type 14px, micro labels 12px). */
+/* Spacing base: --spacing 0.25rem. Radius: --radius 0.375rem (6px family). */
+/* Colour discipline: --primary is near-white (oklch 0.922), not blue —
+   on dark, the primary action is a light button, not a bright colour.
+   Green/red/yellow only for status badges; grey is the default. The main
+   chart series is --chart-2 (dark, 8.00:1 on background as a line);
+   chart colours are data encoding, not a second brand accent. */
+/* Radius mapping with --radius 0.375rem: rounded-lg = 6px (buttons, inputs,
+   cards, dialogs), rounded-md = 4px (menu/select items), rounded-full only
+   for status badges and toggle thumbs. */
+/* Deviations from the starter in rules/design-tokens.md §8, each for a
+   computed contrast reason (see CHECKS.md check 4):
+   - --destructive is oklch(0.65 0.19 25) (#ed5350) instead of the dark
+     starter 0.704 0.191 22.216, and --destructive-foreground is
+     oklch(0.145 0 0) (near-black) instead of 0.985: the starter solid
+     takes near-white text at 2.77:1 (FAIL), and one token must serve
+     both as a solid button background and as error text — the chosen
+     solid reads 5.61:1 as text on background, 5.08:1 on card, and
+     5.61:1 with near-black button text.
+   - --input is oklch(0.556 0 0) (#737373) instead of the starter
+     oklch(1 0 0 / 15%), which composites to #2f2f2f on background for
+     1.48:1 (FAIL as a non-text border); the solid grey is 4.18:1.
+     --border stays oklch(1 0 0 / 10%) for structural 1px dividers,
+     which carry no meaning on their own.
+   - --ring is oklch(0.556 0 0) (the dark starter value), 4.18:1 on
+     background as a non-text focus indicator.
+   - Status tints are dark variants (--success/--warning/
+     --destructive-soft/--neutral-soft with -foreground mates): dark
+     tinted backgrounds with light text, every pair ≥ 8.6:1. The light
+     tints from the white app (oklch ~0.93 backgrounds with dark text)
+     would glare on a dark canvas and are not kept. */
+@import "tailwindcss";
+
+@theme {
+  --spacing: 0.25rem;
+
+  /* Off-default-scale type step, defined as a theme utility so no
+     arbitrary text-[Npx] value appears in components: 22px is step 5
+     of the rules/design-tokens.md §2 ramp (28px line, -0.01em track). */
+  --text-22: 1.375rem;
+  --text-22--line-height: 1.75rem;
+  --text-22--letter-spacing: -0.01em;
+}
+
+:root {
+  --radius: 0.375rem;
+
+  /* Type — one system sans family + one mono, each with a role */
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* headings, 22px/600 — same family as body, hierarchy from weight */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* body 12-14px */
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; /* ids, codes, data */
+
+  /* Colour — semantic pairs, dark (Dark Technical §3) */
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.65 0.19 25);
+  --destructive-foreground: oklch(0.145 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(0.556 0 0);
+  --ring: oklch(0.556 0 0);
+  /* Chart tokens (rules/design-tokens.md §8 starter, dark). Line-safe
+     per §9.2: --chart-2 (8.00:1 on background, 7.25:1 on card) is the
+     main series line; --chart-3 (9.27:1), --chart-4 (4.81:1), and
+     --chart-5 (5.27:1) also pass as lines on background. --chart-1
+     (2.90:1 on background, 2.62:1 on card) FAILS as a line and is
+     never a 1–2px line or marker anywhere on the page. */
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  /* Status tints (dark) — dark tinted background + light text, never
+     a solid badge; status text is never a raw palette class */
+  --success: oklch(0.28 0.07 150);
+  --success-foreground: oklch(0.85 0.08 150);
+  --warning: oklch(0.3 0.07 90);
+  --warning-foreground: oklch(0.88 0.08 90);
+  --destructive-soft: oklch(0.3 0.06 25);
+  --destructive-soft-foreground: oklch(0.86 0.08 25);
+  --neutral-soft: oklch(0.3 0.003 286);
+  --neutral-soft-foreground: oklch(0.85 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-soft-foreground: var(--neutral-soft-foreground);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

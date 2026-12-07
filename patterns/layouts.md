@@ -671,6 +671,113 @@ form the size of a section, no oversized logo, no gradient.
 
 ---
 
+## L9 — Strict mode: one section per screen (landing pages, opt-in)
+
+**When to use:** a landing page whose brief asks for the strict
+one-section-per-screen look. This is an opt-in mode, not the default:
+frontcraft sections are content-height by default, and this mode never
+overrides that on a page that did not ask for it.
+
+**Recipe**
+
+| Token | Value |
+|---|---|
+| Section box | Every section is exactly 1 or 2 screens: height `calc(var(--h, 1) * 100svh)`, `--h` is 1 or 2. Never a third screen, never a height set by script, never `min-height` alone. |
+| Content window (1440 by 900) | Content height 495–708 px = 1 screen; 1320–1608 px = 2 screens; 708–1320 px has no legal height: cut to 708, split into two sections (each 495 px or more with its own h2), or use a two-group section (each group at most 708 px, the second group with no h2). Under 360 px: merge into the section above, or add the picture it lacks. |
+| Content window (390) | One screen holds 464–700 px minus the phone bar; two hold 1268–1544 px minus the bar; between, use a phone two-group section or cut the phone copy. |
+| Tablet (768 by 1024) | Content up to 832 px = 1 screen; 832–1130 px: cut to one screen; 1130–1856 px: two screens there. |
+| Fill | Content fill 0.55 or more; the gap to the next content is then at least 2 times padding (192 px; 144 px plus the bar on a phone). A short block is merged or given its picture, never centred alone in an empty screen. No strip sections. |
+| Alignment | The one h2 is the first content, top-aligned (120 px under the section top, 96 px on a phone). Never centre content vertically; never a second h2. |
+| Close and footer | Close and footer are one section (`footer.closing`, one screen): exactly two children, row 1 the close and row 2 the links and the legal row. No separate closing band. |
+| Hero | Exactly the first screen (100 svh), content ends by y 836 at 1440 by 900. |
+| Separation | By a full-width ground change or space only: no rules, shadows, or inner hairlines between or inside sections. |
+
+**Grid (strict mode numbers, 1440):** wrap width `min(100% - 2 * gut,
+1280 px)` (place: 1200 px); 12 columns, 24 px gutter; column starts
+80, 189, 297, 406, 515, 623, 732, 841, 949, 1058, 1167, 1275; spans
+3 = 302, 4 = 410, 5 = 519, 6 = 628, 7 = 737. Split line k = 5, 6, or 7
+(x 623, 732, or 841); pick one split pair before building and use it on
+every split. Pictures 628, 410, or 302 px wide, one ratio per row (4:5,
+4:3, 3:2, 1:1); no photograph taller than 708 px outside the hero.
+Every block starts on the left line or a column start; every block that
+ends on the right ends on a column end.
+
+**Type (strict mode numbers, 1440/390):** h1 72/38, h2 48/30, h3 and
+quotes 28/24, lead and card titles 20/18, body 16, small 14, labels
+13/500, stat 38/28. Each level at least 1.3 times the next from 1024 px
+(1.2 times below); nothing under 13 px; lines at most 62 characters.
+Weights 400/500 only, 600 for the nav mark initial tile only; never 700
+or 800. At most 4 font files. Never Inter, Roboto, Open Sans, Lato,
+Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans, or the system
+look.
+
+**When NOT to use:** any page with a table, a form, a console, or
+content whose height the brief cannot cut; any page where the strict
+heights would force copy to be cut to fit the screen instead of the
+screen fitting the copy. A section that cannot reach 495 px of real
+content is a merged block, not a strict-mode section.
+
+---
+
+## RTL and logical properties
+
+**When to use:** any page that must mirror for a right-to-left language
+(Arabic, Hebrew, Persian, Urdu), and any component that will be reused
+in such a page. Write direction-dependent layout as leading and
+trailing from the start; retrofitting physical left and right is the
+failure this section prevents.
+
+**Recipe**
+
+| Physical (do not use) | Logical (use) |
+|---|---|
+| `margin-left` | `margin-inline-start` |
+| `padding-right` | `padding-inline-end` |
+| `left: 0` | `inset-inline-start: 0` |
+| `text-align: left` | `text-align: start` |
+| `border-right` | `border-inline-end` |
+| `float: left` | `float: inline-start` |
+| `border-top-left-radius` | `border-start-start-radius` |
+
+In Tailwind: `ms-4 pe-6 text-start`, never `ml-4 pr-6 text-left`.
+Reserve physical left and right for physical geometry such as
+safe-area insets. Flex rows and grid columns follow the inline
+direction, so they mirror under `dir="rtl"` on their own; physical
+values inside them do not mirror, and neither do `translateX`,
+`background-position`, or anything hand-positioned with `left` and
+`right` — those need a `[dir="rtl"]` override. Where arrangement
+encodes progression (star ratings, step indicators, progress bars),
+the sequence mirrors in RTL: stars fill from the leading edge, which is
+the right in RTL. Digit order inside numbers never reverses.
+
+**RTL levels.** Tag each pattern and preset with one level, using the
+Pro Max meanings: `full` (direction-agnostic: the layout survives
+mirroring unchanged); `partial` (mirrors cleanly, but individual
+components and motion need adjustment); `caveats` (the style encodes
+reading direction: kinetic typography, left-to-right timelines,
+code/terminal surfaces, maps and seat ordering). A page that must ship
+in RTL takes `full` patterns only, unless the `partial` adjustments are
+named in the plan.
+
+**Adaptivity numbers taken from the same source:** group spacing is at
+least 2 times the spacing within a group (8 px inside means 16 px or
+more between groups); borderless controls leave 24 px between visible
+glyphs, bordered or filled controls 12 px between each other; hidden
+content needs a visible cue (the next item peeking 16–32 px past the
+scroll edge, or a disclosure control); full-width buttons in a content
+layout are inset about 16 px inline on mobile; `scroll-padding-block-start`
+is set to the sticky header's height so anchored targets never land
+under it; `minmax(0, 1fr)` on grid tracks and `min-width: 0` on flex
+children that hold long text; `width: 100%`, never `100vw` (it includes
+the scrollbar); full-height mobile panes use `100dvh`, never `100vh`;
+breakpoints come from the content, not device presets, and container
+queries are preferred for component-level adaptation; translated strings
+grow, so size text containers with `max-width` and `min-height`, never a
+fixed width or height, and test with pseudo-localisation and one
+long-string locale such as German.
+
+---
+
 ## Layout checklist (before handover)
 
 1. Every padding, margin, gap and size is a scale token (`--spacing` × N);
@@ -683,3 +790,7 @@ form the size of a section, no oversized logo, no gradient.
    not improvised.
 6. Screenshot the layout at 1440 / 1024 / 768 / 390px; the `lg` collapse
    points (sidebar → drawer, table → stacked list) are verified, not assumed.
+7. Strict mode (L9) is opt-in only: a page that did not ask for it keeps
+   content-height sections. RTL pages use logical properties only
+   (`ms-`, `pe-`, `text-start`) and take `full` patterns unless the
+   `partial` adjustments are named in the plan.

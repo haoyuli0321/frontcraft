@@ -194,6 +194,23 @@ export function formatNumber(n: number): string {
 }
 ```
 
+- **Comparison charts on a console follow the honesty rules.**
+  A slopegraph (change between exactly two states), a dumbbell
+  (before/after on one shared scale), and a waterfall (a start
+  total bridged to an end total) are allowed as auxiliary charts
+  alongside the main line chart, with the rules in
+  `rules/design-tokens.md` §9.5 and `patterns/diagrams.md` §7–§9:
+  slopegraph axes share one domain and focus is stroke weight,
+  never colour; dumbbell dots share one scale, r=6, connector ink
+  at 0.55, minimum 16px gap, no moved points, no imputed rows;
+  waterfall totals anchor, bridges float on the exact running
+  totals, carry lines at the running-total level, the walk
+  reconciles exactly and the equation is printed. Every figure
+  carries a visible data table and a source line naming the
+  dataset and the period — a chart without its table is not
+  shippable on a console. Full worked example:
+  `examples/diagrams/`.
+
 ## Forms
 
 - **Field wiring (mandatory):** every input has a visible `<label>`
@@ -301,6 +318,11 @@ Settings are sectioned definition lists, not card grids.
     every rendered number uses the shared `Intl.NumberFormat`
     formatter (currency `$1,907.00`, integers `224,070`); 0
     hand-built money strings at call sites.
+11. Comparison charts (slopegraph / dumbbell / waterfall) follow
+    §9.5: shared domains/scales, focal by weight, no moved or
+    imputed points, waterfall reconciles exactly with the equation
+    printed; every figure has a visible data table and a source
+    line.
 
 ## Failure modes
 

@@ -7,7 +7,7 @@ must be fixed before handover, regardless of how it looks in a single screenshot
 
 Conventions used in this file:
 
-- **Pattern ID:** `S01`–`S23`. Cite the ID in review comments (for example,
+- **Pattern ID:** `S01`–`S24`. Cite the ID in review comments (for example,
   `S01: gradient wash`).
 - **Detect:** a command that can be run, or a visual test with a numeric
   threshold. If the test passes, the pattern is present.
@@ -340,7 +340,12 @@ radius for both collapses two roles into one shape.
 `--radius-lg`). `rounded-full` is allowed only for: (a) status labels and
 tags (`h-6 px-2 text-xs`), (b) avatars and icon-only circular buttons
 (`h-10 w-10 rounded-full`), (c) toggle thumbs. A badge that is not a label
-uses `rounded-md`.
+uses `rounded-md`. Every interactive control's hit area is at least
+44×44 CSS px on touch (40×40 on desktop where density permits); a
+visually smaller control (for example a 40px button) pads its hit area
+to 44px (`min-h-11` on the hit area, not on the visual). The WCAG 2.2 AA
+baseline is 24×24 CSS px; 44px is the touch target, not the visual
+size.
 
 **Bad vs Good:**
 
@@ -450,7 +455,14 @@ in the same section: `text-xs text-muted-foreground` caption, for example
 Counters animate only a value that exists in props or fetched data; the
 animation is `opacity` + `y: 8px` over 0.2–0.5 s, never a count-up on a
 hard-coded literal. If no source exists, delete the stat and write the
-qualitative claim in prose.
+qualitative claim in prose. When no source exists for a number, do not
+invent one: write the value as a `[metric]` label in the layout (for
+example "Uptime [metric]") and fill it only from a real source. A
+`[metric]` label is a visible gap, not a claim; a fabricated round number
+is a claim. The same ban covers invented metric sections ("BY THE NUMBERS"
+cards filled with unsourced figures) and invented copy words ("LABEL //
+YEAR" formatting, and the clichés Elevate / Seamless / Unleash /
+Next-Gen — none of these appear in shipped copy).
 
 **Bad vs Good:**
 
@@ -521,7 +533,9 @@ figure below with a 1-sentence caption); or (c) console hero (14px product
 type, a table or form as the first visual, no screenshot). Two buttons are
 allowed only when the second is a text link (`text-sm font-medium
 text-primary underline-offset-4 hover:underline`), not a second filled or
-outlined button.
+outlined button. A full-height hero uses `min-h-[100dvh]`, never
+`h-screen` (on mobile browsers `100vh` jumps as the chrome shows and
+hides). A hero sized in `vh` is a failure of this rule.
 
 **Bad vs Good:**
 
@@ -594,7 +608,13 @@ Display headings at 28–64px use `tracking-[-0.02em]` (28–40px) or
 `tracking-[-0.03em]` (48–64px) and weight 600 (700 only for the single hero
 heading). Body uses weight 400, headings 600. The choice must be written
 in the token file with its role; a family with no recorded role is not a
-decision.
+decision. Body copy line length is 45–75 characters per line, 65ch target
+(`max-w-prose` on body copy, `max-w-3xl` on a text column) — the same
+number design-tokens §2 states; a body paragraph wider than 75ch fails.
+Inter is not banned as a family, but a page that ships it with no token,
+no display family, and no weight/tracking decision still fails S09;
+pure black `#000000` is never a text or surface colour — use the token's
+off-black.
 
 **Bad vs Good:**
 
@@ -703,7 +723,11 @@ hero left-aligned or 2-column; feature section left-aligned; only one
 section per page may be centred, and it must be the shortest section on
 the page (≤ 3 lines of text). Record the per-section values in the page
 file; two adjacent sections must differ in at least one of padding or
-alignment.
+alignment. Section vertical spacing may be fluid —
+`clamp(3rem, 8vw, 6rem)` between sections — as an alternative to the fixed
+`py-12 md:py-16` steps, but the rhythm rule still holds: two adjacent
+sections must differ in padding or alignment, and at most one section per
+page is centred.
 
 **Bad vs Good:**
 
@@ -1530,6 +1554,452 @@ Out of scope: /blog (keeps pointing at acme.example/blog, disclosed).
 
 ---
 
+## S24 — Glass as decoration: frost, blur, or glow with no readable surface underneath
+
+**Detect:** glass on a page is found by its CSS classes (the glass
+lives in the token file's `.glass-*` classes, never as a `backdrop-blur`
+utility in a component — see `patterns/liquid-glass.md` §2). Then run
+the visual tests below at 1440 px and at 390 px, in both themes. The
+pattern is present when any one of them fails.
+
+```bash
+# Glass must live in CSS classes, not as a utility in a component file:
+grep -rn 'backdrop-blur\|backdrop-filter' src/ --include='*.tsx'
+# 0 matches required. The frost, tint, and rim light are defined once in
+# the token file (src/index.css), so a component file never names a blur
+# radius or a tint value.
+# Count glass surfaces per viewport (visual): at most 1 glass card and
+# at most 3 glass controls; 0 glass surfaces on a data-dense screen.
+grep -rn 'glass-card\|glass-button\|glass-badge\|glass-switch' src/ --include='*.tsx' | wc -l
+# Every match must be one of the budgeted surfaces in Replacement.
+```
+
+**Why:** glass is a material, not a theme. A frosted surface reads as
+glass only when three things are true at once: the backdrop behind it
+has something to bend (a line, text, a flat colour shape), the tint
+over the backdrop is measured (so the text on the glass still computes
+to 4.5:1), and the press light answers a press and nothing else. When
+any one of those is missing, the glass collapses into a grey pill
+over a flat panel (the tint is decoration), a washed-out label over a
+busy photo (the text is unreadable), or a light that chases the
+pointer (the feedback lies about what was pressed). The mechanism is
+the same as S18: a visual effect applied without the numbers that
+make it legible — and unlike a blob, glass is applied to the controls
+people must read and press, so the failure is a usability failure,
+not a taste failure.
+
+**Replacement:** glass follows the material spec in
+`patterns/liquid-glass.md` §2 exactly. The numbers below are the
+normative caps; a glass surface that exceeds any one of them fails
+S24 even if it looks fine in one screenshot.
+
+- **Three grades, and only three.** Clear glass: frost `blur(3px)`,
+  tint 0.60 white on light / 0.10 white on dark, saturation 1.5×.
+  Frosted card: frost `blur(3px)`, tint 0.85 white on light / 0.62
+  dark grey (`#282828`) on dark, saturation 1.5×, rim pull 6.5% of
+  the viewport fading as `(1 − d / (0.7 × half))^12`, corners from
+  `--radius-lg`, and the one allowed resting shadow — two soft layers
+  (`0 16.5px 36px` and `0 26.4px 55.9px`, both 8% black). Tinted
+  glass: the element's own background token, `blur(12px)`, text from
+  that background's foreground token. A blur above 12px on a control
+  or above 3px of frost on a card is a frosted panel, not glass.
+- **Contrast is computed against both backdrops.** Text on glass
+  must compute to ≥ 4.5:1 against the lightest backdrop the glass
+  can sit over **and** against the darkest one. The tint is a cover,
+  not a background: effective background = tint × white + (1 −
+  tint) × backdrop. If either side fails, raise the tint (clear
+  0.60 → 0.85) or switch to tinted glass with a solid token
+  background. A glass surface whose text ratio is recorded against
+  one backdrop only is a failure. Muted text on a glass card fails
+  wherever a coloured line passes under it — glass cards use
+  foreground text only; hierarchy inside the card comes from weight
+  and size.
+- **The press light answers a press and nothing else.** A white
+  radial highlight, strength 0.30 on light / 0.16 on dark, radius
+  0.9× the longer side clamped to 36–180 px, rise 0.24 s, fade
+  0.42 s. It appears on press only (pointer down, Space, Enter) and
+  never on hover, never on rest, and it never follows the pointer.
+  The press itself is scale 0.97 on the `snappy` preset (M1); hover
+  is a background/opacity tween only — there is no hover swell
+  (S13 stands).
+- **Budgets.** At most 1 glass card per viewport; at most 3 glass
+  controls per viewport; 0 glass on a data-dense screen (tables,
+  consoles, settings, admin). `live` glass — a surface that
+  repaints a moving backdrop every frame — at most 1 per page, and
+  never on a page that also carries a canvas/WebGL hero (D6). One
+  row of glass controls is 40 px or 48 px tall, one height per row.
+  Two separate glass buttons stay ≥ 8 px apart (closer, and they
+  read as one body); actions that belong together go in one button
+  group. A glass badge holds one word, ≤ 6 letters, 22 × 64 px.
+- **The backdrop is flat colour and plain DOM.** Clear glass needs
+  something to bend — a line, text, or a flat colour shape behind
+  it. Over a flat empty panel, use tinted glass with a token
+  background instead. Glass cannot see shadows, pseudo-elements,
+  conic gradients, masks, rotation, or CSS filters behind it, so
+  none of those may be the thing the glass is supposed to bend.
+- **Reduced motion: the glass is static.** No swell, no press
+  scale, no travelling lens, no pull. The frost and the tint stay —
+  they are not motion. There is no separate fallback: the plain CSS
+  glass is the no-WebGL look, so a page that adds its own fallback
+  around the glass duplicates it.
+- **Radius follows the project token.** Glass does not invent a
+  corner: buttons use `rounded-md` (S05 — the pill is not a glass
+  requirement), cards use `--radius-lg`. A glass button with
+  `rounded-full` fails S05, not S24, and is fixed the same way.
+
+**Bad vs Good:**
+
+```tsx
+// Bad — S24: glass over a busy photo, white text, no tint check;
+// a dashboard where every card is glass; a two-word badge
+<div className="relative">
+  <img src="/hero-photo.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+  <button className="absolute left-4 top-4 rounded-full bg-white/20 px-4 py-2 text-sm text-white backdrop-blur-md">
+    Save this walk
+  </button>
+  <span className="absolute right-4 top-4 rounded-full bg-white/20 px-3 py-1 text-xs text-white backdrop-blur-md">
+    draft · saved
+  </span>
+</div>
+```
+
+```tsx
+// Good — S24: one glass card over a chart line (something to bend),
+// clear button + tinted button on a muted strip, one-word badge,
+// press light only on :active (see the .glass-* classes in
+// src/index.css). Contrast recorded in CHECKS.md against the lightest
+// and the darkest backdrop the glass sits over (foreground text only
+// inside the card — muted text fails over the tide line, 4.29:1 light
+// / 2.45:1 dark):
+//   card text on card over the tide line, light 15.48:1 / dark 6.07:1
+//   button text on the muted strip, light 19.13:1 / dark 10.57:1
+//   tinted button text on primary, light 7.59:1 / dark 9.36:1
+<DemoCard id="demo-m9" recipe="M9" title="Glass controls" description="...">
+  <div className="relative overflow-hidden rounded-md border border-border bg-card">
+    <TideVisual station={station} now={now} />
+    <div className="glass-card static md:absolute md:bottom-4 md:left-4">
+      <p className="text-sm font-medium text-foreground">{station.name}</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {formatHeight(current.heightM)} · {current.direction}
+      </p>
+    </div>
+  </div>
+  <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md bg-muted p-4">
+    <button type="button" className="glass-button">
+      <span className="glass-press" aria-hidden="true" />
+      Save this walk
+    </button>
+    <span className="glass-badge">New</span>
+  </div>
+</DemoCard>
+```
+
+---
+
+## S25 — Copy that reads as model-written: ban words, stock lines, device overuse
+
+**Detect:** grep the page copy for the ban-word list (47 words), the
+stock lines (18), the default cast (17 person names) and default
+companies (11 names), process talk, and the stale year; then count the
+devices against the budget table in rules/copy.md C07. Full lists,
+budgets, and the lint procedure live in rules/copy.md (C07–C09, C14);
+this rule is the summary the self-check gate enforces.
+
+```bash
+# Ban words — 0 matches required (literal uses stay: a climbing harness,
+# bespoke tailoring, a seamless knit, an elevated terrace, a game's realm)
+grep -rniE '\b(delve|tapestry|testament to|realm|embark|beacon|multifaceted|paradigm|myriad|plethora|meticulous|intricate|interplay|garner|boasts|elevate|unlock|unleash|empower|harness|supercharge|turbocharge|seamless|effortless|cutting-edge|revolutionary|transformative|holistic|next-level|next-generation|world-class|best-in-class|game-changer|game-changing|state-of-the-art|bespoke|synergy|leverage|reimagine|powerful|robust|nestled|unparalleled|unrivalled|industry-leading|mission-critical|future-proof)\b' src/
+# Stock lines — 0 matches required
+grep -rniE "(in today.s fast-paced world|unlock the power of|the future of .* is here|say goodbye to|whether you.re .* or|join thousands of|trusted by teams worldwide|imagine a world where|ready to transform your|look no further|one-stop shop|made simple|at your fingertips|in just a few clicks|it.s not just a|not only .* but also|here.s the thing|let that sink in)" src/
+# Default cast and companies — 0 matches required (names come only from the brief)
+grep -rniE '\b(Priya|Okafor|Marcus|Dana|Aisha|Lena M\.|Tomas|Nora|Maya|Mara|Theo|Isla|Ines|Jess|Sarah J\.|Elara)\b' src/
+grep -rniE '\b(Fieldnote|Kestrel|Halcyon|Brightloop|Acme|Northwind|Lumen|Nimbus|Apex|Zenith|Vertex)\b' src/
+# Process talk — 0 matches required
+grep -rniE '(this section shows|below, you.ll find|here are [0-9]+ reasons|we.ve added)' src/
+```
+
+**Why:** each ban word stands in for a fact ("seamless" for the setup
+steps, "robust" for the failure case, "powerful" for the figure), each
+stock line fits any business, and each device (two-fragment headings,
+"X, not Y" frames, negation runs, dry closers, footer sign-offs) works
+once and reads as a template when repeated. The mechanism is
+repetition of a fixed move, not any one word.
+
+**Replacement:** follow rules/copy.md. The five rules (C01–C05): the h1
+names the category in 2–8 words; the first screen holds one hard fact;
+every heading has a noun; buttons are a verb + object, 1–5 words; at
+most 10 distinct button labels per page, main action worded identically
+everywhere. Device budgets (C07): two-fragment headings at most 1,
+number-pair 0–1, contrast frames at most 2 in all, negation runs at
+most 1, virtue words 0 (lint allows 2 literal uses), dry closers at
+most 2, puns at most 1 and never the h1, footer sign-offs 0, eyebrows
+1–2, testimonials only from the brief, response-time promises 1,
+"Since [year]" 1 — over budget WARN, at or above 2 × budget + 1 FAIL.
+Interface copy (C11): errors name the field and the fix beside it;
+confirmations are titled action + object, never "Are you sure?";
+reversible actions offer undo ("Project archived. Undo"); toggles
+describe the ON state; empty states point forward; placeholder values
+are format examples only. Pick one voice register and write the voice
+card and the 11-field fact sheet on the plan (C10), never on the page.
+
+**Bad vs Good:**
+
+```tsx
+// Bad — S25: three ban words, one stock line, a two-fragment heading, no fact
+<h1>Unlock the power of seamless teamwork</h1>
+<p>Say goodbye to slow deploys. Twelve rooms. Three ways to stay.</p>
+<button>Learn more</button>
+```
+
+```tsx
+// Good — S25: category h1, one hard fact, verb + object button
+<h1>Shift planning for restaurant teams</h1>
+<p>Deploys finish in under 60 seconds on the standard plan. Source: deploy log, November 2025.</p>
+<button>Start a free trial</button>
+```
+
+---
+
+## S26 — Dishonest comparison charts: moved points, mismatched axes, unreconciled walks
+
+**Detect:** a dumbbell, slopegraph, or waterfall chart is present.
+Visual test: in a dumbbell chart, compare the two dots of one row
+against the axis — a dot that does not sit on its value, or two
+dots that were pushed apart to "make room", is the pattern.
+Numeric test: in a waterfall, add the bridges to the start total —
+if the sum is not the end total, the walk does not reconcile.
+Grep support: a chart component whose scale constant disagrees
+with the data's unit (cents passed to a dollars scale), a
+slopegraph whose two axes do not share one domain, a diagram
+whose node/edge counts exceed the budget below.
+
+```bash
+grep -rnE 'domain=\{\[[1-9]|axisMin\s*=\s*[1-9]' src/ --include='*.tsx'
+# Any match in a slopegraph is a failure: both axes share one domain.
+grep -rnE 'data-role="delta"' src/ --include='*.tsx' | wc -l
+# Every delta bar must declare data-value and the walk must reconcile (see Replacement).
+```
+
+**Why:** the same mechanism as S21 — the geometry lies, and the
+reader's eye takes the geometry before any caption is read. A
+dumbbell's gap *is* the improvement; moving a dot changes the
+improvement. A slopegraph's slope *is* the change; two axes on
+different domains change every slope. A waterfall's running total
+*is* the claim; a walk that does not reconcile claims a total the
+arithmetic does not support. A caption disclosing any of these does
+not fix it: the distortion is built into the drawing.
+
+**Replacement:** the honesty rules in `patterns/diagrams.md` §7–§9
+and the §9.5 extension in `rules/design-tokens.md`. The normative
+caps, in brief:
+
+- **Complexity budget (per figure).** At most 9 nodes, 12 arrows,
+  2 emphasis elements, 2 annotations. Per-type caps: radar ≤ 5
+  axes / 5 series, bar 4–8 bars, quadrant ≤ 12 items, Gantt ≤ 12
+  tasks, Sankey 3 stages / 8 nodes / 12 flows, kanban 5 columns
+  with ≤ 12 cards each and ≤ 4 per column. Over budget means the
+  figure is two figures — split it.
+- **Connector geometry (6 rules).** Only orthogonal lines; corner
+  radius 8px (6px where tight). Arrow labels ≤ 14 characters, ALL
+  CAPS, centred, with a 6–10px mask gap from the line. Parallel
+  lines ≥ 12px apart. Multiple attach points on one side are
+  distributed `L*k/(N+1)` with ≥ 12px between them (8px on a small
+  box). A line never crosses a box that is not its endpoint.
+- **Dumbbell honesty.** One shared scale for both dots; dots r=6;
+  connector ink at 0.55 (≥ 3:1); the smallest inter-dot gap is
+  ≥ 16px — and the gap is never widened by moving a data point.
+  A row missing an endpoint is dropped, never imputed. Four
+  value-range cases are enumerated in `patterns/diagrams.md` §7,
+  including the all-zero case (floor 0, ceil 1 — never divide by
+  zero).
+- **Slopegraph honesty.** Both axes share one domain, one unit,
+  one origin. 4–10 series. Focus is carried by stroke weight
+  (focal 2.4px against 1.2px), never by colour alone; labels stay
+  ink (names) and muted (values) on every series including the
+  focal one. The straight line is a connector, not a trajectory:
+  it says nothing about the path between the two states.
+- **Waterfall honesty.** Totals anchor to the domain floor;
+  bridges float and span exactly the running total before and
+  after; carry lines transport the running total across each gap
+  at its own level. The walk reconciles exactly — the equation is
+  printed under the figure. A zero bridge is dropped and stated
+  in prose, never drawn.
+- **Contrast contract.** Text 4.5:1, large text 3:1, non-text
+  marks 3:1; a translucent colour is composited over the paper
+  colour first, then measured. A series colour that fails as a
+  line is fill-only (§9.2).
+
+**Bad vs Good:**
+
+```tsx
+// Bad — S26: waterfall totals passed in cents to a dollars scale;
+// the four bridges land ~100x off the plot and the totals render
+// as full-height bars. (Found by reading the 1440px screenshot
+// against the DOM attributes in examples/diagrams.)
+const yTop = Math.round(y(running[i])); // running[i] is cents
+```
+
+```tsx
+// Good — S26: divide by 100 at the scale call; the scale's unit
+// is stated next to it
+// y() takes dollars; revenueBridge stores cents.
+const yTop = Math.round(y(top / 100));
+const yBottom = Math.round(y(bottom / 100));
+```
+
+---
+
+## S27 — Section openings: twelve ways in, never the label
+
+**Detect:** process and visual test, not a code grep. Open the page at
+1440 px and read each section's opening: it must be one of the twelve
+below. A section that opens with a small tracked-caps label above its
+heading fails S04; a section that opens with none of the twelve and no
+label (a heading that starts mid-thought with no orientation) is
+recorded in the review note and fixed by picking one.
+
+**Why:** the reflex is a small tracked-caps label above the heading,
+and the reflex is the tell (S04). The label names what comes next
+instead of giving the reader something they do not yet know. Each
+opening below rides on a fact, a destination, or an identifier that is
+already present; none of them announces the section's category.
+
+**Replacement:** ask what the reader does not yet know. If nothing,
+open with nothing. If something, it rides on a fact, a destination, or
+an identifier, never on a name for what comes next. Twelve ways in:
+
+1. **Nothing:** air above, the heading flush.
+2. **The heading announces itself:** the subject in its first two
+   words. Usually the best move.
+3. **A lead-in inside the paragraph** in a heavier weight, never on its
+   own line.
+4. **A drop cap,** one a page, first paragraph only.
+5. **A rule that does more than rule:** hairline, fleuron, double rule,
+   colour edge, or pure gap; one divider language, varied in weight and
+   placement from seam to seam.
+6. **A numeral at graphic scale,** one a page at most and never in the
+   hero by habit: only when the number is real and is the point (an
+   issue, a year, a price that is the offer).
+7. **A real ordered list** with a counter when the sequence is genuine.
+8. **A caption below** the content instead of a label above it.
+9. **Marginalia** in the outer margin beside the body.
+10. **A change of paper:** the band's edge is the break.
+11. **A running head or folio:** continuous chrome at the page edge,
+    legal because it persists rather than announces.
+12. **Persistence:** the heading stays in view while its content scrolls
+    beneath.
+
+Two moves may share a section; three is noise. Use one opening, or two
+alternating, rotated against the log. Legal labels that are not
+openings (and therefore do not count against this rule): a figure
+caption, a table header, a form label, a legend, a nav or tab label, a
+byline or time element, a unit after its figure, a code block's real
+filename, a live status chip, one linked announcement that goes
+somewhere real, a plan name (which usually wants to be the heading).
+
+**Bad vs Good (openings, not code):**
+
+```md
+// Bad — S27: every section opens the same way, with a label that names the category
+Features
+Everything you need
+
+Pricing
+Simple plans
+
+FAQ
+Common questions
+```
+
+```md
+// Good — S27: the heading announces itself; a rule does the work between sections
+Everything you need, in one bill
+— (hairline, then the pricing table)
+
+What it costs, per seat
+— (a change of paper, then the plans)
+```
+
+---
+
+## S28 — Scroll narrative without a budget: an unpaced scrub, a visible seam, or a story with no still state
+
+**Detect:** count scrub narratives per page (a pinned section whose
+content advances with scroll); count beats in the narrative's data
+file; grep for a smooth-scroll library and for scroll listeners. A
+seam is judged by the boundary screenshots in the page's check
+record, not by this grep.
+
+```bash
+grep -rn 'Lenis\|lenis' src/
+# Must be 0 on a scrub page.
+grep -rn 'addEventListener("scroll"' src/ --include='*.tsx' --include='*.ts'
+# Must be at most 1 (the engine's passive target recorder) on a scrub page.
+grep -rn 'animation-timeline' src/
+# Every match sits inside @supports (animation-timeline: view()) plus
+# prefers-reduced-motion: no-preference plus min-width: 40rem.
+```
+
+**Why:** a scrub narrative with no budget becomes three failures at
+once. Without a beat cap the story runs past the reader's attention
+(8+ beats is a page that will not be finished). Without
+frame-matched endpoints the seam between two legs reads as a cut or
+a rewind, and no crossfade hides a large content jump. Without a
+still state, reduced-motion users and phones get an empty stage or a
+video that never loads. The mechanism is the same as every other
+rule here: numbers that were never written down, so each page
+invented its own.
+
+**Replacement:** the numbers in patterns/scroll-narrative.md, all of
+them fixed. At most 1 scrub narrative per page, and it is the page's
+only Hero effect (D6 amendment); 0 on data-dense screens. 5–7 beats;
+per beat an eyebrow of 2–4 words, a title of 3–6 words, a body of at
+most one sentence, 0–3 tags; the last beat is the product plus the
+call to action. diveScroll 1.3, connScroll 0.9 (architecture B
+only), linger 0–1 kept ≤ 0.6, crossfade 0.12 (0.08 in architecture
+A), rAF smoothing 0.18, seek thresholds 0.02 touch / 0.008 desktop.
+Seam endpoints are actually rendered frames (or, with no video,
+frames of the same sequence / the same 3D scene). Architecture A
+(continuous forward long take) is the default; architecture B (dive
++ aerial connector) is allowed only for a diorama / miniature-model
+perspective. The phone build is rendered natively in 9:16; a centre
+crop is a labelled no-budget fallback only, never a silent default.
+Under reduced motion the video is never loaded and only the still
+frame remains.
+
+**Bad vs Good:**
+
+```tsx
+// Bad — S28: no budget, a smooth-scroll library, a centre-cropped phone cut
+// - 9 beats, no beat cap; a Lenis smooth-scroll wrapper drives the seek;
+// - the phone build centre-crops the desktop video;
+// - under reduced motion the section renders an empty stage.
+export function ScrubBad() {
+  return (
+    <Lenis>
+      <section>{/* 9 beats, video scrub, no still state */}</section>
+    </Lenis>
+  );
+}
+```
+
+```tsx
+// Good — S28: one narrative, six beats, native scroll, still state
+// - 6 beats (5–7), architecture A, diveScroll 1.3, crossfade 0.08;
+// - one passive scroll listener records the target, a rAF loop owns
+//   every write at 0.18 smoothing; no smooth-scroll library;
+// - reduced motion renders the finished composition as a stacked list.
+export function ScrubGood() {
+  return (
+    <section aria-label="The Traverse, in six moves">
+      {/* pinned track, sticky stage, camera keyframes, beat copy */}
+    </section>
+  );
+}
+```
+
+---
+
 ## Checklist (run before handover)
 
 - [ ] `grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]' src/` returns 0 matches (S02).
@@ -1558,3 +2028,25 @@ Out of scope: /blog (keeps pointing at acme.example/blog, disclosed).
   check, both dated before any fetch; no third-party logo, brand
   asset, or original copy is reused without recorded permission
   (S23).
+- [ ] Glass, if any: at most 1 glass card and at most 3 glass
+  controls per viewport, 0 on data-dense screens; blur ≤ 12px on a
+  control and frost ≤ 3px on a card; text on glass computes to
+  ≥ 4.5:1 against the lightest and the darkest backdrop it can sit
+  over; the press light appears on press only, never on hover or
+  rest; no `backdrop-blur` utility in any `.tsx` file — the glass
+  lives in the token file's `.glass-*` classes (S24).
+- [ ] Copy discipline (S25, rules/copy.md): 0 ban words (47), 0 stock lines (18),
+  0 default-cast names, 0 default company names, 0 process talk, current year
+  in the copyright line; every device at or under its C07 budget (over budget
+  is WARN, at or above 2 × budget + 1 is FAIL); every button is verb + object
+  (C04) and the h1 names the category in 2–8 words (C01).
+- [ ] Comparison charts are honest: dumbbell/slopegraph/waterfall follow
+  the §9.5 rules — shared domains/scales, connector geometry, complexity
+  budget, waterfall reconciles with the equation printed (S26).
+- [ ] Every section opens with one of the twelve openings in S27 — never
+  a tracked-caps label above a heading (S04); at most two opening moves
+  per section.
+- [ ] At most 1 scrub narrative per page, and it is the page's only
+  Hero effect; 5–7 beats; no smooth-scroll library; seam endpoints
+  are actually rendered frames; the phone build is native 9:16; the
+  still state is the finished composition (S28).

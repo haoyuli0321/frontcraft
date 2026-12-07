@@ -1,6 +1,6 @@
 ---
 name: self-check
-description: Use at the end of every build, before claiming done — the handover gate. Run the numbered checks in order: build, placeholders, contrast, primitives, motion budgets, arbitrary values, anti-slop, render widths, keyboard walk. No partial passes.
+description: Use at the end of every build, before claiming done — the handover gate. Run the numbered checks in order: build, placeholders, contrast, primitives, motion budgets, arbitrary values, anti-slop, render widths, keyboard walk, charts, accessibility, performance budgets, gate mechanism, copy-lint. No partial passes.
 ---
 
 # Self-check
@@ -18,8 +18,8 @@ threshold is 0 is a FAIL.
 
 ## Fix-round cap
 
-Max 3 fix rounds. One round = run all 11 checks, fix every failure,
-re-run all 11 checks from check 1. After the third round, stop: if
+Max 3 fix rounds. One round = run all 15 checks, fix every failure,
+re-run all 15 checks from check 1. After the third round, stop: if
 any check still fails, the verdict is FAIL and the handover is
 blocked. Report the failing checks, do not start a fourth round, do
 not hand over.
@@ -281,13 +281,55 @@ grep -rnE '<(circle|rect|polygon|ellipse)' <src>/components/Hero* 2>/dev/null | 
   brand page passes with strong typographic composition, a data spec
   card, or real photography — each with a caption. A decorative SVG
   at icon size (16–20 px) is not a Hero visual and does not fail.
+- **Glass (S24, `patterns/liquid-glass.md`):** glass lives in the
+  token file's `.glass-*` classes, never as a utility in a
+  component. Run the greps, then the visual tests at 1440 px and
+  390 px, in both themes:
+
+```bash
+# Glass utilities in a component file — must be 0
+grep -rn 'backdrop-blur\|backdrop-filter' <src>/ --include='*.tsx'
+# Glass surfaces on the page — every match must be one of the budgeted
+# surfaces (at most 1 glass card, at most 3 glass controls per viewport)
+grep -rn 'glass-[a-z]*' <src>/ --include='*.tsx'
+```
+
+  - **Budgets:** at most 1 glass card and at most 3 glass controls
+    per viewport; 0 glass on a data-dense screen (tables, consoles,
+    settings, admin). A second glass card, a fourth glass control,
+    or any glass on a dense screen is a FAIL.
+  - **Contrast:** text on every glass surface computes to ≥ 4.5:1
+    against the lightest backdrop it can sit over **and** against
+    the darkest one (the tint is a cover: effective = tint × white
+    + (1 − tint) × backdrop). A ratio recorded against one backdrop
+    only is a FAIL. Record both numbers in the handover verdict.
+  - **Press light:** hover the glass — no light. Rest the pointer
+    on it — no light. Press it (pointer down, Space, Enter) — the
+    light appears. A light on hover or rest, or a light that
+    follows the pointer, is a FAIL.
+  - **No hover swell, no pull:** a glass button that grows on hover
+    or follows a dragged pointer is a FAIL (S13 stands; frontcraft
+    takes neither from the source kit).
+  - **Blur caps:** backdrop blur above 12 px on a control, or
+    frost above 3 px on a card, is a FAIL.
+  - **Badge:** a glass badge with more than one word, or more than
+    6 letters, is a FAIL.
+  - **Reduced motion:** under reduced motion the glass is static
+    (no swell, no press scale, no travelling lens). Frost and tint
+    stay. A glass surface that still moves under reduced motion is
+    a FAIL.
 - **Focus:** `grep -rn 'outline-none\|outline: none' <src>/` — every
   match must have a visible `:focus-visible` replacement (a `ring`
   class on the same element). A bare `outline-none` is a FAIL.
 
 **Pass threshold:** gradient wash 0; emoji-as-icon 0; ALL-CAPS
 labels ≤ 1; `rounded-full` buttons 0; nested cards 0; bare
-`outline-none` 0; Hero-asset S22: 0 crude-SVG Heroes.
+`outline-none` 0; Hero-asset S22: 0 crude-SVG Heroes; glass S24:
+0 `backdrop-blur` utilities in `.tsx`, ≤ 1 glass card and ≤ 3 glass
+controls per viewport, 0 glass on data-dense screens, text on glass
+≥ 4.5:1 against both backdrops, press light on press only, blur
+≤ 12 px on controls and frost ≤ 3 px on cards, glass static under
+reduced motion.
 
 ## Check 9 — Render at 1440 / 1024 / 768 / 390 px
 
@@ -399,12 +441,283 @@ grep -rniE 'barchart|bar-chart|<rect' <src>/ --include='*.tsx' | head -30
   FAIL. A formatted string stored in the data file (instead of
   formatted at the render site) is a FAIL.
 
+**Chart honesty (extension):** for every dumbbell, slopegraph,
+and waterfall chart on the page, check one rule per chart against
+`patterns/diagrams.md` §7–§9 (normative: `rules/design-tokens.md`
+§9.5):
+
+- **Line:** the axis starts at 0 unless the chart states otherwise
+  in words on the chart; only labelled points carry dots and values.
+- **Bar:** 0-based axis (S21); bar width ≤ 50% of slot; every bar
+  value-labelled; the single width satisfying both the source
+  ≥ 50% floor and the §9.1 ≤ 50% cap is exactly 50%.
+- **Slopegraph:** both axes share one domain, one unit, one origin;
+  4–10 series; focal by stroke weight (2.4px vs 1.2px), never by
+  colour alone; labels ink/muted on every series; the description
+  states the line is a connector, not a trajectory.
+- **Dumbbell:** one shared scale; dots r=6; connector ink at 0.55
+  (≥ 3:1); smallest inter-dot gap ≥ 16px, never widened by moving
+  a point; no row missing an endpoint is imputed.
+- **Waterfall:** totals anchored, bridges float on the exact running
+  totals (verify in the DOM: each bar's `y`/`height` against the
+  running totals); carry lines at the running-total level; the walk
+  reconciles exactly and the equation is printed; zero bridges
+  dropped and stated, never drawn.
+- **Explainer arithmetic:** every derived number (deltas, medians,
+  walk totals) is recomputed from the data file and the equation is
+  printed with its result.
+
 **Pass threshold:** main trend chart is line/area; 0 thick
 saturated bar charts as a main chart; every KPI has trend context;
 every rendered number uses the shared formatter; 0 hand-built money
 strings at call sites.
 
-## Check 12 — Handover verdict
+## Check 12 — Accessibility, numbered by WCAG 2.2 criterion
+
+**What:** the numbered criteria Check 9 (tap targets at 390px) and
+Check 10 (keyboard walk) do not name. Each finding cites its criterion
+number; a finding with no criterion number is a recommendation, never a
+fail.
+
+**Hit areas (2.5.8 AA baseline 24×24 CSS px, or one of its exceptions;
+aim 44×44 on touch, 40×40 on desktop where density permits; a 20px
+target with a 4px gap passes the spacing exception):**
+
+```bash
+# Measure every interactive element at 390px (same screenshot as check 9):
+# minimum 24 x 24 CSS px (AA baseline); aim 44 x 44 on touch, 40 x 40 on desktop.
+# A 20px target passes only with a 4px gap to every neighbour (spacing exception).
+# Extend a small visual target with a pseudo-element; never let extended hit areas overlap.
+```
+
+**Focus ring (1.4.11 AA, 2.4.13 AAA target):** a custom ring must reach
+3:1 against every adjacent colour it crosses; a 2px solid perimeter
+with a 3:1 change of contrast is the 2.4.13 AAA target. A focused
+element must never sit fully hidden behind a sticky header, footer, or
+banner (2.4.11) — pad the scroller by the sticky chrome's height.
+Check 10 already requires a visible ring at every step; this check adds
+the 3:1 measurement and the not-obscured rule.
+
+**Submit and errors (forms):** the submit button is not pre-disabled
+(validate on submit, focus the first invalid field — see primitives
+§9); a destructive confirmation whose label states its one requirement
+may keep its button disabled until that is met. `role="status"` carries
+non-urgent updates (toasts, result counts); `role="alert"` carries
+urgent untied errors and nothing else. A live region for repeated
+polite announcements is rendered empty first, then its text updates —
+a region mounted together with its text is a FAIL.
+
+**Drag alternative (2.5.7):** every drag has a single-pointer
+alternative (buttons or a menu that reorder or move the same item).
+A drag with no button alternative is a FAIL.
+
+**Motion over 5s (2.2.2):** moving, blinking, or scrolling content
+needs a visible pause control once it lasts more than 5 seconds
+(see M15: 32px disc, bottom-right 12px). Auto-updating content needs
+one however long it runs.
+
+**Zoom (1.4.4, 1.4.10, viewport):** text survives 200% resize; the
+page reflows at 320px width with no horizontal scrolling; never set
+`maximum-scale=1` or `user-scalable=no` in the viewport meta.
+
+```bash
+grep -rniE 'maximum-scale=1|user-scalable=no' <src>/ index.html 2>/dev/null
+# Must be 0 matches.
+grep -rn 'role="alert"' <src>/ --include='*.tsx' | head -20
+# Read each match: an alert must be an urgent untied error, never a success toast.
+```
+
+**Pass threshold:** every interactive element ≥ 24×24 CSS px (or a
+documented 2.5.8 exception); focus ring 3:1 against every adjacent
+colour; no focused element fully hidden behind sticky chrome; submit
+not pre-disabled; live regions split status/alert correctly and the
+polite region renders empty first; every drag has a single-pointer
+alternative; every motion over 5s has a pause control; 0
+`maximum-scale=1` / `user-scalable=no`; text survives 200% resize and
+320px reflow with no horizontal scroll.
+
+## Check 13 — Performance budgets
+
+**What:** the page stays inside the transfer, asset, timing, and
+WebGL budgets below. This check needs a measurement run (a headless
+load at 1440 and 390, median of 3 timing loads); it is not a grep, and
+the harness for it is a separate piece of work — the numbers below are
+the thresholds the harness enforces.
+
+| Check | WARN | FAIL |
+|---|---|---|
+| Transfer (text gzipped) | above 1500 KiB | above 3000 KiB |
+| Images total / largest single image | above 1200 / 350 KiB | above 2400 / 700 KiB |
+| JS parsed / CSS | above 450 / 120 KiB | above 900 / 250 KiB |
+| Requests | above 60 | above 110 |
+| Font families / files / bytes | above 2 / 4 / 160 KiB | above 3 / 6 / 320 KiB |
+| CLS | above 0.1 | above 0.25 |
+| FCP / LCP (median) | above 2.5 / 4.5 s | above 4.5 / 8 s |
+| Long tasks / blocking time (median) | above 8 / 1.5 s | above 20 / 4 s |
+| WebGL contexts live | — | above 4 (hard cap) |
+| WebGL contexts made over the whole scroll | above 12 | above 24 |
+| Oversized images (natural over 2.2x the shown width) | 1 to 3 | 4 or more |
+| `<img>` without width/height (or CSS aspect-ratio) | 1 to 3 | 4 or more |
+| `<img>` below the fold and not lazy | 1 to 3 | 4 or more |
+
+Fixes that usually clear a FAIL: at most 4 live WebGL contexts
+(one effect or scene plus a dealt moment's own canvas, each showing a
+poster first, mounted at load or lazily as its section nears the
+screen); still grounds drawn once and kept as a picture; at most 4
+font files, preload the regular and the display weight,
+`font-display: swap`, only used weights; images AVIF/WebP through
+`srcset` at 2x the shown width and no more, hero under 400 KiB, every
+other photograph under 250 KiB, lazy + `decoding="async"` below the
+first screen, hero eager with `fetchpriority="high"`; reserve space
+for images, nav, and counters (no shift); deferred modules, no scroll
+listeners, no layout reads in move handlers; import only modules the
+page mounts.
+
+**Pass threshold:** 0 FAIL rows in the table above. WARN rows are
+reported in the verdict but do not block handover.
+
+## Check 14 — Gate mechanism (waivers, rounds, DONE/OPEN)
+
+**What:** the 3-round cap from the self-check header is kept, and the
+bookkeeping around it is made explicit so a finding judged false has
+a recorded path that is not a fix round.
+
+- **Rounds:** a run whose page or waivers changed since the last round
+  is a round; a manual re-run of an unchanged page is not. Default
+  maximum is 3 rounds. At the last round the gate says once "rounds
+  used up": stop fixing, put the open FAILs in the report, finish.
+  Every later finish is allowed. A PASS, and the last round's OPEN,
+  close the build.
+- **Waivers:** a FAIL judged false is waived on the record with three
+  fields — the check, the target (one finding, named precisely), and
+  a reason of 12+ characters about this page. One waiver covers one
+  finding: a target that matches several findings is not a waiver.
+  A waived FAIL is printed as WAIVED and goes in the report.
+- **Waiver cap:** more than 5 waivers is itself a FAIL — "too many
+  waivers: fix instead".
+- **Never waivable:** a check 1–11 FAIL that blocks handover cannot be
+  waived, only fixed. (In the source systems this is the
+  kit-edited / checker-gaming rule: a finding that the build games
+  the checker cannot be waived. frontcraft's equivalent is any
+  handover-blocking FAIL.)
+- **When the user ends it:** only when the user tells the builder to
+  stop, or to ship the page as it is, with their words (12+
+  characters). The build closes with status DONE, their words, and
+  the open FAILs in the report. Never for the builder's own call that
+  the page is good enough — that is what the rounds are for.
+
+**Pass threshold:** rounds ≤ 3; waivers ≤ 5, each with a 12+ character
+reason naming one finding; 0 waived handover-blocking FAILs; the
+verdict records every waiver and every open FAIL.
+
+## Review-method appendix (after checks 12–14, before the verdict)
+
+**13 escalation triggers — HIGH on sight, never averaged down:**
+once the owning check confirms one of these, it is HIGH whatever the
+surface, and it is exempt from the finding cap — list every one.
+
+1. An interactive control with no accessible name.
+2. A keyboard-reachable control with no visible focus indicator.
+3. A control or path reachable by pointer but not by keyboard.
+4. Motion or auto-playing content that ignores
+   `prefers-reduced-motion`.
+5. Content or a control clipped, overlapped, or unreachable at 320px
+   width or 200% zoom.
+6. Body or control text whose rendered contrast pair fails its
+   required ratio.
+7. State or meaning carried by colour alone.
+8. A destructive action with no confirmation, undo, or distinct
+   treatment.
+9. Truncated content with no way to reach the full value.
+10. Content or a control reachable only past a scroll edge or behind
+    a disclosure that has no visible cue.
+11. An error that names no way to recover from it.
+12. A semantic colour used against its meaning (the danger hue on a
+    non-destructive action).
+13. A state change carried by motion alone, with no colour, icon, or
+    label left behind when the animation does not run.
+
+**Fix priority — take the earliest that works:** (1) Delete — a
+separator that space would carry, an animation on a high-frequency
+interaction, an ARIA attribute a native element makes redundant.
+(2) Use the platform — the native element, the native control, or the
+browser's own focus ring, in place of a custom rebuild. (3) Reuse what
+the project has — an existing token, spacing step, or motion curve,
+before any new value. (4) Correct the value — the wrong easing,
+radius, gap, or contrast pair, using the exact value the owning rule
+gives. (5) Add — a new token, a wrapper, a media query, an ARIA
+attribute the platform cannot supply.
+
+**Cap and consolidation:** at most 15 findings per review; a systemic
+problem is one finding against its root cause (a token, a shared
+component), with every confirmed location listed in the same row —
+never one row per component for the same symptom. Never pad toward
+the cap; a short review or no findings is a valid result. Triggers
+are exempt from the cap.
+
+**Change classification (for reviews of a change, not a page):**
+every finding gets one status — Introduced (the change created it),
+Regression (the change weakened something previously correct), or
+Pre-existing (present before the change and not made worse by it).
+Status by cause, not by location: a finding a changed line causes is
+Introduced or Regression wherever it surfaces, including an untouched
+consumer of a changed token. At most three Pre-existing findings are
+reported, highest severity first, stated plainly as not this change's
+responsibility, with how many more exist.
+
+## Check 15 — Copy-lint (ban words, stock lines, device counts)
+
+**What:** the page's copy passes rules/copy.md: 0 ban words, 0 stock
+lines, 0 residue, 0 default-cast or default-company names, 0 process
+talk, current year in the copyright line, every device at or under its
+C07 budget (over budget is WARN, at or above 2 × budget + 1 is FAIL),
+the five rules (C01–C05) hold, and the manual copy checks (rival's
+name, sameness across pages, read-aloud, over-correction) ran.
+
+**Commands:**
+
+```bash
+# Ban words (rules/copy.md C08) — must be 0 (literal uses stay: a climbing
+# harness, bespoke tailoring, a seamless knit, an elevated terrace, a game's realm)
+grep -rniE '\b(delve|tapestry|testament to|realm|embark|beacon|multifaceted|paradigm|myriad|plethora|meticulous|intricate|interplay|garner|boasts|elevate|unlock|unleash|empower|harness|supercharge|turbocharge|seamless|effortless|cutting-edge|revolutionary|transformative|holistic|next-level|next-generation|world-class|best-in-class|game-changer|game-changing|state-of-the-art|bespoke|synergy|leverage|reimagine|powerful|robust|nestled|unparalleled|unrivalled|industry-leading|mission-critical|future-proof)\b' <src>/
+# Stock lines (rules/copy.md C08) — must be 0
+grep -rniE "(in today.s fast-paced world|unlock the power of|the future of .* is here|say goodbye to|whether you.re .* or|join thousands of|trusted by teams worldwide|imagine a world where|ready to transform your|look no further|one-stop shop|made simple|at your fingertips|in just a few clicks|it.s not just a|not only .* but also|here.s the thing|let that sink in)" <src>/
+# Default cast and companies (rules/copy.md C09) — must be 0
+grep -rniE '\b(Priya|Okafor|Marcus|Dana|Aisha|Lena M\.|Tomas|Nora|Maya|Mara|Theo|Isla|Ines|Jess|Sarah J\.|Elara)\b' <src>/
+grep -rniE '\b(Fieldnote|Kestrel|Halcyon|Brightloop|Acme|Northwind|Lumen|Nimbus|Apex|Zenith|Vertex)\b' <src>/
+# Process talk (rules/copy.md C09) — must be 0
+grep -rniE '(this section shows|below, you.ll find|here are [0-9]+ reasons|we.ve added)' <src>/
+# Banned button labels (rules/copy.md C04) — must be 0
+grep -rniE '>(Learn more|Read more|Discover|Explore|More|Click here|OK!|Let.s go!|Yes|No)<\/' <src>/ --include='*.tsx'
+# Confirmation titles that say nothing (rules/copy.md C11) — must be 0
+grep -rniE 'Are you sure' <src>/
+```
+
+**How to verify (manual, 5 minutes):** count the devices against the
+C07 table (two-fragment headings, number-pair headings, contrast
+frames counted across all five forms, negation runs, virtue words
+excluding literal uses, dry closers, puns, footer sign-offs, eyebrows,
+response-time promises, "Since [year]"). Read the h1 (2–8 words, names
+the category), count distinct button labels (at most 10), and confirm
+the main action reads identically everywhere and appears at most twice
+per screen. Then run the four manual checks from rules/copy.md C14:
+(2) a rival's name in the h1, the sub-line, and each heading — a line
+that still reads true is rewritten from the fact sheet; (3) first
+headings read side by side across the session's pages — a shared
+cadence or joke is a tic; (4) read aloud as the client — cut every
+sentence they would not say; (5) over-correction — the habit that
+replaced the one removed (C09 table). The review note carries the
+voice card in one line, every assumed price or hour, and what the
+client must supply.
+
+**Pass threshold:** 0 ban words; 0 stock lines; 0 residue; 0
+default-cast or default-company names; 0 process talk; copyright year
+is the current year; every device at or under its C07 budget, or WARN
+with a reason recorded in the review note and nothing at or above the
+FAIL count; the five rules (C01–C05) hold; the four manual checks ran
+and their findings are fixed or recorded.
+
+## Check 16 — Handover verdict
 
 Fill in this template and paste it into the handover. Every line is
 PASS or FAIL. No partial passes, no "N/A" unless the check genuinely
@@ -443,7 +756,10 @@ Fix rounds used: <n> / 3
 8. Anti-slop spot-checks ......... PASS / FAIL
    (gradient wash 0; emoji-as-icon 0; ALL-CAPS labels ≤ 1;
     rounded-full buttons 0; nested cards 0; bare outline-none 0;
-    hero-asset S22: 0 crude-SVG Heroes)
+    hero-asset S22: 0 crude-SVG Heroes; glass S24: 0 backdrop-blur
+    utilities in .tsx, ≤ 1 glass card and ≤ 3 glass controls per
+    viewport, text on glass ≥ 4.5:1 against both backdrops, press
+    light on press only, glass static under reduced motion)
 9. Render 1440/1024/768/390 ..... PASS / FAIL
    (no overflow at any width; 0 clipped elements;
     0 tap targets < 44 px at 390 px)
@@ -456,11 +772,32 @@ Fix rounds used: <n> / 3
      main charts; every KPI has trend context; every number
      uses the shared Intl.NumberFormat formatter;
      currency $1,907.00, integers 224,070)
+    (+ honesty ext.: line/bar/slopegraph/dumbbell/waterfall
+     rules per §9.5; waterfall reconciles; Explainer
+     arithmetic recomputed)
+12. Accessibility, numbered ......... PASS / FAIL
+   (hit areas >= 24x24 CSS px; focus ring 3:1; no focused element
+    hidden behind sticky chrome; submit not pre-disabled;
+    status/alert split; polite region rendered empty first;
+    drag alternative present; pause control on motion over 5s;
+    0 maximum-scale=1 / user-scalable=no; 200% resize and 320px
+    reflow clean)
+13. Performance budgets ............. PASS / FAIL / WARN-only
+   (transfer / images / JS / CSS / requests / fonts / CLS / FCP /
+    LCP / long tasks / WebGL within the table; list any WARN)
+14. Gate mechanism .................. PASS / FAIL
+   (rounds <= 3; waivers <= 5, each 12+ characters naming one
+    finding; 0 waived handover-blocking FAILs; waivers listed)
+15. Copy-lint ....................... PASS / FAIL
+    (0 ban words; 0 stock lines; 0 default-cast/company names;
+     0 process talk; every device at or under its C07 budget;
+     h1 names the category in 2-8 words; buttons verb + object;
+     rival-name, sameness, read-aloud, and over-correction checks ran)
 
 VERDICT: PASS / FAIL
 ```
 
-**Rule:** the verdict is PASS only if checks 1–11 are all PASS
+**Rule:** the verdict is PASS only if checks 1–15 are all PASS
 (or N/A with a stated reason). One FAIL anywhere makes the verdict
 FAIL and blocks handover. If the verdict is FAIL after fix round 3,
 stop and report the failing checks — do not start a fourth round.

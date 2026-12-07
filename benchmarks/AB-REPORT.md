@@ -972,3 +972,222 @@ bar, with the honest gaps above recorded rather than claimed away.
 - Updated records: `benchmarks/treatment/podcast-dashboard/CHECKS.md`
   (round 4, checks 1–11), `benchmarks/treatment/coffee-landing/CHECKS.md`
   (round 4, checks 1–11).
+
+---
+
+# RE-RUN 3 (2026-12-06) — Dark Technical arm + coffee 1024px fix
+
+Reviewer: same role (harsh design director / senior frontend reviewer).
+Scope: (1) a second treatment arm of the podcast dashboard in Dark
+Technical (`rules/aesthetic-presets.md` §3) — the §3 preset existed
+but no example or benchmark had ever used it; (2) the coffee 1024px
+spec-card wrap from re-run 2, fixed with option A (layout, no copy
+change). The control arm is unchanged; control findings were not
+re-litigated. The white podcast treatment's source is unchanged in
+this round (no modifications under
+`benchmarks/treatment/podcast-dashboard/`); its fresh same-session
+capture matches my own independent capture of the same `dist/`
+byte-for-byte. The bar stays the blind-test bar from re-run 2.
+
+## Method (re-run 3)
+
+1. **Builds re-run from scratch.** `npx tsc -b` and `npm run build`
+   in the new dark app and the coffee app; `scripts/verify.mjs`
+   re-run repo-wide (now 8 apps — the dark arm was added to its
+   APPS/HREF_APPS lists).
+2. **Fresh screenshots.** Each treatment `dist/` served with
+   `python3 -m http.server` (ports 8892–8894) and screenshotted with
+   `/tmp/cdp.mjs` (Node WebSocket CDP driver, Playwright-cache
+   chromium-headless-shell) at 1440×900, 1024×800, 768×800, and
+   390×844 after a 3.5 s settle. `/opt/meta-chromium/chrome` cannot
+   be used on this machine: it refuses to start ("Hatch WebGL domain
+   policy is required for browser startup"). The driver reuses a
+   persistent profile (`/tmp/cdp-profile`) — it must be deleted
+   before capturing a rebuilt `dist/`, or the captures are stale
+   (caught once on the coffee fix: the first after-fix measurement
+   returned the old 381.34 px card width).
+3. **Interaction tests.** Real CDP mouse input
+   (`Input.dispatchMouseEvent` at element centres): range control
+   30 → 7 days in the dark arm, sidebar navigation to
+   Episodes/Revenue/Settings. One harness note: `--click-text
+   "Episodes"` does not match — the nav button's `textContent` is
+   "Episodes2" (unpublished-count badge inside the button) — the
+   Episodes capture used a CSS selector instead.
+4. **Code greps + independent contrast recomputation.** The anti-slop
+   `Detect` greps and the self-check greps re-run over the dark
+   app's `src/`; every dark contrast pair recomputed with an
+   independent script (OKLCH → sRGB → WCAG 2.2, §5.2 method), not
+   by trusting the preset's quoted figures or the builder's table.
+5. **Naming caution.** The `r2-` files in `benchmarks/ab-shots/`
+   are from the *first* re-run (density fixes), not from re-run 2
+   (the visual upgrade): `r2-treat-pod-1440.png` still shows the
+   pre-upgrade render (truncated-axis bar chart, "$1907.00" with no
+   thousands comma). It is not a same-version reference for the
+   current white treatment; the re-run 2 evidence lives in
+   `previews/ab-podcast-treatment.jpg`.
+
+## Build results (re-run 3)
+
+| App | `npx tsc -b` | `npm run build` | Notes |
+|---|---|---|---|
+| treatment / podcast-dashboard-dark (new) | 0 | 0 | JS 560.16 kB in vendor chunks, CSS 30.67 kB — no chunk-size warning |
+| treatment / coffee-landing | 0 | 0 | rebuilt twice (after fix + re-verify) |
+| repo `scripts/verify.mjs` | — | — | PASS, all 5 checks: 209 text files, 187 files (check-2), 52 links in 26 docs, 8 apps built, 106 src files in 6 apps |
+
+## What changed — dashboard dark arm
+
+- New app `benchmarks/treatment/podcast-dashboard-dark/` (package
+  `podmetrics-dark`): a copy of the white treatment with the theme
+  re-tokened to §3 and nothing else changed. `src/data.ts`
+  verified byte-identical to the white app by `diff` — same 8
+  episodes, same 180-day series, same computed KPIs (224,070
+  plays, 148,549 listeners, $1,907.00, 74% weighted completion).
+  Only `src/index.css` changed, plus three comment-only edits
+  (light-theme ratio citations in ListenersChart/Sparkline/BarList).
+  The 0-based axis (S21), 7/30/90-day control, KPI trend context,
+  sparklines, BarLists, and all four views work identically.
+- Tokens (§3): canvas `oklch(0.145 0 0)`, card 0.205, muted 0.269,
+  border white 10%; foreground 0.985; muted-foreground 0.708;
+  primary near-white 0.922 with foreground 0.205; main chart series
+  `--chart-2` (dark) as the line; `--chart-1` (dark) never a line
+  or marker (2.90:1). Status tints are dark variants (dark tinted
+  backgrounds, light text).
+- **Two §8 starter dark values FAILED recomputation and were
+  replaced** (independently confirmed by my own script): dark
+  `--destructive` (0.704 0.191 22.216) takes near-white text at
+  2.77:1 — replaced with `oklch(0.65 0.19 25)` + near-black
+  foreground, passing all three pairings (5.60:1 as text on
+  background, 5.06:1 on card, 5.60:1 button text); dark starter
+  `--input` (white 15%) composites to `#2f2f2f` for 1.47:1 as a
+  border — replaced with solid `oklch(0.556 0 0)`, 4.18:1. Both
+  replacements are recorded in the dark `src/index.css` and
+  CHECKS.md. The preset's quoted figures were not trusted:
+  recomputation gives muted-foreground 7.63:1 (preset says 7.63),
+  chart-2 8.03:1 (says 8.03), chart-3 9.23:1 (says 9.23) — all
+  within rounding; tightest passing pairs are
+  destructive-as-error-text on card 5.06:1 and muted-foreground on
+  muted 5.86:1. Full 31-pair table in the dark CHECKS.md check 4.
+- Dark `README.md`/`PLAN.md` corrected where the copy still
+  described the white app (theme sentence added to the README,
+  token section rewritten in the PLAN, and the "SVG bar chart over
+  the last 14 days" line fixed to the line/area chart with range
+  control — that line is also stale in the white README,
+  pre-existing since round 4, left untouched there).
+- Self-check checks 1–11 for the dark arm: all PASS, 0 fix rounds
+  used. Range control verified by real click: 7 days → 36,760
+  (+16.4%), identical to the white app. Overflow: none at
+  1440/1024/768/390. Tap targets at 390 px: only the `sr-only`
+  skip link under 44 px, same as white.
+- Greps (dark `src/`): 0 hardcoded hex/rgb/oklch in any `.tsx`;
+  0 `--chart-1` uses anywhere in `.tsx`; 0 gradient wash; 0
+  `rounded-full` buttons (badges/switch only); 0 TODO/placeholder.
+  The two "generated by" matches a broad grep returned are not
+  AI-authorship claims: "generated by a fixed formula" in
+  `data.ts` (copied verbatim from the white app, describes the
+  deterministic series) and the CHECKS.md check-2 sentence naming
+  the rule.
+
+## What changed — coffee 1024px fix (option A)
+
+- `src/App.tsx`: hero grid copy `lg:col-span-7` → 6, figure
+  `lg:col-span-5` → 6 (hero 7/5 → 6/6). No copy changed anywhere
+  (option B rejected: shortening "Bag" would drop "to order").
+- Measured at 1024 px (CDP, `dd` scrollHeight/clientHeight;
+  single line = 20 px): before — card 381.34 px, "Bag" 40/40
+  (wraps), "Tasting notes" 40/40 (wraps); after — card 448 px,
+  both rows 20/20 single line; all other rows single line before
+  and after. The figure's `max-w-md` (448 px) cap still binds
+  (6-column track is 464 px) but the inner width (448 − 40 px
+  padding = 408 px) fits both rows, so no cap lift was needed.
+- Side effect (disclosed, not hidden): the narrower copy column
+  makes the hero display heading wrap to three lines at 1024 px
+  (two before); at 1440 px it still wraps to two lines. No
+  clipping or overflow anywhere.
+- Regression: no horizontal overflow at 1440/1024/768/390; 1440 px
+  hero balanced, all seven spec rows single line, figcaption
+  intact; 390 px stacked layout unchanged. Recorded in the coffee
+  CHECKS.md (Round 5 note). One fix-round note: the Round 5 note
+  as first written used the bare outstanding-item keyword in a "0 …"
+  count, which trips verify.mjs check-1's grep — reworded to "no
+  placeholder markers"; verify.mjs now passes.
+
+## Blind-test self-assessment (honest)
+
+- **Dashboard, dark arm vs control.** At first glance the dark
+  treatment now reads as a finished dark console in the same
+  register as the control: near-black canvas, dark sidebar one
+  step lighter, bright green line chart, KPI strip with sparklines.
+  The first-glance gap re-run 2 left open — "a viewer who equates
+  'premium' with 'colourful' will still pick the control at a
+  glance" — is now a colour-preference gap, not a
+  finished-vs-unfinished gap: the control still has more surface
+  colour (purple active state, purple button, purple area chart +
+  bar chart side by side), but the dark treatment matches it on
+  density (full first viewport: KPIs, chart, table starting) and
+  beats it on honesty (every number recomputable from the episode
+  list) and functionality (its primary button works; the control's
+  "+ New episode" is dead). A neutral viewer comparing the two
+  1440×900 screenshots now sees two finished consoles; the
+  treatment is the denser, more informative, fully working one as
+  well as the honest one.
+- **Dashboard, white arm vs control.** Unchanged from re-run 2:
+  the white treatment wins on restraint and honesty; the control
+  keeps more surface flash. The white arm remains the restrained
+  option; the dark arm is now the first-glance option. Both arms
+  share the same data and components.
+- **Coffee.** The spec card no longer wraps at 1024 px; the hero
+  is a balanced 6/6 editorial composition. The page still has no
+  photography and no visual moment to match the control's dark
+  hero — that gap stands, now partly addressed at rule level
+  (aesthetic-presets §2 gained executable photography parameters
+  in the 2026-12-06 review; no photo is used on the page itself).
+
+## VERDICT: PASS (re-run 3)
+
+- **Dashboard: clear treatment win, both arms.** The dark arm
+  closes the re-run 2 residual (first-glance flash) without giving
+  up anything the white arm had: 0 banned patterns, tokens against
+  palette classes, all controls working, computed demo data. The
+  white arm is unchanged and its verdict stands.
+- **Coffee: wrap fixed.** Option A verified by measurement and
+  screenshots at 1024 px, with 1440/390 regression clean. The one
+  new cosmetic cost (heading to three lines at 1024 px) is
+  recorded, not hidden.
+
+### Residual notes (not blocking)
+
+- The white treatment README still says "an SVG bar chart of
+  listeners over the last 14 days" (stale since round 4's
+  line-chart change); fixed only in the dark copy. The white
+  PLAN.md still says "Type: 12/14/20px" (the app uses 12/14/22px
+  since round 4). Both are one-line doc fixes for a later round,
+  not benchmark blockers.
+- The §8 dark starter values for `--destructive` and `--input`
+  fail recomputation (2.77:1, 1.47:1) — the replacements live in
+  the dark arm's token file and CHECKS.md. If §8 is ever quoted as
+  verified, those two values need the same correction there.
+- Keyboard walk for the dark arm is a spot check only (same
+  limitation as the white app — no live browser in this
+  environment; all pointer interaction was verified with real CDP
+  input).
+- `/tmp/cdp.mjs` (CDP driver) and `/tmp/contrast-check.mjs`
+  (contrast script) are ephemeral helpers in /tmp, not repo files;
+  the screenshots they produced are the durable evidence in
+  `benchmarks/ab-shots/`.
+
+### Evidence files (re-run 3)
+
+- Fresh screenshots: `benchmarks/ab-shots/r3-pod-dark-1440.png`,
+  `r3-pod-dark-episodes-1440.png`, `r3-pod-dark-revenue-1440.png`,
+  `r3-pod-dark-settings-1440.png`, `r3-pod-dark-1024.png`,
+  `r3-pod-dark-768.png`, `r3-pod-dark-390.png`,
+  `r3-pod-white-1440.png` (white overview, same session),
+  `r3-coffee-1024-before.png`, `r3-coffee-1024.png`,
+  `r3-coffee-1440.png`, `r3-coffee-390.png`.
+- Updated records: `benchmarks/treatment/podcast-dashboard-dark/CHECKS.md`
+  (new, round 1, checks 1–11),
+  `benchmarks/treatment/podcast-dashboard-dark/README.md` +
+  `PLAN.md` (dark-arm corrections),
+  `benchmarks/treatment/coffee-landing/CHECKS.md` (Round 5 note),
+  `scripts/verify.mjs` (dark arm added to APPS/HREF_APPS —
+  check-4 now builds 8 apps).

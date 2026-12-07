@@ -1,6 +1,6 @@
 # Tidepool — interaction showcase
 
-One page, eight interactions, zero noise. This example demonstrates the
+One page, nine interactions, zero noise. This example demonstrates the
 frontcraft motion system on a fictional product: Tidepool, a tide-table
 app for coastal walkers. Every interaction on the page is one recipe
 from `patterns/motion-recipes.md`, built with the named spring presets
@@ -21,12 +21,15 @@ npm run preview  # serve the production build
   and the page's single hero effect: an SVG tide curve for the selected
   station with a "now" marker placed from a value computed from the demo
   dataset, plus a count-up of the current tide height.
-- **Eight interactions** — each demo is labelled with its recipe ID:
+- **Nine interactions** — each demo is labelled with its recipe ID:
   M1 button press, M2 dialog entrance (0.15s exit), M3 list stagger
   (7 items, 0.46s total), M4 scroll reveal once, M5 shared-element
   card-to-detail (`layoutId`), M6 count-up on a real value, M7 spotlight
   card (CSS `--x`/`--y`, one surface), M8 marquee ticker (duplicated
-  content, 30s loop, pause on hover and focus-within).
+  content, 30s loop, pause on hover and focus-within), M9 glass
+  controls (one frosted card over the tide curve, a clear button, a
+  tinted button, a one-word badge, a glass switch — plain CSS glass,
+  `patterns/liquid-glass.md`, rule S24).
 - **Motion budget** — a table that documents the page's own constraints:
   presets, durations, animated properties, and reduced-motion behaviour.
 - **Footer sitemap** — real anchor links only.

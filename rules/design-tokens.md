@@ -180,6 +180,85 @@ Rules:
   class in source.
 - [ ] Body copy is wrapped in `max-w-prose` or `max-w-3xl`.
 
+### 2.3 Rendering rules (line-height, tracking, wrap, trim, inputs)
+
+The §2.1 ramp fixes sizes. This section fixes how the text set
+in those sizes renders. Line-heights are unitless everywhere, so
+they scale with the font size; a fixed `24px` line-height does
+not.
+
+**Line-height by role.** Display text 1.1, headings 1.2–1.3,
+body copy 1.5–1.6. Any text that wraps to 3 or more lines needs
+at least 1.4, even in a height-constrained row — `leading-none`
+or `leading-tight` on a wrapping description is a failure.
+
+**Tracking by size, in em, never px.** Headings at 24px and up
+take -0.01em to -0.02em. Uppercase labels at 14px or smaller
+take 0.05em. Body copy stays at 0. Tracking in px does not scale
+with the size; the same value in em does.
+
+**Role starting scale.** One decision per role — size, line-height,
+and weight together:
+
+| Role | Size | Line-height | Weight |
+|---|---|---|---|
+| Display | 2.25rem | 1.1 | 600 |
+| Title | 1.375rem | 1.2 | 600 |
+| Heading | 1.125rem | 1.3 | 600 |
+| Body | 1rem | 1.5 | 400 |
+| Caption | 0.875rem | 1.4 | 400 |
+
+Title and Caption are snapped to the §2.1 ramp (22px step 5,
+14px step 2); the source values (24px / 13px) sit off the ramp
+and are not used.
+
+**Weight floor.** Below 18px, use weight 400 or heavier. The
+source permits weights 100–300 at 28px and up; frontcraft §2.1
+bans 300 outright, and the stricter ban stands — thin weights
+are not used at any size.
+
+**Wrap deliberately.** `text-wrap: balance` is for headings and
+short text only — never on paragraphs, and Chromium ignores it
+past 6 lines. Paragraphs use `text-wrap: pretty`, which keeps a
+lone word off the last line. `overflow-wrap: break-word` where a
+long word, link, or ID could escape its container.
+
+**Trim text boxes in tight containers.** In buttons and badges,
+the space a font reserves above and below its letters makes text
+sit low. `text-box: trim-both cap alphabetic` trims it as a
+progressive enhancement (Chromium 133+ / Safari 18.2+; Firefox
+does not support it yet — the untrimmed rendering is the
+fallback, not a failure).
+
+**Inputs at 16px on mobile.** iOS Safari zooms the whole page
+when an input's text is smaller than 16px. Pick one fix per
+project: size the input up on mobile (`text-base sm:text-sm`,
+which changes how it looks on small screens), or keep
+`font-size: 16px` and render the intended size with
+`transform: scale()` (identical at every viewport, more code to
+maintain).
+
+**Properties over raw tags.** `font-weight: 650`, not
+`font-variation-settings: "wght" 650`.
+`font-variant-numeric: tabular-nums`, not
+`font-feature-settings: "tnum" 1`. Properties keep working when
+a non-variable fallback renders. `font-synthesis` disables only
+the unwanted single item, after verifying the fallback stack —
+never `font-synthesis: none` on body or interface text.
+
+#### 2.3.1 Assertions
+
+- [ ] Every line-height is unitless; text wrapping to ≥ 3 lines
+  has line-height ≥ 1.4.
+- [ ] Tracking is in em: -0.01em to -0.02em on headings ≥ 24px,
+  0.05em on uppercase labels ≤ 14px, 0 on body copy.
+- [ ] No `text-wrap: balance` on a paragraph; no `leading-none`
+  / `leading-tight` on wrapping text.
+- [ ] No text below 18px uses weight 100–300.
+- [ ] Every input is 16px on mobile (one of the two fixes above).
+- [ ] No `font-variation-settings: "wght"` or
+  `font-feature-settings: "tnum"` in source.
+
 ---
 
 ## 3. Spacing
@@ -321,6 +400,39 @@ Rules for system (b):
 - Contrast must be recomputed for dark mode separately (§5). A pair that
   passes in light mode does not automatically pass in dark mode.
 
+**Per-token dark derivation.** Dark mode is a second, equally
+designed rendering of the same system — not an inversion. Every
+token is re-derived from its light value by the table below; the
+anchor hue never moves. If a token would fail its contrast pairing
+after re-derivation, fix the derivation, never the requirement.
+Contrast is recomputed for dark mode separately (§5). The tint
+chroma below applies when building a new ramp (§4.5); projects
+already on neutral dark values keep them.
+
+| Token | Dark derivation |
+|---|---|
+| Page background (paper) | L 12–18%, anchor-tinted (chroma 0.008–0.015). Never pure black. |
+| Elevated surfaces | Elevation is lighter: +3% L per level above paper (light mode steps darker; dark mode steps lighter). |
+| Page text (ink) | L 92–96%, anchor-tinted. Never pure white. |
+| Muted / secondary text | Re-space the L steps between the new paper and ink so the typographic depth reads even; keep every chroma tint. |
+| Rule / hairline | L ~26–34%; check hairlines against the elevated surface, not just the paper. |
+| Accent | Chroma −0.02 to −0.04, L +5–10% (a saturated light-mode accent glares on dark). |
+| Text on accent | Re-verify: ≥ 4.5:1 body / 3:1 large on the new accent fill. |
+| Focus ring | Follows the accent derivation; ring contrast ≥ 3:1 against both papers. |
+| Hue | Never moves between modes, on any token. |
+
+Plus one non-token move: reduce body `font-weight` by 50 units
+in dark (400 → 350); light-on-dark text reads optically heavier.
+(If the loaded font family ships no 350 face, keep 400 and record
+why — do not synthesise a weight the family does not ship.)
+
+**Dark discipline.** Shadows off: elevation is lightness (the +3%
+ladder above) or an inset hairline ring
+(`box-shadow: inset 0 0 0 1px var(--border)`). A drop shadow on
+dark reads as glow. Cards are lighter than the canvas — a card
+darker than its ground reads as a hole. Both modes run the full
+gate sweep: every pairing is contrast-checked in both modes.
+
 ### 4.4 Assertions
 
 - [ ] The token file names the colour system (a) or (b) in one line.
@@ -329,6 +441,83 @@ Rules for system (b):
 - [ ] No file other than the token file defines a colour value.
 - [ ] Dark values differ from light values for every inverted token, and
   dark-mode contrast is computed separately.
+
+### 4.5 Building a ramp from one brand colour
+
+A ramp is built, not picked by eye. Every number below is in
+OKLCH: L is perceived lightness (0–1), C is chroma, H is hue in
+degrees. Build with a colour library, never by eye.
+
+**Step spacing (OKLCH L).** Light-end steps (Tailwind 50–200 /
+Radix 1–4) sit about 0.04–0.05 apart in L; mid-ramp steps sit
+about 0.07–0.10 apart. The light end steps more finely because
+the eye distinguishes small lightness differences more easily
+there. Two adjacent steps less than 0.03 apart in L are not
+distinguishable — delete one step.
+
+**Hold the hue across the ramp.** H is constant from the lightest
+step to the darkest. Chroma peaks mid-ramp and falls toward both
+ends, where the steps are near-neutral. Neither end touches pure
+black or pure white.
+
+**Pin the brand colour, snap the rest.** The brand colour used for
+buttons and links lands on the solid-fill step (Tailwind 600 /
+Radix 9). A contract-fixed brand colour is pinned: the ramp is
+built around it, and the pinned step keeps the contract value.
+Every other colour snaps onto the ramp: pick the nearest ramp
+step, do not keep a second near-duplicate value.
+
+**The fill step is not the text step.** White text on #3b82f6
+computes to 3.68:1, so #3b82f6 sits at 500 — it is a text-on-light
+step, not a fill. The solid fill is 600. Measure the pair before
+assigning the step; a step whose white text fails 4.5:1 is never
+the fill step.
+
+**Role mapping (Tailwind 50–950 ↔ Radix 1–12).**
+
+| Role | Tailwind | Radix |
+|---|---|---|
+| Page background | 50 | 1 |
+| Component hover | 200 | 4 |
+| Fine border | 200 | 6 |
+| Border / focus ring | 300 | 7 |
+| Solid fill | 600 | 9 |
+| Fill hover | 700 | 10 |
+| Low-contrast text | 700 | 11 |
+| High-contrast text | 900 | 12 |
+
+**Status hues stay away from the brand hue.** A status colour's
+OKLCH hue is at least 15° away from the brand hue. Closer than
+15° reads as the same colour, and the status stops meaning
+anything at a glance.
+
+**Tinted neutrals.** A neutral ramp carries a tint chroma of
+0.005–0.02 (measured at L 0.45). Above 0.02 the neutral stops
+reading as neutral; below 0.005 the tint is invisible and the
+ramp may as well be achromatic.
+
+**Palette audit.** Two colours within OKLab ΔE 0.02 are the same
+colour drifting — keep the most-used one, delete the other, and
+never take the average of the two (the average is a third colour
+nobody chose). Audit before adding a step, not after shipping.
+
+**Dark is not light inverted.** A dark ramp lowers chroma,
+widens the dark-end spacing, and re-measures every pair. Never
+reverse the light ramp's step order and call it dark. See §4.3
+for the per-token derivation.
+
+**One switching mechanism.** A project uses either
+`prefers-color-scheme` or the `.dark` class, never both. See §4.3.
+
+#### 4.5.1 Assertions
+
+- [ ] Adjacent ramp steps are ≥ 0.03 apart in OKLCH L (light end
+  0.04–0.05, mid-ramp 0.07–0.10).
+- [ ] Hue is constant across each ramp; chroma peaks mid-ramp.
+- [ ] The brand fill step's white text computes to ≥ 4.5:1.
+- [ ] Every status hue is ≥ 15° from the brand hue in OKLCH.
+- [ ] No two colours in the palette sit within OKLab ΔE 0.02.
+- [ ] Exactly one dark-mode switching mechanism is in use.
 
 ---
 
@@ -437,7 +626,7 @@ from the OKLCH lightness value alone.
 | Level | Tailwind class | Exact shadow value | Use |
 |---|---|---|---|
 | Resting | (no class) | `none` | Cards, panels, sections |
-| Small | `shadow-sm` | `0 1px 2px rgb(0 0 0 / 0.05)` | Raised on hover, small floating elements |
+| Small | `shadow-sm` | `0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px 0px oklch(0 0 0 / 0.04)` | Raised on hover, small floating elements |
 | Medium | `shadow-md` | `0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)` | Cards on hover (links only) |
 | Large | `shadow-lg` | `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` | Overlays only: popover, dialog, menu, toast |
 
@@ -717,7 +906,7 @@ as-is in a Tailwind v4 project.
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px 0px oklch(0 0 0 / 0.04);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
@@ -882,7 +1071,52 @@ grep -rnE 'Intl\.NumberFormat' src/ --include='*.ts' --include='*.tsx'
   rendering decision, and the same value is rendered in a table, a
   chart label, and an `aria-label` in three different forms.
 
-### 9.5 Assertions
+### 9.5 Honesty rules for dumbbell and slopegraph charts
+
+Normative. These two comparison charts lie most easily, so their
+geometry is specified exactly. Full spec and worked examples:
+`patterns/diagrams.md` §7–§8.
+
+- **Dumbbell (before/after on one shared scale).** Both dots share
+  one scale, one unit, one origin (domain 0–6 days in the example).
+  Dots r=6; the connector is ink at 0.55 opacity (≥ 3:1 against the
+  chart background). The smallest inter-dot gap is ≥ 16px — and the
+  gap is never widened by moving a data point. A row missing an
+  endpoint is dropped, never imputed. Value ranges are enumerated:
+  all-zero takes floor 0, ceil 1 (never divide by zero); a single
+  non-zero value, a zero-to-non-zero range, and a normal range each
+  have their own floor/ceil rule in `patterns/diagrams.md` §7.
+  Value labels sit outside the dots (before-value left of the
+  before dot, after-value right of the after dot) in foreground /
+  muted — never in a series colour that fails 4.5:1 as text.
+- **Slopegraph (change between exactly two states).** Both axes
+  share one domain, one unit, and one origin; a slopegraph's
+  parent include-zero rule does not bind here, because moving the
+  origin leaves every slope unchanged when both axes move together.
+  4–10 series; rows ordered by the first state's value. Focus is
+  carried by stroke weight — focal 2.4px against 1.2px for the rest
+  — never by colour alone; the non-focal series use an ink opacity
+  ramp ordered by the first value (floor 0.53, ≥ 3:1). Labels stay
+  ink (names) and muted (values) on every series including the
+  focal one. The straight line is a connector, not a trajectory:
+  the figure description states it says nothing about the path
+  between the two states.
+- **Waterfall (a start total bridged to an end total).** Totals
+  anchor to the domain floor; bridges float and span exactly the
+  running total before and after; carry lines transport the running
+  total across each gap at its own level, in the dumbbell's
+  connector weight. Sign is encoded by fill weight, not hue:
+  increases take the default tint, decreases are hollow, totals
+  are the heaviest marks; one focal bridge at most. Deltas print
+  with an explicit sign; totals print unsigned. The walk reconciles
+  exactly and the equation is printed under the figure. A zero
+  bridge is dropped and stated in prose, never drawn. Units: the
+  scale's unit is stated next to the scale, and every value is
+  converted to it before scaling — cents passed to a dollars scale
+  put every bar ~100x off the plot (found in `examples/diagrams`
+  by reading the screenshot against the DOM attributes).
+
+### 9.6 Assertions
 
 - [ ] The main trend chart is a line/area chart; no thick saturated
   bar chart is the main chart for trend data (§9.1).
@@ -907,11 +1141,15 @@ grep -rnE 'Intl\.NumberFormat' src/ --include='*.ts' --include='*.tsx'
 - [ ] §1: version detected, recorded, and the two conventions never mix.
 - [ ] §2: type ramp is 12/14/16/18/22/28/36/48/64 with paired line-heights
   and tracking; ≤ 3 sizes per screen; ≤ 2 families + 1 mono; weights
-  400/500/600 only (700 for the single hero heading).
+  400/500/600 only (700 for the single hero heading); rendering rules
+  (§2.3): unitless line-heights, tracking in em, no `text-wrap: balance`
+  on paragraphs, inputs 16px on mobile.
 - [ ] §3: spacing is `--spacing: 0.25rem` with allowed steps only;
   arbitrary values ≤ 3 per page, each with a justification comment.
 - [ ] §4: one colour system, recorded; no hard-coded hex/RGB/palette
-  class in components; dark-mode values differ and are recomputed.
+  class in components; dark-mode values differ and are recomputed;
+  ramps built per §4.5 (step spacing, pinned brand fill, ΔE audit);
+  dark derived per token per §4.3.
 - [ ] §5: every text/background pair has a computed ratio; normal ≥ 4.5:1,
   large ≥ 3:1, non-text ≥ 3:1; no rounded-up pass.
 - [ ] §6: one `--radius`; ≤ 2 radius values per page; ≤ 2 non-none
@@ -925,4 +1163,6 @@ grep -rnE 'Intl\.NumberFormat' src/ --include='*.ts' --include='*.tsx'
   used in components exists in it.
 - [ ] §9: main trend chart is line/area; chart line colours compute to
   ≥ 3:1; every KPI has trend context; every number uses the shared
-  `Intl.NumberFormat` formatter (currency `$1,907.00`).
+  `Intl.NumberFormat` formatter (currency `$1,907.00`); dumbbell /
+  slopegraph / waterfall follow §9.5 (shared scales, focal by weight,
+  waterfall reconciles with the equation printed).

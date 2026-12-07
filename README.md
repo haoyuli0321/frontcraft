@@ -14,7 +14,7 @@ For Claude Code, Cursor, Codex, Antigravity, or any other IDE agent. The repo is
    - **Cursor**: `.cursor/rules/frontcraft.mdc` is always-on and loads `rules/` for every `.tsx` / `.ts` / `.css` / `.html` file.
    - **Codex / Antigravity**: `AGENTS.md` at the repo root is the entry point — Codex reads it automatically; in Antigravity attach it to the conversation.
    - **Other IDE agents**: attach `AGENTS.md` to the conversation, or paste its contents into the agent's instructions / rules file.
-3. Attach one scenario skill for your page type: landing page → `skills/landing-page/SKILL.md`; dense product UI → `skills/saas-dashboard/SKILL.md`; motion → `skills/micro-interactions/SKILL.md`; rebuild an existing site → `skills/website-rebuild/SKILL.md`.
+3. Attach one scenario skill for your page type: landing page → `skills/landing-page/SKILL.md`; dense product UI → `skills/saas-dashboard/SKILL.md`; motion → `skills/micro-interactions/SKILL.md`; presentation deck → `skills/presentation-deck/SKILL.md`; rebuild an existing site → `skills/website-rebuild/SKILL.md` (or extract its design system as DESIGN.md — mode 2).
 4. Describe the page you want. The agent reads `rules/design-tokens.md` and `rules/anti-slop.md` first, writes the token file before any component, and finishes with `skills/self-check/SKILL.md` as the handover gate.
 5. Do not accept the page until the self-check verdict is PASS (build + type check green, contrast computed, rendered at 1440 / 1024 / 768 / 390 px). Per-tool details are in [Use it in 1 minute](#use-it-in-1-minute) below.
 
@@ -22,7 +22,7 @@ For Claude Code, Cursor, Codex, Antigravity, or any other IDE agent. The repo is
 
 For ChatGPT, Claude, Gemini, or any web chat model with no repo access.
 
-1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (109 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
+1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (145 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
 2. Paste it into a new chat with the web AI as the first message.
 3. In the same message, or the next one, describe the page: what it is, who it is for, and the stack (default: React 19 + TypeScript + Vite + Tailwind CSS v4). Example: "Build a pricing page for a developer tool, three tiers, monthly/yearly toggle, following the pasted rules."
 4. When the model delivers code, ask it to run the self-check gate from the pasted file (`skills/self-check/SKILL.md`, check 11) and paste the filled verdict; a page with any FAIL is not done.
@@ -44,7 +44,7 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 
 > Build the page following frontcraft: read the attached rules first, write the token file before any component, use the attached skill for the page type, and finish with `skills/self-check/SKILL.md` as the handover gate. Do not hand over until every check in it passes.
 
-**Which skill?** Landing / marketing page → `skills/landing-page/SKILL.md`. Dense product UI (dashboard, settings, tables, admin) → `skills/saas-dashboard/SKILL.md`. Motion and micro-interactions → `skills/micro-interactions/SKILL.md`. Rebuild an existing site as clean code → `skills/website-rebuild/SKILL.md`. Every build ends with `skills/self-check/SKILL.md`.
+**Which skill?** Landing / marketing page → `skills/landing-page/SKILL.md`. Dense product UI (dashboard, settings, tables, admin) → `skills/saas-dashboard/SKILL.md`. Motion and micro-interactions → `skills/micro-interactions/SKILL.md`. Presentation deck → `skills/presentation-deck/SKILL.md`. Rebuild an existing site as clean code → `skills/website-rebuild/SKILL.md` (or extract its design system as DESIGN.md — mode 2). Every build ends with `skills/self-check/SKILL.md`.
 
 ## What is inside
 
@@ -54,23 +54,37 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [llms.txt](llms.txt) | One-file condensed version for web AI: paste the whole file into a chat model, then describe the page. Anti-slop bans, token values, motion budgets, self-check gate, full index. |
 | [CLAUDE.md](CLAUDE.md) | Claude Code entry point; points at `AGENTS.md`. |
 | [.cursor/rules/](.cursor/rules/frontcraft.mdc) | Cursor rules: `frontcraft.mdc` (always-on), `tokens.mdc`, `anti-slop.mdc`. |
-| [DECISIONS.md](DECISIONS.md) | The 15 architecture decisions (D1–D15) and why each was made. |
-| [rules/design-tokens.md](rules/design-tokens.md) | Executable token spec: Tailwind v3/v4 detection, one colour system per project, type and spacing scales, computed contrast. |
-| [rules/anti-slop.md](rules/anti-slop.md) | 23 banned cheap-template patterns (S01–S23), each with a greppable test and an exact replacement. |
+| [DECISIONS.md](DECISIONS.md) | The 24 architecture decisions (D1–D24) and why each was made. |
+| [rules/design-tokens.md](rules/design-tokens.md) | Executable token spec: Tailwind v3/v4 detection, one colour system per project, type and spacing scales, computed contrast. §9.5 adds dumbbell/slopegraph honesty rules. |
+| [rules/anti-slop.md](rules/anti-slop.md) | 28 banned cheap-template patterns (S01–S28), each with a greppable test and an exact replacement. |
+| [rules/copy.md](rules/copy.md) | Copy system (C01–C14): five rules, word budgets, device budgets, two generations of tells, 12 voice registers, interface copy, headline test, contact rules, copy-lint. |
 | [rules/primitives.md](rules/primitives.md) | Behaviour-base rules: compose Radix Primitives (or Base UI where noted), never hand-roll an overlay. |
 | [skills/landing-page/SKILL.md](skills/landing-page/SKILL.md) | Scenario skill: marketing / product landing page. |
 | [skills/saas-dashboard/SKILL.md](skills/saas-dashboard/SKILL.md) | Scenario skill: high-density dashboard, console, settings, admin. |
 | [skills/micro-interactions/SKILL.md](skills/micro-interactions/SKILL.md) | Scenario skill: motion and micro-interactions with named spring presets and hard budgets. |
-| [skills/website-rebuild/SKILL.md](skills/website-rebuild/SKILL.md) | Scenario skill: rebuild an existing site as clean, editable code — rights check first, then Map → Observe → Build → Compare. |
-| [skills/self-check/SKILL.md](skills/self-check/SKILL.md) | The handover gate: 11 numbered checks (build, placeholders, contrast, primitives, motion, arbitrary values, anti-slop, render widths, keyboard walk). |
+| [skills/website-rebuild/SKILL.md](skills/website-rebuild/SKILL.md) | Scenario skill: rebuild an existing site as clean, editable code — rights check first, then Map → Observe → Build → Compare; or extract its design system as a DESIGN.md document (mode 2 in the same skill). |
+| [skills/website-rebuild/references/prompt-enhancement.md](skills/website-rebuild/references/prompt-enhancement.md) | Prompt enhancement for DESIGN.md briefs: vague-term table, structured prompt template, no-theme-leak rule, shape/adjective translation tables. |
+| [skills/presentation-deck/SKILL.md](skills/presentation-deck/SKILL.md) | Scenario skill: fixed 1920×1080 presentation deck — stage rules, density modes, Phase 0–5 flow, 3-preview style discovery. |
+| [skills/self-check/SKILL.md](skills/self-check/SKILL.md) | The handover gate: 15 numbered checks (build, placeholders, contrast, primitives, motion, arbitrary values, anti-slop, render widths, keyboard walk, charts, accessibility, performance budgets, gate mechanism, copy-lint). |
 | [patterns/layouts.md](patterns/layouts.md) | Layout recipes with `Bad vs Good` pairs, taken from top-tier open-source projects. |
 | [patterns/components.md](patterns/components.md) | Component recipes in the vendored shadcn style (Radix + `cva` + `cn()` + `asChild`). |
 | [patterns/motion-recipes.md](patterns/motion-recipes.md) | Motion recipes with named spring presets and a reduced-motion branch in every recipe. |
 | [patterns/rebuild-compare.md](patterns/rebuild-compare.md) | Rebuild comparison method: matched-size comparison, width scan, evidence checklist, motion-driver table, generated-site inspection, asset extraction. |
+| [patterns/liquid-glass.md](patterns/liquid-glass.md) | Liquid glass material: three grades (clear / frosted card / tinted), measured tints, press light, budgets, backdrop rules. |
+| [patterns/deck-stage.md](patterns/deck-stage.md) | The deck-stage contract: scale formula, switching, print, reduced motion, controller contract. |
+| [patterns/scroll-narrative.md](patterns/scroll-narrative.md) | Scroll narrative: one scrubbed story per page — fixed engine parameters, frame-matched seams, camera grammar, hardening checklist, Hallmark recipes, moments budget, mobile 9:16 rule. |
+| [patterns/diagrams.md](patterns/diagrams.md) | Data-chart selection (12 types), layout budgets, connector rules, size presets, dumbbell/slopegraph/waterfall honesty, reveal-only motion clock, redraw-not-convert import, contrast contract. |
+| [patterns/explainer.md](patterns/explainer.md) | Explainer one-page mode (conclusion + ≤ 4 reasons + panels + checklist), viewer behaviour (Still default, Live comets, drill-down), Taste layouts/presets, layout geometry. |
+| [patterns/surface-polish.md](patterns/surface-polish.md) | Surface polish: concentric radius, shadow recipes, image outlines, icon stroke by weight, optical alignment, hover gating, overscroll containment. |
+| [patterns/texture.md](patterns/texture.md) | Texture and print artifacts: budget, grain, halftone, misregistration, scanline, deckle, and the boundaries against S18 glow and S24 glass. |
+| [patterns/page-shapes.md](patterns/page-shapes.md) | Page shapes, section compositions, heroes, and section recipes: 21 named page shapes with a six-axis fingerprint, 17 section compositions, 11 dealt heroes, and recipes with measured 1440/390 numbers — so two landing pages for two different briefs look like different sites, not colour swaps of one template. |
+| [patterns/section-compositions.md](patterns/section-compositions.md) | 17 section compositions, 8 hero postures, gap steps, canvas and type numbers, 7 nav forms. |
+| [patterns/heroes.md](patterns/heroes.md) | 11 dealt heroes with 1440/390 numbers and motion, place hero, hero rules. |
+| [patterns/section-recipes.md](patterns/section-recipes.md) | Section recipes in one six-part format: app-frame, bento, pricing-three, close-type, footer-statement in full, the remaining recipes as a name index. |
 | [research/github-breakdown.md](research/github-breakdown.md) | The research the decisions rest on: a teardown of Radix, shadcn/ui, Base UI, Motion, Magic UI, Aceternity, React Bits, Primer, and the existing design skills. |
 | [benchmarks/AB-REPORT.md](benchmarks/AB-REPORT.md) | A/B benchmark: pages built with frontcraft vs unguided control pages. See below. |
 
-## The three examples
+## The six examples
 
 Each is a complete Vite app and a different visual system — the point is that the rules are not a house style. Run any of them with `npm install && npm run build && npm run preview` inside its folder.
 
@@ -78,7 +92,10 @@ Each is a complete Vite app and a different visual system — the point is that 
 |---|---|
 | [examples/editorial-landing/](examples/editorial-landing/README.md) | **Fieldnotes** — editorial/magazine product landing for a print-first field notebook system: serif display, strict grid, one hero moment. |
 | [examples/saas-console/](examples/saas-console/README.md) | **Ledgerline** — high-density failed-payments console: 14 px product type, 1 px borders as structure, tables and forms as first-class layout. |
-| [examples/interaction-showcase/](examples/interaction-showcase/README.md) | **Tidepool** — restrained interactive showcase for a tide-table app: one hero effect, spring presets demonstrated, reduced-motion branch visible. |
+| [examples/interaction-showcase/](examples/interaction-showcase/README.md) | **Tidepool** — restrained interactive showcase for a tide-table app: one hero effect, spring presets demonstrated, glass controls (M9), reduced-motion branch visible. |
+| [examples/presentation-deck/](examples/presentation-deck/README.md) | **A fixed-stage deck** — three slides at three densities on a 1920×1080 stage: keyboard navigation, `?slide=` persistence, one slide per printed page. |
+| [examples/scroll-narrative/](examples/scroll-narrative/README.md) | **Northline Traverse** — six-beat scrub narrative for a folding trekking pole: no video file, DOM layers + CSS transforms, pinned-chapter recipe, reduced-motion still state. |
+| [examples/diagrams/](examples/diagrams/README.md) | **Harbor Roast** — dense chart reference: five charts (line, bar, slopegraph, dumbbell, waterfall), one interactive architecture figure with drill-down, and one Explainer — all from one demo dataset, hand-written inline SVG. |
 
 ## Does it work? The A/B benchmark
 
@@ -89,7 +106,7 @@ Round 1 had failed: the treatment won on rules and correctness but looked unfini
 ## Verify a page you build with it
 
 1. `npm run build` and `npx tsc -b` must both exit 0.
-2. Run [skills/self-check/SKILL.md](skills/self-check/SKILL.md) end to end: no placeholder copy, contrast computed for every text/background pair (WCAG AA), no hand-rolled overlay, motion budgets checked, at most 3 arbitrary Tailwind values per page, anti-slop greps clean, rendered at 1440 / 1024 / 768 / 390 px, keyboard walk done. Maximum 3 fix rounds; a page that fails a check is not done.
+2. Run [skills/self-check/SKILL.md](skills/self-check/SKILL.md) end to end: no placeholder copy, contrast computed for every text/background pair (WCAG AA), no hand-rolled overlay, motion budgets checked, at most 3 arbitrary Tailwind values per page, anti-slop greps clean, rendered at 1440 / 1024 / 768 / 390 px, keyboard walk done. Run the copy-lint from rules/copy.md C14 (0 ban words, 0 stock lines, devices within their C07 budgets) as the new self-check copy check before the handover verdict. Maximum 3 fix rounds; a page that fails a check is not done.
 3. Check the whole repo with `node scripts/verify.mjs` (no placeholder copy, no dead links, every app builds, no dead `href="#"` in shipped pages). It exits non-zero on any failure.
 
 ## Licence

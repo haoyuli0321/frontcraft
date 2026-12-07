@@ -651,6 +651,230 @@ function Marquee({ items }: { items: { name: string; logo: string }[] }) {
 
 ---
 
+## M10 — Duration and distance by element size
+
+**Source:** Jakub better-motion (duration follows size; scale shrinks
+as the element grows; movement shows where it came from).
+
+**When to use:** Every overlay and popup entrance/exit. Pick the row
+by the element's size, not by feel.
+
+| Element | Enter | Exit | Enter scale | Exit scale |
+|---|---|---|---|---|
+| Tooltip and other small elements | 150ms | 150ms or less | 0.96 / 0.97 | — |
+| Dropdowns and menus | 250ms | 150ms | 0.96 / 0.97 | — |
+| Modals, drawers, panels | 350–450ms | shorter than enter | 0.98 / 0.99 | 0.99 |
+
+Rules: an exit is always shorter than its enter (a dropdown that opens
+in 250ms closes in 150ms). A modal enters from 0.98/0.99 because a
+large surface scaling from 0.95 changes too much of the screen; it
+exits to 0.99, a smaller change than its enter. Set
+`transform-origin` toward the element that opened the popup, never the
+default centre (Radix and Base UI publish that side as a CSS
+variable); a badge or indicator in a corner scales from that corner; a
+centred dialog keeps the centre. Travel only far enough to show
+direction: text swap 4px, page transition 8px, dropdowns/tooltips and
+most elements 8–32px, sheets and side panels up to 70% of their own
+width or height. A dropdown moves away from its trigger; a panel
+enters from the side it was opened from. Ease-out for enters, exits,
+and state changes; linear for loading indicators and continuous loops.
+A colour or opacity change never takes a spring. Reduced motion: the
+M2 exit rule stands — opacity fade only, no travel, no scale.
+
+**Relation to M2:** M2 is the dialog/drawer recipe; M10 is the table
+M2's numbers come from. Where M2 says 0.15s exit and M10 says
+"shorter than enter", both hold: 150ms is the exit value for the
+250ms dropdown row and the floor for the 350–450ms modal row.
+
+---
+
+## M11 — Staged hero entrance: 100ms stagger, and only here
+
+**Source:** Jakub better-motion (stagger infrequent entrances by
+100ms); Taste motion.md (hero entrance choreography — see M16).
+
+**When to use:** The first-screen hero entrance only, split into
+semantic chunks (title, description, actions). Never for routine
+interactions, never for lists — a list keeps the M3 stagger of 0.06s
+and the 0.5s total budget. The two staggers must never be mixed: a
+list staggered at 100ms fails M3, and a hero staged at 0.06s is not
+this recipe.
+
+**Recipe**
+
+| Token | Value |
+|---|---|
+| Stagger | 100ms between chunks |
+| Each chunk | opacity 0 → 1, `blur(4px)` → 0, `translateY(12px)` → 0, over 300ms, `ease-out` |
+| Animates | opacity + blur + translateY only |
+| Reduced motion | opacity cross-fade only, no blur, no travel, stagger collapses to 0 |
+
+---
+
+## M12 — Icon cross-fade and press scale (exact values)
+
+**Source:** Jakub better-motion (cross-fade contextual icons; press
+scales to 0.96).
+
+**When to use:** An icon that swaps on an infrequent state change
+(play → pause, copy → copied). A tab's icon swap and the actions a row
+reveals on hover are high-frequency motion and stay instant or ≤150ms
+on opacity/background-color only.
+
+**Recipe**
+
+| Token | Value |
+|---|---|
+| Icon cross-fade | scale 0.25 → 1, opacity 0 → 1, blur 4px → 0, 0.3s spring (smooth preset) |
+| Without a motion library | both icons in the DOM, cross-fade 300ms, `cubic-bezier(0.2, 0, 0, 1)` |
+| Press | scale 0.96 over 150ms, `ease-out` |
+| Disabled | never scales |
+| Opt-out | a `static` prop (or the component's existing variant API) where the motion would distract |
+
+**Relation to M1:** M1's press is the same 0.96 value on the snappy
+preset; M12 records the 150ms `ease-out` tween form and the disabled
+and static rules M1 does not state. A press scale below 0.96 in a
+project with one press value is a finding; a project that presses to
+0.95 on every button keeps its own consistent value.
+
+---
+
+## M13 — Drag snap: the drag ends where you decide
+
+**Source:** Jakub better-motion (a drag ends where you decide).
+
+**When to use:** A row or panel that snaps open and closed (swipe
+actions, snap panels). Every drag also needs a single-pointer
+alternative (buttons or a menu that reach the same result) — see
+self-check check 12.
+
+**Recipe**
+
+| Token | Value |
+|---|---|
+| Momentum | `dragMomentum={false}` — it lands on a snap point, never where velocity throws it |
+| Constraints | `dragConstraints` set to the outermost snap points |
+| Elastic | `dragElastic: 0.05` |
+| Commit | on release, animate to the nearest snap point with a spring; the commit threshold is half the distance to that point |
+| Reduced motion | no drag flight: the snap change applies instantly with an opacity cross-fade |
+
+---
+
+## M14 — Theme switch: suppress transitions, then restore
+
+**Source:** Jakub better-motion (suppress transitions on theme switch;
+will-change fixes a jump you have seen).
+
+**When to use:** Every theme toggle. Without this, every colour
+transition fires at once and the switch smears.
+
+**Recipe:** disable every transition for the theme swap, force a style
+flush (read a layout property once), restore transitions on the next
+frame. `will-change` is added only after a first frame is seen to
+stutter, or the element shifts by 1–2px as its animation starts or
+settles — never pre-emptively, never `will-change: all`, and only the
+animated property (`scale` for scale, `transform` for transform).
+Transition only what changes: name the exact properties
+(`transition-property: scale, opacity`), never `all`. Animate
+transform, opacity, filter, and clip-path only; measured height is the
+one layout property worth animating.
+
+---
+
+## M15 — Loops, pause control, and the tech budget
+
+**Source:** Taste motion.md (loops inside a card's visual; tech
+budget; pause; reduced motion / no script / phones).
+
+**When to use:** Tech, gaming, and software pages only. Other pages
+have no ticker, marquee, slideshow, looping picture, pulsing dot, or
+count — a product render is a still by default.
+
+**Loop rules**
+
+| Token | Value |
+|---|---|
+| Cycle | 2.5–4s (`--m-cycle` 3.2s default), then it starts again |
+| Seed | seeded on its finished picture, never an empty window; the last 10–15% of each cycle holds the finished picture; a reset dims and rewrites, never blanks |
+| Restart | pointer or keyboard focus entering its card restarts it from the top (not in its first 800ms); a paused loop stays paused |
+| Density | one loop per screen at most; one fragment loop per card group; never two loops in one panel; the card, its panel, and the window never move |
+| Content | one subject per cycle, one change every 1–2s, each change ≤300ms |
+
+**Pause rule:** anything still moving 5s after it is seen has one
+round pause button per panel: a solid 32px disc, 12px in from the
+bottom-right (in a card, beside its title), always shown or fading in
+on hover and focus, the same size and place on every card, never over
+copy, never on a still. A click freezes the frame and swaps to a play
+glyph. Scroll-driven moments need none.
+
+**Tech budget:** one timed loop per page (in the hero or the
+`[data-visual]` frame, in whatever form) plus at most one effect; with
+a live effect in the hero, no other timed loop runs. One count per page
+(1000ms, 1.2s at most), in the hero on load or as the dealt counter
+moment in its own section — never in a card, panel, or
+`[data-visual]`; the final figure is in the HTML and shown under
+reduced motion, without script, and on phones; never a year, price, or
+phone number. At most 4 live WebGL contexts per page. Timed loops start
+on load and never start, stop, or resume on scroll.
+
+**Scroll rule (owned by S28):** outside the dealt moment's section,
+nothing animates on scroll — no card, row, or tile reveal, no parallax
+on text, no scroll-jacking, no smooth-scroll library (Lenis,
+Locomotive, ScrollSmoother). A moment may hold its own section with
+`position: sticky` while the page scrolls natively. A section takes
+either the M4 scroll reveal or a dealt moment, never both.
+
+**Reduced motion / no script / phones:** colours still change; menus
+fade; a press shows as a deeper tone instead of a move; the tab
+indicator and the switch knob jump to their place; the tick appears at
+full size; the underline appears without travelling. Every loop,
+effect, moment, and scene shows its finished frame, marquees stand as
+a still row, numbers show their final text, pause buttons are hidden.
+On a phone, card loops and effects hold their finished picture or
+poster, heavy canvases become stills, there are no hover states and no
+pointer simulations; the hero still enters.
+
+**Relation to M8:** M8's marquee (20–40s loop, pause on hover and
+focus-within, reduced motion renders the list statically) is the one
+looping animation with its own pause rule; M15's 32px pause button is
+for loops that keep moving past 5s, including marquees that do not
+already pause on hover/focus.
+
+---
+
+## M16 — Hero entrance choreography (numbers)
+
+**Source:** Taste motion.md (the hero's entrance).
+
+**When to use:** The hero entrance on every page, once on load, then
+the hero stands. About 1.1s total, then nothing else moves except the
+hover/press layer and the dealt moment.
+
+**Recipe**
+
+| Token | Value |
+|---|---|
+| h1 | rises line by line, 700ms per line, lines 80ms apart, at most 240ms between the first and the last line |
+| Following elements | lead, each button, facts fade up 12px, 520ms each, 60ms apart, starting as the last h1 line is half way up |
+| Picture | a photograph settles from 1.05 → 1 over 1.1s inside its frame; a window, object, or collage from 0.98 over 900ms, each as one block |
+| Safety valve | the words wait at most 700ms for the entrance script (`m-enter` 700ms mark): without script, under reduced motion, in print, or past the mark, the hero stands as written and the words fade in over 400ms |
+| Easing | entrance ease `cubic-bezier(.22, 1, .36, 1)`; UI ease `cubic-bezier(.2, .8, .2, 1)`; travel `cubic-bezier(.65, 0, .35, 1)`; loops linear |
+| Never | a second entrance, an entrance longer than about 1.1s, an entrance that hides text a visitor could already be reading, a loader or gate before reading |
+
+**Hover/press layer (reference table, from the same source):** card
+lift 2px; photo zoom 1.02–1.03; arrow 3px; menu drop 6px; button step
+1px up / press 1px down + scale .985; tab indicator 240ms; switch knob
+16px + press stretch 4px; field ring 3px; copy button holds its swapped
+glyph 1.5–2s. Tokens: `--m-in` 150ms / `--m-out` 120ms / `--m-press`
+90ms / `--m-panel` 200ms / `--m-close` 120ms / `--m-slide` 240ms /
+`--m-image` 600ms in, 400ms out / `--m-cycle` 3.2s. These are the
+source's hover-layer numbers; where they overlap frontcraft's
+presets, frontcraft's presets govern (M1 press stays 0.96 on snappy;
+the source's .985 press scale is recorded here as the source value,
+not adopted).
+
+---
+
 ## Motion checklist (before handover)
 
 1. `<MotionConfig reducedMotion="user">` exists at the root; every looping
@@ -670,3 +894,15 @@ function Marquee({ items }: { items: { name: string; logo: string }[] }) {
    no marquee, counter or spotlight runs on a data-dense screen.
 7. Effect budget (DECISIONS D6): at most one hero effect per page, zero on
    data-dense screens; canvas/WebGL heroes only with a still twin.
+8. Durations follow element size (M10 table); exits are shorter than
+   entrances; `transform-origin` faces the trigger.
+9. The staged hero entrance (M11, 100ms) is used only for the hero;
+   lists keep the M3 stagger (0.06s, total ≤ 0.5s).
+10. Icon swaps cross-fade per M12; press is 0.96 / 150ms / ease-out;
+    disabled controls never scale; a `static` opt-out exists.
+11. Drags snap per M13 and have a single-pointer alternative.
+12. Theme switches suppress transitions per M14; `will-change` names
+    one animated property and only after an observed stutter or jump.
+13. Loops follow M15: cycle 2.5–4s, ≤1 per screen, pause button 32px
+    for anything moving past 5s, tech budget (1 timed loop + 1
+    effect, 1 count, ≤4 live WebGL contexts).

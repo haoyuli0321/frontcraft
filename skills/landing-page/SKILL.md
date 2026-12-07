@@ -86,6 +86,116 @@ forms, settings, or an admin screen, stop and load `saas-dashboard` instead.
    interaction the page is remembered by). If you cannot name one, the
    page has no hero moment yet — find it before coding.
 
+### Plan discipline: material-first, Picks block, job anatomy, page plan, deal
+
+**Material-first.** Before the plan, write the material inventory: what
+the brief really supplied (photographs, screenshots, figures, quotes,
+customer marks, prices, dates) and what is absent. A shape, hero, or
+section that needs material the brief did not supply is not planned;
+pick a shape that carries type and facts instead. Proof, quotes,
+customers, and figures come only from the brief; without them the proof
+section shows the product itself. Record the inventory in the plan
+file's Material row (see Picks block below).
+
+**Picks block.** The plan file carries one Picks block, the run's only
+recital of its decisions, in this form (adapted from the Hallmark Picks
+block; the stamp, log, and script rows of the source are not used):
+
+- Shape: name, and the last three shapes it was checked against.
+- Fingerprint: the six-axis line (patterns/page-shapes.md).
+- Job: one job from the anatomy below; where the action lives.
+- Hero: posture and dealt hero id (patterns/heroes.md), and the material
+  it was dealt from.
+- Chrome: nav form and footer form.
+- Signature: the one thing a visitor would remember (the brief's
+  strongest real thing shown at its best), on the first screen.
+- Sections: one line per section: its id, its one idea, its picture,
+  its screens.
+- Material: real (what was supplied), pictures (what shows it), absent
+  (what was not supplied and therefore not built).
+- Deck: on a SaaS page, the two deal moves (which base card dropped,
+  which promotion or reorder), per patterns/page-shapes.md.
+
+Update the Picks block when the build changes a row, and add the outcome
+as its last row. A fabricated pass is itself a failure.
+
+**Job anatomy.** Read the one job the brief names before the shape: it
+sets where the action lives, which sections are the category's own, and
+how the page ends. The page's look dresses the anatomy; it never
+replaces it. The jobs, each with its action, sections, and ending
+(full text: patterns/section-compositions.md section 7 and the source
+anatomy reference):
+
+- subscribe (a newsletter, a waitlist, a podcast): the action in the
+  hero, often the hero itself; ends on a second field or the archive.
+  The one job whose close may be an email field.
+- book (a restaurant, a class, a clinic, a studio): a booking picker
+  from the nav and the hero, repeated beside the menu or the classes;
+  ends on hours, address, and the booking again.
+- visit (a shop, a gallery, a venue, a place): today's hours and the
+  address in the nav or the hero; ends on visit information and the
+  address, or the mailing list for what is on next.
+- attend (an event, a festival, a race, a conference): tickets in the
+  nav from the first screen; the date and the place are the headline;
+  ends on tickets again, the questions, or the mailing list.
+- buy (a physical product, a small shop): the product with its price and
+  options, often as the hero; ends on the offer again, new arrivals, or
+  the guarantee.
+- try (an app, a game, a desktop tool): store or download buttons right
+  under the head, one per platform named; ends on the download again
+  beside one last screen.
+- sign up (software, an API, a developer tool): start free in the nav
+  and the hero with its terms in one line under it; ends on the hero's
+  action again in a short band, or the code sample. Never a newsletter.
+- hire (a studio, a freelancer, an architect): a plain contact in the
+  nav and once more after the work; no form needed; ends on contact
+  details.
+- join (a club, a community, a membership): join or "your first visit"
+  in the hero; ends on the first visit, the membership options, or a
+  sign-up field.
+- listen (a band, a film, a podcast, a publication): the new release or
+  current issue with its listen, watch, or order buttons side by side;
+  ends on the dates, more of the catalogue, or the mailing list.
+
+**Page plans.** The plan follows the page kind's order (full text:
+patterns/section-recipes.md and the source sections reference). Software
+(nav, hero, app-frame, two or three feature sections in different
+layouts, quote or pricing or FAQ, footer.closing) and product (nav, hero,
+range or line-up, two or three feature sections, specs, proof, FAQ,
+footer.closing) and gaming (nav, hero naming the game, trailer frame,
+world, what-you-do strip, platforms and editions, FAQ,
+footer.closing) are taken in full. Place and service plans are NOT
+taken in full; only their generic hero, close, and footer parts are
+available as named recipes. Tabs only on software, click only.
+
+**Deal mechanism.** Deal the parts a template would fix from the
+kind's lists, never by taste; write the results on plan line 2 and
+build exactly those. Deal one part again only when its recipe's use
+does not fit. The six dealt parts:
+
+- Nav: `nav-mega | nav-cards | nav-centre` (software);
+  `nav-mega | nav-centre | nav-cards` (gaming);
+  `nav-cards | nav-split | nav-mega` (product).
+- Footer: `footer-dark | footer-statement | footer-columns` (software);
+  `footer-dark | footer-statement` (gaming);
+  `footer-columns | footer-dark` (product).
+- Close: `close-type | close-word` (software, gaming);
+  `close-photo | close-type | close-word` (product).
+- Rhythm: `dark-band | surface-pairs | space` (software);
+  `dark-band | media-band | space` (gaming);
+  `dark-band | brand-band` (product, one contrasting ground).
+- Buttons: `solid | pill | tonal | arrow` (software);
+  `solid | pill | block` (gaming); `arrow | solid | block | pill`
+  (product). The dealt button style is recorded in the plan; the
+  frontcraft button rules (one primary per viewport, medium radius per
+  S05) still stand.
+- Mark: `wordmark | initial | arc | ring | stack | dots` (any kind; a
+  client's own logo replaces it).
+
+Palette: three palettes are dealt per kind; take the first (the next
+only when the first clashes with the client's own logo or photographs).
+Radius: sharp, soft, or round, dealt once per page. Never violet.
+
 ### Step 1 — Tokens
 
 Write the token file first (`tokens.css` or the project's equivalent):
