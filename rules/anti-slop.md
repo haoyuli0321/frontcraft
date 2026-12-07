@@ -7,7 +7,7 @@ must be fixed before handover, regardless of how it looks in a single screenshot
 
 Conventions used in this file:
 
-- **Pattern ID:** `S01`–`S24`. Cite the ID in review comments (for example,
+- **Pattern ID:** `S01`–`S29`. Cite the ID in review comments (for example,
   `S01: gradient wash`).
 - **Detect:** a command that can be run, or a visual test with a numeric
   threshold. If the test passes, the pattern is present.
@@ -2000,6 +2000,84 @@ export function ScrubGood() {
 
 ---
 
+## S29 — Section grounds without discipline: three washes, a ground on a card, or a wash that eats the text
+
+**Detect:** count distinct ground classes per page; check each is used
+once; check the pair against the avoids table; check the contrast
+table exists in the page's check record.
+
+```bash
+grep -rhoE 'ground-(mist|halo|ruled|dots|arcs)' src/ --include='*.tsx' | sort | uniq -c
+# At most 2 distinct grounds per page, each used once.
+grep -rn 'ground-' src/ --include='*.tsx' | grep -i 'card'
+# Must be 0: a ground never sits on a card.
+grep -rn 'backdrop-blur\|backdrop-filter' src/ --include='*.tsx' --include='*.css'
+# Must be 0: grounds are painted on ::before, never filtered (S24).
+grep -rn 'linear-gradient(' src/index.css | grep -v '120px'
+# Must be 0: the only linear-gradients are the 120px edge-fade masks (S01).
+```
+
+**Why:** a ground is the easiest way to make a technical page look
+designed, and the easiest way to make it look decorated. Three washes
+on one page read as wallpaper; a ground on a card fights the card's
+own surface; two mutual avoids next to each other muddy the hue
+family; and a wash strong enough to lift the background eats the
+secondary-text floor — a light tint at 48% over a dark ground leaves
+muted text at 1.15:1, and on dark a ring line under muted text is
+3.49:1 where the floor is 4.5:1. The mechanism is the same as every
+other rule here: a background that was never measured, so each page
+invented its own strength.
+
+**Replacement:** the numbers in patterns/section-grounds.md, all of
+them fixed. Tech pages only. At most 2 dealt grounds per page, each
+used once, never on a card, never two mutual avoids adjacent, a 120px
+soft fade at the top and bottom, no added border-top or rule to mark
+the change. Ground hues are light tints on light (L 0.80–0.90) and
+deep tones on dark (L 0.20–0.30), strength never above 1. Body text
+7:1 and secondary text 4.5:1, measured on the ground result at its
+worst point and recorded in the page's check record. On dark, arcs is
+button-only in the bottom third: muted text sits at or above y = 66%
+of the section.
+
+**Bad vs Good:**
+
+```tsx
+// Bad — S29: three grounds, a ground on a card, mutual avoids adjacent
+// - mist on the hero, halo on the features (mist+halo are mutual avoids),
+//   arcs on the footer: 3 grounds, every rule broken at once;
+// - the ground class sits on a Card, so the wash fights the card surface;
+// - the wash hue is the dark accent itself, not a light tint.
+export function GroundsBad() {
+  return (
+    <>
+      <section className="ground ground-mist">{/* hero */}</section>
+      <Card className="ground-halo">{/* features, on a card */}</Card>
+      <section className="ground ground-arcs">{/* footer */}</section>
+    </>
+  );
+}
+```
+
+```tsx
+// Good — S29: two grounds, each once, an allowed pair, measured contrast
+// - mist on #features, arcs on #order: 2 grounds, each once, an allowed
+//   pair (mist+arcs), and not neighbours — #compare sits between them;
+// - the cards on the grounded section keep their flat bg-card fill;
+// - body 12.27:1 and secondary 5.79:1 on the mist, 14.36:1 and 6.78:1
+//   on the arcs, measured on the ground result, recorded in CHECKS.md.
+export function GroundsGood() {
+  return (
+    <>
+      <section id="features" className="ground ground-mist">{/* features */}</section>
+      <section id="compare">{/* flat, between the two grounds */}</section>
+      <section id="order" className="ground ground-arcs">{/* order */}</section>
+    </>
+  );
+}
+```
+
+---
+
 ## Checklist (run before handover)
 
 - [ ] `grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]' src/` returns 0 matches (S02).
@@ -2050,3 +2128,9 @@ export function ScrubGood() {
   Hero effect; 5–7 beats; no smooth-scroll library; seam endpoints
   are actually rendered frames; the phone build is native 9:16; the
   still state is the finished composition (S28).
+- [ ] Section grounds (S29, patterns/section-grounds.md): at most 2 dealt
+  grounds per page, each once, never on a card, never two mutual avoids
+  adjacent; ground hues are light tints on light and deep tones on dark;
+  body 7:1 and secondary 4.5:1 measured on the ground result and recorded
+  in the page's check record; on dark, arcs is button-only in the bottom
+  third.

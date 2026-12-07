@@ -22,7 +22,7 @@ For Claude Code, Cursor, Codex, Antigravity, or any other IDE agent. The repo is
 
 For ChatGPT, Claude, Gemini, or any web chat model with no repo access.
 
-1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (145 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
+1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (148 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
 2. Paste it into a new chat with the web AI as the first message.
 3. In the same message, or the next one, describe the page: what it is, who it is for, and the stack (default: React 19 + TypeScript + Vite + Tailwind CSS v4). Example: "Build a pricing page for a developer tool, three tiers, monthly/yearly toggle, following the pasted rules."
 4. When the model delivers code, ask it to run the self-check gate from the pasted file (`skills/self-check/SKILL.md`, check 11) and paste the filled verdict; a page with any FAIL is not done.
@@ -56,7 +56,7 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [.cursor/rules/](.cursor/rules/frontcraft.mdc) | Cursor rules: `frontcraft.mdc` (always-on), `tokens.mdc`, `anti-slop.mdc`. |
 | [DECISIONS.md](DECISIONS.md) | The 24 architecture decisions (D1–D24) and why each was made. |
 | [rules/design-tokens.md](rules/design-tokens.md) | Executable token spec: Tailwind v3/v4 detection, one colour system per project, type and spacing scales, computed contrast. §9.5 adds dumbbell/slopegraph honesty rules. |
-| [rules/anti-slop.md](rules/anti-slop.md) | 28 banned cheap-template patterns (S01–S28), each with a greppable test and an exact replacement. |
+| [rules/anti-slop.md](rules/anti-slop.md) | 29 banned cheap-template patterns (S01–S29), each with a greppable test and an exact replacement. |
 | [rules/copy.md](rules/copy.md) | Copy system (C01–C14): five rules, word budgets, device budgets, two generations of tells, 12 voice registers, interface copy, headline test, contact rules, copy-lint. |
 | [rules/primitives.md](rules/primitives.md) | Behaviour-base rules: compose Radix Primitives (or Base UI where noted), never hand-roll an overlay. |
 | [skills/landing-page/SKILL.md](skills/landing-page/SKILL.md) | Scenario skill: marketing / product landing page. |
@@ -77,6 +77,7 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [patterns/explainer.md](patterns/explainer.md) | Explainer one-page mode (conclusion + ≤ 4 reasons + panels + checklist), viewer behaviour (Still default, Live comets, drill-down), Taste layouts/presets, layout geometry. |
 | [patterns/surface-polish.md](patterns/surface-polish.md) | Surface polish: concentric radius, shadow recipes, image outlines, icon stroke by weight, optical alignment, hover gating, overscroll containment. |
 | [patterns/texture.md](patterns/texture.md) | Texture and print artifacts: budget, grain, halftone, misregistration, scanline, deckle, and the boundaries against S18 glow and S24 glass. |
+| [patterns/section-grounds.md](patterns/section-grounds.md) | Section grounds: the five soft grounds (mist, halo, ruled, dots, arcs), deal discipline, pairs and avoids, contrast contract, and the boundaries against S01, texture, and S24 glass. |
 | [patterns/page-shapes.md](patterns/page-shapes.md) | Page shapes, section compositions, heroes, and section recipes: 21 named page shapes with a six-axis fingerprint, 17 section compositions, 11 dealt heroes, and recipes with measured 1440/390 numbers — so two landing pages for two different briefs look like different sites, not colour swaps of one template. |
 | [patterns/section-compositions.md](patterns/section-compositions.md) | 17 section compositions, 8 hero postures, gap steps, canvas and type numbers, 7 nav forms. |
 | [patterns/heroes.md](patterns/heroes.md) | 11 dealt heroes with 1440/390 numbers and motion, place hero, hero rules. |

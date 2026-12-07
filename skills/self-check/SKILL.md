@@ -318,6 +318,46 @@ grep -rn 'glass-[a-z]*' <src>/ --include='*.tsx'
     (no swell, no press scale, no travelling lens). Frost and tint
     stay. A glass surface that still moves under reduced motion is
     a FAIL.
+- **Section openings (S27):** read every section in order. Each
+  section opens with one of the twelve openings in S27, at most two
+  opening moves per section, never a tracked-caps label above a
+  heading (S04). A page where every section opens the same way is
+  a FAIL.
+- **Scroll narrative (S28, `patterns/scroll-narrative.md`):** at most
+  1 scrub narrative per page, and it is the page's only Hero effect;
+  5–7 beats; no smooth-scroll library; the still state is the
+  finished composition.
+
+```bash
+# Smooth-scroll library on a scrub page — must be 0
+grep -rn 'Lenis\|lenis' <src>/
+# Scroll listeners on a scrub page — at most 1 (the engine's passive target recorder)
+grep -rn 'addEventListener("scroll"' <src>/ --include='*.tsx' --include='*.ts'
+# animation-timeline — every match sits inside @supports (animation-timeline: view())
+# plus prefers-reduced-motion: no-preference plus min-width: 40rem
+grep -rn 'animation-timeline' <src>/
+```
+
+- **Section grounds (S29, `patterns/section-grounds.md`):** at most
+  2 dealt grounds per page, each used once, never on a card, never
+  two mutual avoids adjacent, 120px soft fade, tech pages only.
+  Body text 7:1 and secondary text 4.5:1, measured on the ground
+  result at its worst point and recorded in the page's check record.
+  On dark, arcs is button-only in the bottom third.
+
+```bash
+# Distinct grounds on the page — at most 2, each used once
+grep -rhoE 'ground-(mist|halo|ruled|dots|arcs)' <src>/ --include='*.tsx' | sort | uniq -c
+# A ground on a card — must be 0
+grep -rn 'ground-' <src>/ --include='*.tsx' | grep -i 'card'
+# Grounds built with backdrop-filter — must be 0 (grounds are painted on ::before, S24)
+grep -rn 'backdrop-blur\|backdrop-filter' <src>/ --include='*.tsx' --include='*.css'
+```
+
+  The pairs table (§5 of the pattern) and the per-page cap are
+  checked by reading the grounded sections in order; the contrast
+  table is checked in the page's `CHECKS.md`. A ground whose worst
+  point fails 7:1 / 4.5:1 is a FAIL.
 - **Focus:** `grep -rn 'outline-none\|outline: none' <src>/` — every
   match must have a visible `:focus-visible` replacement (a `ring`
   class on the same element). A bare `outline-none` is a FAIL.
@@ -329,7 +369,12 @@ labels ≤ 1; `rounded-full` buttons 0; nested cards 0; bare
 controls per viewport, 0 glass on data-dense screens, text on glass
 ≥ 4.5:1 against both backdrops, press light on press only, blur
 ≤ 12 px on controls and frost ≤ 3 px on cards, glass static under
-reduced motion.
+reduced motion; openings S27: every section opens with one of the
+twelve, ≤ 2 moves per section; scroll S28: ≤ 1 scrub narrative,
+5–7 beats, no smooth-scroll library, still state is the finished
+composition; grounds S29: ≤ 2 dealt grounds per page, each once,
+never on a card, never two mutual avoids adjacent, body 7:1 and
+secondary 4.5:1 on the ground result, recorded in the check record.
 
 ## Check 9 — Render at 1440 / 1024 / 768 / 390 px
 

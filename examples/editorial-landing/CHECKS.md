@@ -1,8 +1,11 @@
 # CHECKS.md — Fieldnotes editorial landing page
 
-Self-check (`skills/self-check/SKILL.md`), checks 1–7 and 9.
-Date: 2026-12-04. Fix rounds used: 1 / 3 (one fix round: tap-target
-padding at 390px and exact display/kicker tracking tokens).
+Self-check (`skills/self-check/SKILL.md`), checks 1–7 and 9, plus §10,
+the S29 section-grounds record (2026-12-07).
+Date: 2026-12-04. Fix rounds used: 2 / 3 (round 1: tap-target
+padding at 390px and exact display/kicker tracking tokens; round 2:
+section grounds demo — mist on `#features`, arcs on `#order`,
+2026-12-07).
 
 ## 1. Build + typecheck — PASS
 
@@ -113,6 +116,10 @@ do not apply). No inputs, so no placeholder pair (N/A).
   range scan); ALL-CAPS labels: 1 (hero kicker only, "Fieldnotes ·
   Trail survey"); `rounded-full` buttons: 0; nested cards: 0
   (4 `bg-card` surfaces, none nested); bare `outline-none`: 0.
+- Section grounds (S29, added 2026-12-07 — see §10): `ground-mist`
+  1 use (`#features`), `ground-arcs` 1 use (`#order`) — 2 distinct
+  grounds, each once; 0 grounds on a card; 0 `backdrop-blur` /
+  `backdrop-filter` in `src/`.
 
 ## 9. Render at 1440 / 1024 / 768 / 390 px — PASS (with one recorded deviation)
 
@@ -143,6 +150,58 @@ headless Chrome (CDP) at each width after a 2.5s settle.
   overlap, so the page is recorded PASS on the check's actual
   criterion (no clipped/overlapping text, no overflow).
 
+## 10. Section grounds (S29) — PASS
+
+Date: 2026-12-07. Fix round 2 / 3.
+
+- **Tech scope:** this is a product page with a technical subject — a
+  trail-survey notebook system whose companion app exports GeoJSON,
+  SVG, and PDF — so it is dealt as tech under
+  `patterns/section-grounds.md` §1. The reasoning is recorded here,
+  not assumed.
+- **Deal discipline (S29, pattern §4–5):** 2 dealt grounds, each once
+  — mist on `#features`, arcs on `#order`. Allowed pair (mist+arcs);
+  not neighbours — `#compare` sits between them. No ground on a card
+  (the figure on `#features` keeps its flat `bg-card` fill; no glass
+  on a grounded section). No two strong neighbours, no loud ground
+  (both weight 1, calm). 120px soft fade top and bottom, no added
+  rule to mark the change. `#order` is the page's one centred section
+  (S11); no other section is centred.
+- **Contrast on the ground result** (pattern §6, computed the §5.2
+  way — OKLCH → linear sRGB → WCAG 2.2; the ratio is measured over
+  the washed / ringed background at its worst point, never on the
+  flat token underneath):
+
+| Ground | Pair | Ratio | Floor | Result |
+|---|---|---|---|---|
+| mist on `#features` (muted base), strongest radial 48% | body | 12.27:1 | 7:1 | PASS |
+| mist, strongest radial 48% | secondary | 5.79:1 | 4.5:1 | PASS |
+| mist, 48%+42% overlap (upper bound, both radials at full strength) | body / secondary | 11.57:1 / 5.46:1 | 7:1 / 4.5:1 | PASS |
+| arcs on `#order` (background base), ring line | body / secondary | 14.36:1 / 6.78:1 | 7:1 / 4.5:1 | PASS |
+| arcs, light pools | body / secondary | 14.27:1 / 6.74:1 | 7:1 / 4.5:1 | PASS |
+| arcs, ring with the mask removed (bound) | secondary | 5.74:1 | 4.5:1 | PASS |
+
+- **Wash hue direction:** the wash hues are light tints of the forest
+  accent (L 0.85 / 0.78, hue 155 and its +30° neighbour 185), defined
+  as `--ground-hue` / `--ground-hue-2` / `--ground-hue-3` in
+  `src/index.css`. Flat baselines for reference: body on muted
+  13.80:1, secondary on muted 6.51:1 — the mist wash costs secondary
+  text 6.51:1 → 5.79:1 and still clears the floor.
+- **Classes live in the token file** (`src/index.css`, `.ground-*`),
+  the way S24 glass lives in `.glass-*` classes. No
+  `backdrop-blur` / `backdrop-filter` in `src/`: 0 matches. No
+  two-stop linear gradient as a section background: 0 (the only
+  `linear-gradient` uses are the 120px edge-fade masks).
+- **Grounds are static:** no motion, no reduced-motion branch needed
+  (S09).
+- **Gap (recorded, not hidden):** halo, ruled, and dots are documented
+  in `patterns/section-grounds.md` with full recipes but are not
+  demoed visually on this page — no existing section needs them.
+- **Screenshots:** `previews/fieldnotes-grounds-features-1440.png`,
+  `previews/fieldnotes-grounds-order-1440.png`,
+  `previews/fieldnotes-grounds-features-390.png`,
+  `previews/fieldnotes-grounds-order-390.png` (2026-12-07).
+
 ## Verdict
 
 | Check | Result |
@@ -155,5 +214,6 @@ headless Chrome (CDP) at each width after a 2.5s settle.
 | 6. Motion budgets | PASS |
 | 7. Arbitrary Tailwind values | PASS |
 | 9. Render 1440/1024/768/390 | PASS (one deviation recorded above) |
+| 10. Section grounds (S29) | PASS |
 
 **VERDICT: PASS**

@@ -174,8 +174,9 @@ export default function App() {
           </div>
         </section>
 
-        {/* Features — three different signatures: split, full-width visual, numbered list. */}
-        <section id="features" className="border-t border-border bg-muted px-6 py-12 md:py-16">
+        {/* Features — three different signatures: split, full-width visual, numbered list.
+            mist ground (S29): the section's muted base carries the wash. */}
+        <section id="features" className="ground ground-mist border-t border-border bg-muted px-6 py-12 md:py-16">
           <div className="mx-auto max-w-7xl lg:px-2">
             <div id="specs" className="grid gap-12 md:grid-cols-2">
               <div>
@@ -379,16 +380,20 @@ export default function App() {
           </div>
         </section>
 
-        {/* Order — one action, stated once more with its price. */}
-        <section id="order" className="border-t border-border px-6 py-12 md:py-16">
-          <div className="mx-auto max-w-7xl lg:px-2">
+        {/* Order — one action, stated once more with its price.
+            arcs ground (S29): the page's one centred section — heading
+            and button over rings that rise from the bottom edge. The
+            section keeps its own padding; the ground's min-height is the
+            only height it adds. */}
+        <section id="order" className="ground ground-arcs border-t border-border px-6 py-12 md:py-16">
+          <div className="mx-auto max-w-7xl text-center lg:px-2">
             <h2 className="font-display text-28 font-semibold">Order the starter kit.</h2>
-            <p className="mt-2 max-w-prose text-base leading-6 text-muted-foreground">
+            <p className="mx-auto mt-2 max-w-prose text-base leading-6 text-muted-foreground">
               One notebook, one pencil, one year of the app, and the field
               sleeve. $48, shipping included in the contiguous United
               States.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <motion.div
                 whileTap={{ scale: 0.97 }}
                 transition={springs.snappy}

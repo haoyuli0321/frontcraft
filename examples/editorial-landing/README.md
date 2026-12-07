@@ -4,7 +4,7 @@ An editorial product landing page for **Fieldnotes**, a print-first field
 notebook system for trail surveyors: waterproof paper notebooks plus a
 companion app that turns handwritten transect notes into clean survey maps.
 
-This is example 1 of 3 in frontcraft (M4). It follows the landing-page
+This is example 1 of 6 in frontcraft (M4). It follows the landing-page
 skill: two-pass plan (`PLAN.md`), tokens first, one hero moment, proof
 from the product itself, features that are not a card grid, and a sitemap
 footer. Self-check results live in `CHECKS.md`.
@@ -37,6 +37,11 @@ npm run preview
   feedback only (snappy preset, scale 0.97).
   `<MotionConfig reducedMotion="user">` at the root.
 - **Primary action:** Order the starter kit → `/order`.
+- **Section grounds (S29):** mist on `#features`, arcs on `#order` —
+  the demo for `patterns/section-grounds.md`. Two grounds, each once,
+  an allowed pair; the wash hues are light tints of the forest accent
+  in `src/index.css`. Contrast on the ground result is in
+  `CHECKS.md` §10.
 
 ## Structure
 

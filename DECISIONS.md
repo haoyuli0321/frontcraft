@@ -734,6 +734,30 @@ adopted as the `--shadow-sm` value (§6.2, §8 starter), and the
 building a new ramp, and projects already on neutral dark values
 keep them.
 
+**Amendment (2026-12-07).** The grounds catalogue is now partly
+taken, and the "Deliberately not taken" line above is superseded for
+the soft grounds only. What was added: `patterns/section-grounds.md`
+— the five soft grounds (mist, halo, ruled, dots, arcs) with their
+deal discipline (at most 2 per page, each once, never on a card,
+never two mutual avoids adjacent, 120px soft fade) and their recipes
+— plus rule S29 in `rules/anti-slop.md`, the S29 sub-check in
+`skills/self-check/SKILL.md` Check 8, and a demo on the Fieldnotes
+example (mist on `#features`, arcs on `#order`, contrast measured on
+the ground result in its `CHECKS.md` §10). Why now: the value
+question was asked directly — whether the Taste skill was worth
+adding — and the judgement was that only the soft grounds' discipline
+plus recipes earn their place: the hard grounds duplicate
+`patterns/texture.md` and D16 glass, and the moving ground breaks
+the motion budget. What is still not taken: the hard grounds (grain,
+dusk, band, field, photo, horizon, deep), the moving ground (liquid),
+the `pick.mjs` deal script and `index.json` tooling, and the
+sixteen-ground catalogue as a whole — the five soft grounds are taken
+as a pattern, not as a catalogue. The source's screen-high minimum
+for soft grounds is also not adopted: a frontcraft ground takes the
+section's own height (S11 rhythm is the layout authority), except
+arcs, whose `clamp(420px, 36vw, 540px)` minimum is part of its own
+recipe.
+
 ## D22 — Layouts, heroes, and sections: page shapes, compositions, heroes, recipes
 
 **Decision.** Add `patterns/page-shapes.md` (21 macrostructures, the
