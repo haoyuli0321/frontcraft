@@ -1416,6 +1416,16 @@ chosen by page category (see `rules/aesthetic-presets.md`):
   use — each with a caption naming the subject and its date.
 - **Developer tool page:** a real code sample, a real terminal
   transcript, or a real API response, in mono, with a caption.
+- **Motion-media Hero (any page where the motion is the subject):**
+  a silent looping video or a canvas/WebGL scene may be the Hero's
+  main visual, only under the contract in
+  `patterns/cinematic-hero.md` — a still twin, a reduced-motion
+  still, a pause control, text on a solid token surface (or measured
+  against the lightest and the darkest frame under the text), the
+  page's one hero effect, and the media inside the page transfer
+  budget. A looping video with no still twin, or text floating
+  unmeasured over moving pixels, fails S22 the same way a doodle
+  does: the Hero shows motion instead of the product.
 
 A decorative SVG is allowed only as a small supporting mark (an icon
 at 16–20 px, a logo, a divider) — never as the Hero's main visual,
@@ -2078,6 +2088,62 @@ export function GroundsGood() {
 
 ---
 
+## S30 — A font with no recorded licence or source
+
+**Detect:** grep `tokens.css` for the `--font-*` tokens. Every one
+must carry a comment naming the family, its source, and its licence.
+A family loaded from a URL with no licence recorded fails; a family
+with no source fails — it cannot be re-fetched or audited when the
+CDN moves.
+
+```bash
+grep -nE '\-\-font-(sans|display|mono)' tokens.css
+# Every --font-* line must carry a trailing comment: family, role, source, licence.
+grep -rnE 'fonts\.googleapis|api\.fontshare\.com|cdn\.fontshare\.com|fonts\.gstatic' src/ index.html
+# Every webfont URL in the page must resolve to a source named in tokens.css.
+```
+
+**Why:** a font is the one asset a page loads from someone else's
+server under someone else's licence. An unrecorded source cannot be
+re-fetched when the CDN moves, and an unlicensed face in a shipped
+page is a legal exposure the builder never sees — the page looks
+finished and the licence was never checked. The mechanism is the
+same as an unsourced number (S07): a claim the page cannot back up,
+this time about the right to use the type. A "free font" found by
+search is not a licence; Fontshare's ITF Free Font Licence and the
+SIL Open Font Licence are licences, and each family on the page
+names its own.
+
+**Replacement:** the table and the loading recipe in
+`patterns/font-pairing.md`. Every `--font-*` token in `tokens.css`
+carries one comment — family, role, source, licence. Webfonts load
+through the source's CSS API with `font-display: swap`, discrete
+weights only, and a system fallback stack that renders the same
+roles if the CDN is unreachable. The page's check record names the
+three families and their licences; a specimen page shows the
+families, the weights actually loaded, and the licence table.
+
+**Bad vs Good:**
+
+```css
+/* Bad — S30: families with no source and no licence recorded */
+--font-display: "Gambetta", Georgia, serif;
+--font-sans: "General Sans", system-ui, sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, monospace;
+```
+
+```css
+/* Good — S30: every family names its role, source, and licence */
+--font-display: "Gambetta", Georgia, serif;
+/* display >= 28px · Fontshare CSS API · ITF Free Font Licence (itf_ffl) */
+--font-sans: "General Sans", system-ui, sans-serif;
+/* body 12-18px · Fontshare CSS API · ITF Free Font Licence (itf_ffl) */
+--font-mono: "JetBrains Mono", ui-monospace, monospace;
+/* code / data · Fontshare CSS API · SIL Open Font Licence (sil_ofl) */
+```
+
+---
+
 ## Checklist (run before handover)
 
 - [ ] `grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]' src/` returns 0 matches (S02).
@@ -2094,6 +2160,9 @@ export function GroundsGood() {
 - [ ] One CTA label occurs at most twice per page; section endings use section-specific labels (S19).
 - [ ] The hero does not match all 4 traits of S08 at once.
 - [ ] The font stack is recorded in `tokens.css` as 2 families + 1 mono with roles (S09).
+- [ ] Every `--font-*` token names its source and licence in a
+  comment; every webfont URL in the page resolves to a source named
+  in `tokens.css` (S30).
 - [ ] No blurred colour blob sits behind text (S18).
 - [ ] Bar/column charts use a 0-based value axis; any truncated axis
   carries a break mark on the axis, a written axis label, and a value
@@ -2101,7 +2170,9 @@ export function GroundsGood() {
 - [ ] The Hero's main visual is not a geometric SVG doodle: it is a
   high-fidelity miniature product UI / structural diagram, a strong
   typographic composition, a data spec card, or real photography —
-  each with a caption naming the subject (S22).
+  each with a caption naming the subject (S22). A motion-media Hero
+  passes only under the cinematic-hero contract (still twin, pause
+  control, reduced-motion still, text contrast measured).
 - [ ] The rebuild plan records a rights basis and a terms-of-service
   check, both dated before any fetch; no third-party logo, brand
   asset, or original copy is reused without recorded permission

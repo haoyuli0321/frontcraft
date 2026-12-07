@@ -259,6 +259,48 @@ never `font-synthesis: none` on body or interface text.
 - [ ] No `font-variation-settings: "wght"` or
   `font-feature-settings: "tnum"` in source.
 
+### 2.4 Font sourcing — every family names its source and licence (S30)
+
+- **Record.** Every `--font-*` token in `tokens.css` carries one
+  comment: family, role, source, licence. A family with no source
+  cannot be re-fetched; a family with no licence cannot be shipped.
+  The recording format is fixed:
+
+  ```css
+  --font-display: "Gambetta", Georgia, serif;
+  /* display >= 28px · Fontshare CSS API · ITF Free Font Licence (itf_ffl) */
+  ```
+
+- **Sources.** A webfont comes from a named source with a
+  verifiable licence, never from a search result that only says
+  "free". The verified sources in `patterns/font-pairing.md` are
+  Fontshare (ITF Free Font Licence, `itf_ffl`, for its own families;
+  SIL Open Font Licence, `sil_ofl`, for the two mono families it
+  carries) and Google Fonts (SIL OFL / Apache 2.0 per family).
+  A commercial family needs the licence recorded the same way —
+  "commercial, licence held" is a recording, "free download" is not.
+- **Loading.** Webfonts load through the source's CSS API with
+  `font-display: swap`, discrete weights only (400/500/600/700 as
+  the page needs — no variable-axis request the API does not serve),
+  and a system fallback stack that renders the same roles if the
+  CDN is unreachable. The fallback stack is written in the token,
+  not invented at the call site.
+- **Budget.** The 2–4 family budget in check 13 of
+  `skills/self-check/SKILL.md` counts loaded webfont families, not
+  fallback names. A page that loads three families and a fourth for
+  one heading fails the budget.
+
+#### 2.4.1 Assertions
+
+- [ ] Every `--font-*` token has a comment naming its source and
+  licence; every webfont URL in the page resolves to a source named
+  in `tokens.css`.
+- [ ] Every webfont `<link>` or `@import` carries
+  `display=swap` (or the source's equivalent).
+- [ ] The fallback stack after each family renders the same role
+  (serif for display, sans for body, mono for data).
+- [ ] Loaded webfont families ≤ 4 per page (≤ 2 recommended).
+
 ---
 
 ## 3. Spacing

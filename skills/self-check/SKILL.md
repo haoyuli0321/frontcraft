@@ -358,6 +358,30 @@ grep -rn 'backdrop-blur\|backdrop-filter' <src>/ --include='*.tsx' --include='*.
   checked by reading the grounded sections in order; the contrast
   table is checked in the page's `CHECKS.md`. A ground whose worst
   point fails 7:1 / 4.5:1 is a FAIL.
+- **Fonts (S30, `patterns/font-pairing.md`):** every `--font-*`
+  token in `tokens.css` carries a comment naming its source and
+  licence; every webfont URL in the page resolves to a source
+  named there. A family with no recorded licence, or a webfont
+  loaded from a URL nobody recorded, is a FAIL.
+
+```bash
+# Every --font-* token carries a source + licence comment — read tokens.css
+grep -nE '\-\-font-(sans|display|mono)' tokens.css
+# Every webfont URL resolves to a source named in tokens.css — must be 0 unrecorded
+grep -rnE 'fonts\.googleapis|api\.fontshare\.com|cdn\.fontshare\.com|fonts\.gstatic' src/ index.html
+```
+
+- **Motion hero (S22, `patterns/cinematic-hero.md`):** a looping
+  video or canvas/WebGL Hero passes only under the cinematic-hero
+  contract: a still twin exists (poster == first frame ==
+  reduced-motion frame), a pause control is rendered (32px disc,
+  12px from the bottom-right of the media), under reduced motion
+  no video loads and no loop runs, text sits on a solid token
+  surface or is measured ≥ 4.5:1 against both the lightest and
+  the darkest frame under it, and the motion is the page's one
+  hero effect. A looping Hero with no still twin, no pause
+  control, or text floating unmeasured over moving pixels is a
+  FAIL.
 - **Focus:** `grep -rn 'outline-none\|outline: none' <src>/` — every
   match must have a visible `:focus-visible` replacement (a `ring`
   class on the same element). A bare `outline-none` is a FAIL.
@@ -374,7 +398,12 @@ twelve, ≤ 2 moves per section; scroll S28: ≤ 1 scrub narrative,
 5–7 beats, no smooth-scroll library, still state is the finished
 composition; grounds S29: ≤ 2 dealt grounds per page, each once,
 never on a card, never two mutual avoids adjacent, body 7:1 and
-secondary 4.5:1 on the ground result, recorded in the check record.
+secondary 4.5:1 on the ground result, recorded in the check record;
+fonts S30: every `--font-*` token names its source and licence,
+every webfont URL resolves to a source named in `tokens.css`;
+motion hero S22: a looping video or canvas Hero passes only with a
+still twin, a pause control, a reduced-motion still, and measured
+text contrast.
 
 ## Check 9 — Render at 1440 / 1024 / 768 / 390 px
 

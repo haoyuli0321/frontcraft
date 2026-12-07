@@ -990,6 +990,137 @@ never a substitute for a rebuild (no route map, no comparison, no
 build), and a rebuild is never a substitute for a DESIGN.md (a rebuilt
 page carries one site's values, not a documented system).
 
+## D25 — Font pairing: verified free-commercial faces, recorded licences
+
+**Decision.** Add `patterns/font-pairing.md` (pairing rules, the
+verified free-commercial table, the Fontshare CSS API loading
+recipe, the Font Loading API verification), new rule S30 (every
+`--font-*` token names its source and licence), `rules/design-tokens.md`
+§2.4 (font sourcing), complete `rules/aesthetic-presets.md` §7
+Type Specimen with its assigned trio — display Gambetta, body
+General Sans, mono JetBrains Mono — and add the runnable specimen
+`examples/type-specimen/`, which reports the load status of all
+eleven faces from `document.fonts.check` after
+`document.fonts.ready`.
+
+**Source.** Fontshare API (`https://api.fontshare.com/v2/fonts`,
+read 2026-12-07, `license_type` and `axes` fields) and the
+Fontshare CSS API (read 2026-12-07, one `@font-face` block per
+requested weight, each with `font-display: swap`). Fourteen
+families are ITF Free Font Licence (`itf_ffl`): Gambetta, General
+Sans, Satoshi, Switzer, Clash Display, Cabinet Grotesk, Boska,
+Sentient, Zodiak, Rowan, Erode, Bespoke Sans, Author, Chillax.
+Two mono families are SIL Open Font Licence (`sil_ofl`):
+JetBrains Mono (wght 100–800) and Azeret Mono (wght 100–900).
+The CSS API takes the family *slug* (`jet-brains-mono`), while
+the token takes the family *name* (`"JetBrains Mono"`) — the wrong
+slug returns nothing for that family, silently, which the first
+draft hit and the pattern now documents. Rewritten in frontcraft's
+own system — tokens, anti-slop rules, self-check gate — not copied.
+The licences are recorded here per D11.
+
+**Reason.** S09 required a typographic decision (2 families + 1
+mono, each with a role) but gave no method for choosing the faces
+and no source to fetch them from, and §7 Type Specimen was a pilot
+with unassigned token values. A page that ships a "free font"
+found by search ships an unchecked licence: the face looks
+finished and nobody verified the right to use it. Fontshare fills
+exactly the gap — a named source with a verifiable licence per
+family and a CSS API that serves discrete weights — and the
+specimen page proves the load instead of asserting it.
+
+**Deliberately not taken.** The other eighty-four Fontshare
+families are not listed: a list is not a decision, and the table
+holds the sixteen checked for this pattern. Single-weight display
+faces are not assigned as body faces (a display face at 12–18px
+reads as a book, not a product). Raw ITF-FFL font files are never
+copied into a project or self-hosted — the CSS API serves them;
+only the two OFL families may be self-hosted. No variable-axis
+request is made through the CSS endpoint: it serves discrete
+weights, and the recipe requests exactly the weights the page
+uses.
+
+**Constraint.** A family outside the §3 table is unverified, not
+banned: to use one, check its licence at the source and record it
+the same way. "Free" in a search result is not a licence. The
+specimen page is the first use of §7, so the preset graduates
+from pilot with its values assigned; its checklist now requires
+all three faces named with roles, sources, and licences.
+
+## D26 — Cinematic hero: the contract for motion as the Hero's main visual
+
+**Decision.** Add `patterns/cinematic-hero.md` (the six-clause
+contract: silent always, seamless loop, still twin, reduced-motion
+still, measured text contrast, budget), extend S22 with the
+motion-media Hero as a fifth allowed Hero visual, and add the
+runnable demo `examples/cinematic-hero/` (Dune & Tide, a small inn
+whose Hero is a procedural canvas seascape with a still twin, a
+pause control, and a reduced-motion still). The self-check gains
+the motion-hero sub-check in Check 8, and the landing-page skill
+points at the pattern.
+
+**Source.** Technique vocabulary (seamless video loops,
+word-by-word blur titles, mouse-scrub video, spotlight reveal,
+depth carousel, scroll stories, Three.js true 3D) named in the
+MotionSites free Claude skill (MIT instructions, studied
+2026-12-07 in a read-only pass, never merged into this repo). The
+pattern takes the technique names and writes its own contract in
+frontcraft's numbers — D6 (one hero effect), check 13 (transfer
+budget, ≤ 4 live WebGL contexts), the §7 motion budgets (pause
+control 32px, 12px from the bottom-right; nothing moving past 5s
+without a pause control), S24's both-backdrops measurement method.
+No prompt text and no media is copied from the source.
+
+**Reason.** S22 listed four Hero visuals (miniature UI, typography,
+data spec card, photography) and no motion. A page whose subject
+moves — a place, a film, a product in use — had no legitimate Hero
+except a still, and the obvious workaround (a looping video with
+text over it) fails every measurement the repo cares about: no
+poster, no still twin, no pause control, text over unmeasured
+pixels. The contract makes motion pass the same way a still does:
+the loop is silent and seamless, the poster is the first frame,
+reduced motion shows only the still, text sits on a solid token
+surface (or is measured against the lightest and darkest frame),
+and the media counts against the page transfer budget.
+
+**Deliberately not taken.** The MotionSites prompt texts
+themselves are not taken: the forty example prompts, the prompt
+library (paid), and the media shelf (hero videos, 3D cutouts) stay
+with the source — a prompt is a brief, and this pattern governs
+what the result must satisfy once it exists. The MotionSites MCP
+and the Studio product are not taken (see below). A scroll
+narrative and a motion hero never share a page: each claims the
+page's one hero effect. The demo proves the contract with a
+procedural canvas scene, not a video file — no generated video is
+available on this account's region, and a stock clip would be
+someone else's footage — and the check record states what the
+canvas does not prove (real video compression, a video file's
+transfer size).
+
+**Evaluated in the same pass, not taken.** (1) cta.gallery: a pure
+inspiration gallery (screenshots + links, filterable by industry
+and pattern) with no anatomical text and no rules. frontcraft
+already covers its ground — L5 pricing table, section-recipes
+pricing-three / pricing-two, close-type, footer-statement, S19 CTA
+repetition, copy C04 verb + object, the CTA rows in layouts — so
+there is nothing to turn into a rule. (2) footer.design: a pure
+inspiration gallery. frontcraft already has L8 Footer as sitemap
+(brand column + 4 link columns, 14px, bottom bar, Bad vs Good),
+footer-statement, and the close/footer compositions — covered.
+(3) studio.motionsites.ai (MotionSites Studio): a hosted
+AI site builder (free tier, Pro from $12/month). It is a tool, not
+a design system, and there is nothing in it that becomes a rule,
+a pattern, or a skill for frontcraft — frontcraft is the system a
+builder's agent follows, not a hosted builder.
+
+**Constraint.** A motion hero is allowed only where the motion is
+the subject (a place, a film, a product in use). Never on a
+data-dense screen, never as decoration, never with a scroll
+narrative on the same page. A page that ships a real video
+re-checks the transfer budget against the actual file; the canvas
+demo is a stand-in for the contract, not a claim that video
+behaves the same.
+
 ## Directory structure
 
 ```
@@ -1007,7 +1138,7 @@ frontcraft/
 ├── research/
 │   └── github-breakdown.md    # M1
 ├── rules/
-│   ├── anti-slop.md           # 28 banned slop patterns + replacements (M3, D17–D24)
+│   ├── anti-slop.md           # 30 banned slop patterns + replacements (M3, D17–D26)
 │   ├── design-tokens.md       # executable token spec (M3)
 │   ├── aesthetic-presets.md   # 7 presets (M3, D17, D22)
 │   ├── copy.md                # copy system C01–C14 (D20)
@@ -1039,6 +1170,9 @@ frontcraft/
 │   ├── explainer.md           # D19 — Explainer one-page mode, viewer behaviour
 │   ├── surface-polish.md      # D21 — concentric radius, shadow recipes, icon stroke, optical alignment
 │   ├── texture.md             # D21 — texture budget and print artifacts
+│   ├── section-grounds.md     # D21 amendment — five soft grounds, deal discipline
+│   ├── font-pairing.md        # D25 — pairing rules, verified Fontshare table, CSS API recipe
+│   ├── cinematic-hero.md      # D26 — motion-media Hero contract: still twin, pause, budget
 │   ├── page-shapes.md         # D22 — 21 page shapes, fingerprint, SaaS deck
 │   ├── section-compositions.md  # D22 — 17 compositions, hero postures, nav forms
 │   ├── heroes.md              # D22 — 11 dealt heroes, place hero, hero rules
@@ -1050,6 +1184,8 @@ frontcraft/
 │   ├── presentation-deck/     # D17 — fixed-stage deck, 3 slides at 3 densities
 │   ├── scroll-narrative/      # D18 — six-beat scrub narrative, no video file
 │   └── diagrams/              # D19 — Harbor Roast: 5 charts, drill-down figure, Explainer
+│   ├── type-specimen/         # D25 — three faces, live load status, sixteen-family table
+│   └── cinematic-hero/        # D26 — Dune & Tide: canvas seascape hero, still twin, pause control
 ├── benchmarks/
 │   ├── AB-REPORT.md           # A/B verdict (round-1 FAIL + re-run PASS) (M5)
 │   ├── control/               # unguided baseline apps (M5; deliberately unpolished)

@@ -1,0 +1,142 @@
+/* Tailwind v4 — OKLCH + @theme inline. Detected 2026-12-07 from package.json tailwindcss@4.x. */
+/* Colour system: (b) shadcn semantic pairs. */
+/* Type ramp: 12/14/16/18/22/28/36/48/64px. Spacing base: --spacing 0.25rem. Radius: --radius 0.5rem. */
+/* Preset: Editorial Warm (rules/aesthetic-presets.md §2), with one recorded substitution: the */
+/* display face is Gambetta in place of the preset's Fraunces — same role, serif 600, tight */
+/* tracking. The substitution is recorded here, not silent. */
+/* Light theme only. Reason: the inn page reproduces a printed seaside guide — paper and ink. */
+/* A dark theme would misrepresent the sheet. No .dark block, no theme toggle. Dark-mode */
+/* contrast assertions in rules/design-tokens.md §4.3/§5 do not apply. */
+@import "tailwindcss";
+
+@theme {
+  --spacing: 0.25rem;
+
+  /* Off-default-scale type steps, defined as theme utilities so no arbitrary */
+  /* text-[Npx] values appear in components. */
+  --text-22: 1.375rem;
+  --text-22--line-height: 1.75rem;
+  --text-22--letter-spacing: -0.01em;
+  --text-28: 1.75rem;
+  --text-28--line-height: 2.25rem;
+  --text-28--letter-spacing: -0.02em;
+
+  /* Display tracking, exact: -0.03em at 48–64px (tracking-tighter is -0.05em). */
+  --tracking-display: -0.03em;
+  /* Hero kicker tracking (S04: 0.12em, text-xs only). */
+  --tracking-kicker: 0.12em;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Type — 2 families + 1 mono, each with a role, source, and licence (S30) */
+  --font-display: "Gambetta", Georgia, serif;
+  /* display >= 28px · Fontshare CSS API · ITF Free Font Licence (itf_ffl) */
+  --font-sans: "General Sans", system-ui, sans-serif;
+  /* body 12-18px · Fontshare CSS API · ITF Free Font Licence (itf_ffl) */
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* code / data · Fontshare CSS API · SIL Open Font Licence (sil_ofl) */
+
+  /* Colour — semantic pairs, light (paper / ink / forest). Values copied */
+  /* verbatim from examples/scroll-narrative/src/index.css, so the computed */
+  /* contrast ratios in that example's CHECKS.md transfer unchanged. */
+  --background: oklch(0.975 0.008 95);
+  --foreground: oklch(0.24 0.015 95);
+  --card: oklch(0.99 0.005 95);
+  --card-foreground: oklch(0.24 0.015 95);
+  --popover: oklch(0.99 0.005 95);
+  --popover-foreground: oklch(0.24 0.015 95);
+  --primary: oklch(0.32 0.07 155);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.94 0.01 95);
+  --secondary-foreground: oklch(0.24 0.015 95);
+  --muted: oklch(0.94 0.01 95);
+  --muted-foreground: oklch(0.44 0.01 95);
+  --accent: oklch(0.92 0.015 95);
+  --accent-foreground: oklch(0.24 0.015 95);
+  --destructive: oklch(0.5 0.2 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.65 0.01 95);
+  --input: oklch(0.65 0.01 95);
+  --ring: oklch(0.55 0.07 155);
+  --chart-1: oklch(0.32 0.07 155);
+  --chart-2: oklch(0.55 0.07 155);
+  --chart-3: oklch(0.44 0.01 95);
+  --chart-4: oklch(0.65 0.01 95);
+  --chart-5: oklch(0.24 0.015 95);
+
+  /* Seascape palette for the procedural canvas hero. These are picture */
+  /* colours, read by the canvas code with getComputedStyle — never hex */
+  /* literals in a .tsx file (check 7). The scene is flat bands, no */
+  /* gradient: a picture of a sky is not a gradient wash (S01). */
+  --sea-sky: oklch(0.93 0.02 95);
+  --sea-sun: oklch(0.78 0.1 80);
+  --sea-deep: oklch(0.48 0.06 200);
+  --sea-foam: oklch(0.88 0.02 200);
+  --sea-sand: oklch(0.84 0.04 80);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

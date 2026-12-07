@@ -62,7 +62,10 @@ forms, settings, or an admin screen, stop and load `saas-dashboard` instead.
   border is a different design system; cards get a border first.
 - **Effect budget (D6):** at most 1 hero effect per page. A canvas or
   WebGL hero ships with a still twin and a reduced-motion branch that
-  settles to its final state.
+  settles to its final state. A motion-media Hero (looping video or
+  canvas scene) follows the contract in
+  `patterns/cinematic-hero.md` — silent loop, still twin, pause
+  control, text contrast measured.
 - **Preset:** Editorial Warm (`rules/aesthetic-presets.md` §2) for
   brand / consumer / editorial pages. Hero visual must satisfy S22
   (`rules/anti-slop.md`): no crude geometric SVG doodle as the Hero's
