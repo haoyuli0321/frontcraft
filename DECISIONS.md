@@ -1305,7 +1305,7 @@ frontcraft/
 │   ├── section-grounds.md     # D21 amendment — five soft grounds, deal discipline
 │   ├── font-pairing.md        # D25 — pairing rules, verified Fontshare table, CSS API recipe
 │   ├── cinematic-hero.md      # D26 — motion-media Hero contract: still twin, pause, budget
-│   └── carousel.md            # D27 — carousel: one slide, peek, controls, autoplay, reduced motion
+│   ├── carousel.md            # D27 — carousel: one slide, peek, controls, autoplay, reduced motion
 │   ├── page-shapes.md         # D22 — 21 page shapes, fingerprint, SaaS deck
 │   ├── section-compositions.md  # D22 — 17 compositions, hero postures, nav forms
 │   ├── heroes.md              # D22 — 11 dealt heroes, place hero, hero rules
@@ -1316,7 +1316,7 @@ frontcraft/
 │   ├── interaction-showcase/  # M4
 │   ├── presentation-deck/     # D17 — fixed-stage deck, 3 slides at 3 densities
 │   ├── scroll-narrative/      # D18 — six-beat scrub narrative, no video file
-│   └── diagrams/              # D19 — Harbor Roast: 5 charts, drill-down figure, Explainer
+│   ├── diagrams/              # D19 — Harbor Roast: 5 charts, drill-down figure, Explainer
 │   ├── type-specimen/         # D25 — three faces, live load status, sixteen-family table
 │   ├── cinematic-hero/        # D26 — Dune & Tide: canvas seascape hero, still twin, pause control
 │   └── carousel/              # D27 — Meridian Press: four prints, one slide, peek, autoplay off
