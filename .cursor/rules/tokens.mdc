@@ -8,8 +8,10 @@ alwaysApply: false
 
 # frontcraft tokens
 
-Read `rules/design-tokens.md` before emitting any colour, size, space, radius
-or shadow. Detect the Tailwind major version first: v3 uses space-separated
+Pick exactly one preset from `rules/aesthetic-presets.md` before writing
+tokens and record the choice in the token file header — bans alone converge
+on a bare white page with a blue button. Read `rules/design-tokens.md`
+before emitting any colour, size, space, radius or shadow. Detect the Tailwind major version first: v3 uses space-separated
 HSL values with `hsl(var(--…))` wrappers; v4 uses OKLCH values with bare
 `var(--…)` and `@theme inline`. The two conventions never mix.
 

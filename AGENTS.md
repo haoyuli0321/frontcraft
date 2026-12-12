@@ -19,6 +19,13 @@ Also read `rules/primitives.md` before building any dialog, menu, select,
 tooltip or popover: interactive components compose Radix Primitives (or Base
 UI where noted) — never hand-roll an overlay.
 
+Then read `rules/aesthetic-presets.md` and pick exactly one preset before
+writing tokens (Precision SaaS, Editorial Warm, Dark Technical, Swiss
+Modern, Paper & Ink, Paper Desk, or Type Specimen), recording the choice in
+the plan and the token file header. The bans alone converge on the same bare
+white page with a blue button; the preset is what makes the page a specific
+product's page (P0). Read `rules/copy.md` before writing any page copy.
+
 ## 2. Pick the scenario skill (progressive disclosure)
 
 Load exactly one skill for the page you are building:
@@ -38,10 +45,12 @@ handover gate, not optional).
 
 ## 3. Use patterns, don't invent layouts
 
-`patterns/layouts.md`, `patterns/components.md`, `patterns/motion-recipes.md`
-are proven recipes taken from top-tier open-source projects. Each has a
-`Bad vs Good` pair. Copy the Good form and adapt its tokens — do not invent a
-new layout from scratch when a pattern covers the job.
+`patterns/` holds 19 proven recipes — layouts, components and motion, plus
+page shapes, heroes, section compositions and recipes, section grounds,
+texture, surface polish, diagrams, explainer, font pairing, cinematic hero,
+carousel, liquid glass, scroll narrative, deck stage and rebuild comparison.
+Copy the Good form and adapt its tokens — do not invent a new layout from
+scratch when a pattern covers the job.
 
 ## 4. Build in the open, verify before handover
 

@@ -8,7 +8,9 @@ in full and follow it in order. This file adds only Claude Code specifics.
 
 1. **Rules first.** Read `rules/design-tokens.md` and `rules/anti-slop.md`
    before writing code, and `rules/primitives.md` before any dialog, menu,
-   select, tooltip or popover.
+   select, tooltip or popover. Pick exactly one preset from
+   `rules/aesthetic-presets.md` before writing tokens and record the choice;
+   read `rules/copy.md` before writing page copy.
 2. **One scenario skill.** Load exactly one of `skills/landing-page/`,
    `skills/saas-dashboard/`, `skills/micro-interactions/`,
    `skills/presentation-deck/`, `skills/website-rebuild/` (each has a

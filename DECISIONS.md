@@ -1262,6 +1262,8 @@ frontcraft/
 ├── DECISIONS.md               # this file
 ├── LICENSE                    # MIT
 ├── README.md                  # 1-minute onboarding + quick index (M6)
+├── llms.txt                   # one-file condensed rules for web chat models (M6)
+├── previews/                  # example + A/B screenshots
 ├── .cursor/
 │   └── rules/
 │       ├── frontcraft.mdc     # always-on: load rules/ + skills index
@@ -1329,6 +1331,7 @@ frontcraft/
 │   ├── treatment/             # frontcraft-guided apps + CHECKS.md each (M5)
 │   │   ├── coffee-landing/
 │   │   ├── podcast-dashboard/
+│   │   ├── podcast-dashboard-dark/  # Dark Technical arm of the podcast page
 │   │   └── shots/
 │   └── ab-shots/              # reviewer evidence, round 1 + re-run `r2-` (M5)
 └── scripts/

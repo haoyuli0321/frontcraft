@@ -1,7 +1,7 @@
 # Aesthetic presets — the additive system
 
 Normative for choice, descriptive for values. The bans in
-`rules/anti-slop.md` (S01–S22) say what a page must not be; this file
+`rules/anti-slop.md` (S01–S31) say what a page must not be; this file
 says what a page must be. A page that passes every ban and picks no
 preset still fails: it degrades to the same bare white page with a blue
 button as every other page that only passed the bans. Pick exactly one

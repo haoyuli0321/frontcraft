@@ -15,7 +15,7 @@ For Claude Code, Cursor, Codex, Antigravity, or any other IDE agent. The repo is
    - **Codex / Antigravity**: `AGENTS.md` at the repo root is the entry point — Codex reads it automatically; in Antigravity attach it to the conversation.
    - **Other IDE agents**: attach `AGENTS.md` to the conversation, or paste its contents into the agent's instructions / rules file.
 3. Attach one scenario skill for your page type: landing page → `skills/landing-page/SKILL.md`; dense product UI → `skills/saas-dashboard/SKILL.md`; motion → `skills/micro-interactions/SKILL.md`; presentation deck → `skills/presentation-deck/SKILL.md`; rebuild an existing site → `skills/website-rebuild/SKILL.md` (or extract its design system as DESIGN.md — mode 2).
-4. Describe the page you want. The agent reads `rules/design-tokens.md` and `rules/anti-slop.md` first, writes the token file before any component, and finishes with `skills/self-check/SKILL.md` as the handover gate.
+4. Describe the page you want. The agent reads `rules/design-tokens.md`, `rules/anti-slop.md`, and `rules/aesthetic-presets.md` first, picks exactly one preset, writes the token file before any component, and finishes with `skills/self-check/SKILL.md` as the handover gate.
 5. Do not accept the page until the self-check verdict is PASS (build + type check green, contrast computed, rendered at 1440 / 1024 / 768 / 390 px). Per-tool details are in [Use it in 1 minute](#use-it-in-1-minute) below.
 
 ### Path B — Web AI, one-click copy
@@ -32,7 +32,7 @@ For ChatGPT, Claude, Gemini, or any web chat model with no repo access.
 
 Pick your tool, give it the entry point plus the one skill that matches your page, then describe the page. No install, no account, no key.
 
-**Antigravity** — Open the repo, attach these files to the conversation: `AGENTS.md` (the entry point), `rules/design-tokens.md`, `rules/anti-slop.md`, and one scenario skill from `skills/` (below). Then describe the page you want.
+**Antigravity** — Open the repo, attach these files to the conversation: `AGENTS.md` (the entry point), `rules/design-tokens.md`, `rules/anti-slop.md`, `rules/aesthetic-presets.md`, `rules/copy.md`, and one scenario skill from `skills/` (below). Then describe the page you want.
 
 **Claude Code** — Open the repo. `CLAUDE.md` at the root is the entry point and is read automatically; it points at `AGENTS.md` and the rules. Attach one scenario skill from `skills/` for your page type, then describe the page.
 
@@ -40,9 +40,9 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 
 **Codex** — Open the repo. Codex reads `AGENTS.md` at the repo root automatically. Attach one scenario skill from `skills/` for your page type, then describe the page.
 
-**Any other chat model** — Attach (or paste) `AGENTS.md`, `rules/design-tokens.md`, `rules/anti-slop.md`, and one scenario skill from `skills/` to the conversation, then describe the page. If the model asks for a starting instruction, paste this:
+**Any other chat model** — Attach (or paste) `AGENTS.md`, `rules/design-tokens.md`, `rules/anti-slop.md`, `rules/aesthetic-presets.md`, `rules/copy.md`, and one scenario skill from `skills/` to the conversation, then describe the page. If the model asks for a starting instruction, paste this:
 
-> Build the page following frontcraft: read the attached rules first, write the token file before any component, use the attached skill for the page type, and finish with `skills/self-check/SKILL.md` as the handover gate. Do not hand over until every check in it passes.
+> Build the page following frontcraft: read the attached rules first, pick exactly one aesthetic preset, write the token file before any component, use the attached skill for the page type, and finish with `skills/self-check/SKILL.md` as the handover gate. Do not hand over until every check in it passes.
 
 **Which skill?** Landing / marketing page → `skills/landing-page/SKILL.md`. Dense product UI (dashboard, settings, tables, admin) → `skills/saas-dashboard/SKILL.md`. Motion and micro-interactions → `skills/micro-interactions/SKILL.md`. Presentation deck → `skills/presentation-deck/SKILL.md`. Rebuild an existing site as clean code → `skills/website-rebuild/SKILL.md` (or extract its design system as DESIGN.md — mode 2). Every build ends with `skills/self-check/SKILL.md`.
 
@@ -55,6 +55,7 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [CLAUDE.md](CLAUDE.md) | Claude Code entry point; points at `AGENTS.md`. |
 | [.cursor/rules/](.cursor/rules/frontcraft.mdc) | Cursor rules: `frontcraft.mdc` (always-on), `tokens.mdc`, `anti-slop.mdc`. |
 | [DECISIONS.md](DECISIONS.md) | The 28 architecture decisions (D1–D28) and why each was made. |
+| [rules/aesthetic-presets.md](rules/aesthetic-presets.md) | The additive visual system: 7 presets (Precision SaaS, Editorial Warm, Dark Technical, Swiss Modern, Paper & Ink, Paper Desk, Type Specimen) — pick exactly one before writing tokens, so different categories never collapse into one "white background + blue button" template (P0). |
 | [rules/design-tokens.md](rules/design-tokens.md) | Executable token spec: Tailwind v3/v4 detection, one colour system per project, type and spacing scales, computed contrast. §9.5 adds dumbbell/slopegraph honesty rules. |
 | [rules/anti-slop.md](rules/anti-slop.md) | 31 banned cheap-template patterns (S01–S31), each with a greppable test and an exact replacement. |
 | [rules/copy.md](rules/copy.md) | Copy system (C01–C14): five rules, word budgets, device budgets, two generations of tells, 12 voice registers, interface copy, headline test, contact rules, copy-lint. |
@@ -80,6 +81,7 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [patterns/section-grounds.md](patterns/section-grounds.md) | Section grounds: the five soft grounds (mist, halo, ruled, dots, arcs), deal discipline, pairs and avoids, contrast contract, and the boundaries against S01, texture, and S24 glass. |
 | [patterns/font-pairing.md](patterns/font-pairing.md) | Font pairing: the three roles, the verified free-commercial families (Fontshare, ITF Free Font Licence / SIL OFL), the CSS API loading recipe, and the Font Loading API verification. |
 | [patterns/cinematic-hero.md](patterns/cinematic-hero.md) | Cinematic hero: motion as the Hero's main visual — silent loop, still twin, reduced-motion still, pause control, measured text contrast, budget. |
+| [patterns/carousel.md](patterns/carousel.md) | Carousel: one slide in view, 24px peek, 44px controls, dots and live counter, autoplay off by default, inert off-screen slides, reduced-motion instant switch. |
 | [patterns/page-shapes.md](patterns/page-shapes.md) | Page shapes, section compositions, heroes, and section recipes: 21 named page shapes with a six-axis fingerprint, 17 section compositions, 11 dealt heroes, and recipes with measured 1440/390 numbers — so two landing pages for two different briefs look like different sites, not colour swaps of one template. |
 | [patterns/section-compositions.md](patterns/section-compositions.md) | 17 section compositions, 8 hero postures, gap steps, canvas and type numbers, 7 nav forms. |
 | [patterns/heroes.md](patterns/heroes.md) | 11 dealt heroes with 1440/390 numbers and motion, place hero, hero rules. |

@@ -13,6 +13,9 @@ alwaysApply: true
 You are building frontend with frontcraft. Before writing any UI code, read
 `rules/design-tokens.md` and `rules/anti-slop.md` in the repo root, and
 `rules/primitives.md` before any dialog, menu, select, tooltip or popover.
+Pick exactly one preset from `rules/aesthetic-presets.md` before writing
+tokens and record the choice — bans alone converge on a bare white page with
+a blue button. Read `rules/copy.md` before writing page copy.
 
 Load the scenario skill from `skills/` (landing-page, saas-dashboard,
 micro-interactions, presentation-deck, or website-rebuild) and finish with
