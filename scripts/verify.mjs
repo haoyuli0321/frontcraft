@@ -20,6 +20,9 @@
  *      treatment and control app.
  *   5. No `href="#"` in any shipped example or treatment app src
  *      (control excluded, same reason as check 2).
+ *   6. Documentation consistency (scripts/check-docs.mjs): skill
+ *      frontmatter is valid YAML and every stated count (anti-slop
+ *      rules, decisions, pattern files, examples) matches the files.
  *
  * `llms.txt` (repo root, extension `.txt`) is outside the scanned
  * extensions, so it is included explicitly: in checks 1 and 2 via
@@ -114,8 +117,8 @@ const TEXT_EXTS = new Set([
   ".json",
 ]);
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git"]);
-const SKIP_FILES = new Set(["package-lock.json", "verify.mjs"]); // lockfile hashes
-// and this script itself: it necessarily quotes the patterns it detects.
+const SKIP_FILES = new Set(["package-lock.json", "verify.mjs", "check.mjs", "qa.mjs", "check-docs.mjs"]); // lockfile hashes
+// and the checker scripts themselves: they necessarily quote the patterns they detect.
 
 function collectTextFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -465,15 +468,30 @@ function check5() {
 // Run
 // ---------------------------------------------------------------------------
 
+function check6() {
+  try {
+    const out = execSync("node scripts/check-docs.mjs", {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    for (const line of out.trim().split("\n")) {
+      if (line.includes("check-docs:")) note(line.trim().replace("check-docs:", "check-6:"));
+    }
+  } catch (err) {
+    fail("check-6", `check-docs.mjs failed:\n${err.stdout ?? err.message}`);
+  }
+}
+
 check1();
 check2();
 check3();
 check4();
 check5();
+check6();
 
 for (const n of notes) console.log(`  ${n}`);
 if (failures.length === 0) {
-  console.log("\nverify: PASS — all 5 checks passed");
+  console.log("\nverify: PASS — all 6 checks passed");
   process.exit(0);
 } else {
   console.log(`\nverify: FAIL — ${failures.length} failure(s):`);

@@ -17,9 +17,14 @@ in full and follow it in order. This file adds only Claude Code specifics.
    `SKILL.md`), then `skills/self-check/` as the handover gate.
 3. **Patterns over invention.** `patterns/` holds `Bad vs Good` recipes from
    top-tier open-source projects. Use the Good form.
-4. **Verify before handover.** Build + type check green, contrast computed,
-   primitive usage verified, motion budgets checked, rendered at 1440 / 1024 /
-   768 / 390 px. Max 3 fix rounds. A failing check means the page is not done.
+4. **Verify before handover.** Build + type check green, then run the
+   executors — `node scripts/check.mjs <project-dir>` (source rules),
+   `node scripts/qa.mjs <dist-dir>` (browser QA: screenshots at 1440 /
+   1024 / 768 / 390 px, overflow, console errors, dead controls, forms,
+   contrast, tap targets), `node scripts/perf.mjs <dist-dir>` (budgets) —
+   and finish the `skills/self-check/` gate, pasting each verdict block
+   into the handover. Max 3 fix rounds. A failing check means the page is
+   not done.
 
 ## Skills
 

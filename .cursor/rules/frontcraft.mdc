@@ -19,7 +19,12 @@ a blue button. Read `rules/copy.md` before writing page copy.
 
 Load the scenario skill from `skills/` (landing-page, saas-dashboard,
 micro-interactions, presentation-deck, or website-rebuild) and finish with
-`skills/self-check/` as the handover gate. Patterns live in `patterns/` — use the Good form, never invent a
+`skills/self-check/` as the handover gate. Run the executors before
+handover — `node scripts/check.mjs <project-dir>` for the source rules,
+`node scripts/qa.mjs <dist-dir>` for browser QA (screenshots at
+1440/1024/768/390, overflow, console errors, dead controls, forms,
+contrast, tap targets), `node scripts/perf.mjs <dist-dir>` for the
+budgets — and paste each verdict block into the handover. Patterns live in `patterns/` — use the Good form, never invent a
 layout a pattern already covers.
 
 Hard bans: no purple/blue gradient wash, no emoji icons, no card-grid-

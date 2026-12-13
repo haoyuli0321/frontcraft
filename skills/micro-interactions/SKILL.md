@@ -70,7 +70,7 @@ export const springs = {
   stiffness: 400, damping: 30 }}` written in a component instead of
   importing `springs.snappy` is a failed check — grep finds it.
 
-## Budgets (hard — the verifier enforces these)
+## Budgets (hard — checked at the gate)
 
 | Budget | Number |
 |---|---|

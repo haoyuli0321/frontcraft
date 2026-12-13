@@ -1,6 +1,6 @@
 ---
 name: self-check
-description: Use at the end of every build, before claiming done — the handover gate. Run the numbered checks in order: build, placeholders, contrast, primitives, motion budgets, arbitrary values, anti-slop, render widths, keyboard walk, charts, accessibility, performance budgets, gate mechanism, copy-lint. No partial passes.
+description: "Use at the end of every build, before claiming done — the handover gate. Run the numbered checks in order: build, placeholders, contrast, primitives, motion budgets, arbitrary values, anti-slop, render widths, keyboard walk, charts, accessibility, performance budgets, gate mechanism, copy-lint. No partial passes."
 ---
 
 # Self-check
@@ -18,13 +18,38 @@ threshold is 0 is a FAIL.
 
 ## Fix-round cap
 
-Max 3 fix rounds. One round = run all 15 checks, fix every failure,
-re-run all 15 checks from check 1. After the third round, stop: if
+Max 3 fix rounds. One round = run all 16 checks, fix every failure,
+re-run all 16 checks from check 1. After the third round, stop: if
 any check still fails, the verdict is FAIL and the handover is
 blocked. Report the failing checks, do not start a fourth round, do
 not hand over.
 
+## Executors — run these, paste the verdicts
+
+Three zero-dependency scripts execute the machine-checkable parts of
+this gate. Run all three; paste each verdict block into the handover
+(check 16). A verdict that cannot be pasted was not run.
+
+- `node scripts/check.mjs <project-dir>` — source checker: the grep
+  checks of checks 2, 3, 6, 7, 8 and 15 as one program (34 rules:
+  auto rules FAIL, semi-auto rules WARN as candidates for a human to
+  confirm). Exit 1 on any FAIL.
+- `node scripts/qa.mjs <dist-dir>` — browser QA: screenshots at
+  1440/1024/768/390, overflow with offending elements named, console
+  and network errors, dead controls, form smoke test, contrast
+  sampling, tap targets. Exit 1 on any FAIL. It detects errors; it
+  does not judge whether the page is good — that stays with the
+  screenshots and the checks below.
+- `node scripts/perf.mjs <dist-dir>` — check 13 performance budgets.
+
+The greps printed under each check remain the definition of what is
+checked; the executors are how it is run. Where an executor and a
+grep disagree, the rule text wins and the executor is wrong — fix
+the executor.
+
 ## Check 1 — Build + typecheck green
+
+**Coverage:** auto — build and typecheck commands below.
 
 **What:** the project compiles and type-checks with zero errors and
 zero warnings treated as errors.
@@ -43,6 +68,8 @@ suppression and fix the type.
 
 ## Check 2 — No TODO / placeholder / lorem in shipped code
 
+**Coverage:** auto — `scripts/check.mjs` (S14, CHK2).
+
 **What:** no unfinished markers, no filler text, no fabricated
 content left in the shipped page.
 
@@ -53,6 +80,9 @@ grep -rniE 'TODO|FIXME|XXX|HACK|lorem|ipsum|placeholder text|coming soon|tbd|xxx
 grep -rniE 'href="#"|href="#!"' <src>/
 grep -rniE 'onClick=\{\(\) => \{\}\}|onClick=\{undefined\}' <src>/
 ```
+
+**Executor:** `scripts/check.mjs` runs these as S14 + CHK2, plus the
+wider dead-link forms (`href=""`, `href="javascript:..."`).
 
 **Pass threshold:** 0 matches for every pattern. Notes:
 
@@ -68,6 +98,8 @@ grep -rniE 'onClick=\{\(\) => \{\}\}|onClick=\{undefined\}' <src>/
   handler or is a real link.
 
 ## Check 3 — No fabricated numbers or content
+
+**Coverage:** semi-auto — `scripts/check.mjs` flags candidates (S07); sourcing is manual.
 
 **What:** every number, logo, quote and statistic on the page has a
 real source in the brief, the data model, or the live data.
@@ -85,10 +117,15 @@ component, or a computed value from real data. A number with no
 source is a FAIL — delete it or source it. Counters must count a real
 value; a counter that counts a made-up number is a FAIL.
 
+**Executor:** `scripts/check.mjs` flags round-stat candidates (S07,
+semi-auto WARN); sourcing each one stays manual.
+
 **Pass threshold:** 0 unsourced numbers, 0 unsourced logos, 0
 unsourced testimonials.
 
 ## Check 4 — Contrast computed for every text/background pair
+
+**Coverage:** semi-auto — `scripts/qa.mjs` samples rendered text; gradient/image pairs and non-text pairs are manual.
 
 **What:** every text/background pair on the page meets WCAG AA:
 ≥ 4.5:1 normal text, ≥ 3:1 large text (≥ 24 px, or ≥ 18.66 px bold)
@@ -128,11 +165,20 @@ page background, status badge text on badge background (one pair per
 status colour), placeholder text on input background, heading text
 on every background it appears on. Placeholder text is not exempt.
 
+**Executor:** `scripts/qa.mjs` samples every visible text node in
+the rendered page and computes its ratio against the composited
+background — that covers the pairs above as actually rendered.
+Text over gradients, images or photographs comes back INDETERMINATE:
+compute those pairs by hand with the formula above and record them.
+Non-text pairs (borders, focus ring, icons) stay manual.
+
 **Pass threshold:** every pair ≥ 4.5:1, except large text and
 non-text ≥ 3:1. One pair below threshold is a FAIL. Record the
-computed ratios in the handover verdict (check 12).
+computed ratios in the handover verdict (check 16).
 
 ## Check 5 — Primitive usage (no hand-rolled overlays)
+
+**Coverage:** manual — greps below, read by a human.
 
 **What:** every Dialog, Menu, Select, Tooltip and Popover composes a
 Radix Primitive (`radix-ui/*`) or Base UI (`@base-ui/react/*`).
@@ -168,6 +214,8 @@ attribute is allowed only on non-interactive content; a tooltip on
 interactive content must be the primitive.
 
 ## Check 6 — Motion budgets
+
+**Coverage:** semi-auto — `scripts/check.mjs` (CHK6-*); stagger total and MotionConfig presence are manual.
 
 **What:** every animation is inside the budgets from
 `skills/micro-interactions/SKILL.md`: named presets only,
@@ -214,6 +262,8 @@ wrapped.
 
 ## Check 7 — Arbitrary Tailwind values ≤ 3 per page
 
+**Coverage:** auto — `scripts/check.mjs` (CHK7-*).
+
 **What:** every size, colour, space and radius comes from the token
 scale. An arbitrary value (`p-[13px]`, `w-[137px]`) requires a
 comment justifying why the scale cannot express it.
@@ -233,6 +283,8 @@ a comment is a FAIL.
 
 ## Check 8 — Anti-slop spot-checks
 
+**Coverage:** semi-auto — `scripts/check.mjs` runs the greppable subset; visual items (S22, glass budgets, openings) are manual.
+
 **What:** the page does not match any banned cheap-AI-page pattern
 from `rules/anti-slop.md`. Each sub-check is a grep or a count.
 
@@ -245,7 +297,7 @@ grep -rniE 'gradient.*(purple|blue|violet|indigo)|from-purple|from-blue|via-purp
 grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]' <src>/ --include='*.tsx'
 # ALL-CAPS label above a heading — at most 1 on the whole page
 grep -rniE 'uppercase.*tracking|tracking.*uppercase' <src>/ --include='*.tsx'
-# Pill buttons/badges by default — count; buttons must be rounded-md (6px), not rounded-full
+# Pill buttons/badges by default — count; buttons must be rounded-md (--radius-md), not rounded-full
 grep -rn 'rounded-full' <src>/ --include='*.tsx'
 # Nested cards — a card class inside a card class — must be 0 (manual: see below)
 grep -rn 'bg-card' <src>/ --include='*.tsx'
@@ -318,10 +370,10 @@ grep -rn 'glass-[a-z]*' <src>/ --include='*.tsx'
     (no swell, no press scale, no travelling lens). Frost and tint
     stay. A glass surface that still moves under reduced motion is
     a FAIL.
-- **Section openings (S27):** read every section in order. Each
-  section opens with one of the twelve openings in S27, at most two
+- **Section openings (S04):** read every section in order. Each
+  section opens with one of the twelve openings in S04, at most two
   opening moves per section, never a tracked-caps label above a
-  heading (S04). A page where every section opens the same way is
+  heading. A page where every section opens the same way is
   a FAIL.
 - **Scroll narrative (S28, `patterns/scroll-narrative.md`):** at most
   1 scrub narrative per page, and it is the page's only Hero effect;
@@ -445,7 +497,7 @@ labels ≤ 1; `rounded-full` buttons 0; nested cards 0; bare
 controls per viewport, 0 glass on data-dense screens, text on glass
 ≥ 4.5:1 against both backdrops, press light on press only, blur
 ≤ 12 px on controls and frost ≤ 3 px on cards, glass static under
-reduced motion; openings S27: every section opens with one of the
+reduced motion; openings S04: every section opens with one of the
 twelve, ≤ 2 moves per section; scroll S28: ≤ 1 scrub narrative,
 5–7 beats, no smooth-scroll library, still state is the finished
 composition; grounds S29: ≤ 2 dealt grounds per page, each once,
@@ -469,13 +521,16 @@ scales, waterfall reconciles.
 
 ## Check 9 — Render at 1440 / 1024 / 768 / 390 px
 
+**Coverage:** semi-auto — `scripts/qa.mjs` screenshots, overflow, console, dead controls, forms, tap targets; looking at the screenshots is manual.
+
 **What:** the page renders correctly at four widths. Screenshot each
 width and look at the screenshot — this check is visual, not a grep.
 
-**How:** serve the built page (`npm run preview` or the framework's
-equivalent) and screenshot at 1440, 1024, 768 and 390 px (browser
-devtools device toolbar, or a headless screenshot). Look at each
-screenshot and check:
+**How:** run `node scripts/qa.mjs <dist-dir>`. It screenshots all
+four widths into the report dir and machine-checks overflow (with
+the offending elements named), console and network errors, dead
+controls, form behaviour, contrast, and tap targets. Then look at
+each screenshot yourself and check what a machine cannot:
 
 | Width | What to look for | Fail if |
 |---|---|---|
@@ -484,21 +539,15 @@ screenshot and check:
 | 768 px | Table scrolling, navigation | The page scrolls sideways; a table is cut off instead of scrolling inside its container; tap targets below 44 px |
 | 390 px | Mobile layout, tap targets, overflow | Any horizontal overflow; any text clipped or overlapping; any interactive element smaller than 44 × 44 px; a heading larger than 36 px |
 
-**Tap-target measurement:** on the 390 px screenshot, measure every
-button, link and input: minimum 44 × 44 px. A 36 px button on mobile
-is a FAIL unless its hit area is padded to 44 px (`min-h-11` on the
-hit area, not on the visual).
+**Tap targets:** qa.mjs measures every interactive element at
+390 px. Below 24 × 24 px is a FAIL (WCAG 2.2 AA floor); below
+44 × 44 px is a WARN that passes only with a padded hit area
+(`min-h-11` on the hit area, not on the visual — S05) recorded in
+the verdict. Inline links inside a paragraph are exempt.
 
-**Overflow check (runnable):**
-
-```bash
-# In the browser console at each width:
-document.documentElement.scrollWidth > document.documentElement.clientWidth
-```
-
-**Pass threshold:** the console expression is `false` at all four
-widths; 0 clipped or overlapping elements in any screenshot; 0 tap
-targets below 44 px at 390 px.
+**Pass threshold:** qa.mjs verdict PASS (0 FAIL) with every WARN
+either fixed or explained in the verdict; 0 clipped or overlapping
+elements in any screenshot, judged by looking at them.
 
 **Multi-slot test (container-query components):** a component with
 a container query (`patterns/container-queries.md`) is also rendered
@@ -510,6 +559,8 @@ no horizontal scroll. A component with a container query and no
 slot test is unverified.
 
 ## Check 10 — Keyboard walk
+
+**Coverage:** manual — keyboard walk; qa.mjs click probe covers dead controls only.
 
 **What:** the page is fully operable by keyboard, with visible focus
 at every step.
@@ -540,6 +591,8 @@ Tab through the whole page. Record what you observe:
 **Pass threshold:** all six items pass. One failure is a FAIL.
 
 ## Check 11 — Charts, numbers & KPI context
+
+**Coverage:** manual — chart and KPI judgement; check.mjs S07 candidates only.
 
 **What:** the page's main trend chart is a line/area chart (not a
 thick saturated bar chart), every KPI carries trend context, and
@@ -619,6 +672,8 @@ strings at call sites.
 
 ## Check 12 — Accessibility, numbered by WCAG 2.2 criterion
 
+**Coverage:** semi-auto — `scripts/qa.mjs` tap targets and label association; the rest is manual.
+
 **What:** the numbered criteria Check 9 (tap targets at 390px) and
 Check 10 (keyboard walk) do not name. Each finding cites its criterion
 number; a finding with no criterion number is a recommendation, never a
@@ -683,6 +738,8 @@ alternative; every motion over 5s has a pause control; 0
 
 ## Check 13 — Performance budgets
 
+**Coverage:** auto — `scripts/perf.mjs`.
+
 **What:** the page stays inside the transfer, asset, timing, and
 WebGL budgets below. This check needs a measurement run (a headless
 load at 1440 and 390, median of 3 timing loads); it is not a grep.
@@ -708,7 +765,8 @@ header states the method; quote it in the verdict.
 | Images total / largest single image | above 1200 / 350 KiB | above 2400 / 700 KiB |
 | JS parsed / CSS | above 450 / 120 KiB | above 900 / 250 KiB |
 | Requests | above 60 | above 110 |
-| Font families / files / bytes | above 2 / 4 / 160 KiB | above 3 / 6 / 320 KiB |
+| Font families | — | above 3 (display, body, mono — design-tokens §2.1) |
+| Font files / bytes | above 4 / 160 KiB | above 6 / 320 KiB |
 | CLS | above 0.1 | above 0.25 |
 | FCP / LCP (median) | above 2.5 / 4.5 s | above 4.5 / 8 s |
 | Long tasks / blocking time (median) | above 8 / 1.5 s | above 20 / 4 s |
@@ -736,6 +794,8 @@ reported in the verdict but do not block handover.
 
 ## Check 14 — Gate mechanism (waivers, rounds, DONE/OPEN)
 
+**Coverage:** manual — rounds and waiver bookkeeping.
+
 **What:** the 3-round cap from the self-check header is kept, and the
 bookkeeping around it is made explicit so a finding judged false has
 a recorded path that is not a fix round.
@@ -753,11 +813,12 @@ a recorded path that is not a fix round.
   A waived FAIL is printed as WAIVED and goes in the report.
 - **Waiver cap:** more than 5 waivers is itself a FAIL — "too many
   waivers: fix instead".
-- **Never waivable:** a check 1–11 FAIL that blocks handover cannot be
-  waived, only fixed. (In the source systems this is the
-  kit-edited / checker-gaming rule: a finding that the build games
-  the checker cannot be waived. frontcraft's equivalent is any
-  handover-blocking FAIL.)
+- **Never waivable:** a FAIL in checks 1–13 or 15 that blocks
+  handover cannot be waived, only fixed. Waivers exist for findings
+  judged false (a grep matched a comment, a contrast pair is
+  decorative), not for real failures the builder would rather ship.
+  Check 14 is bookkeeping and check 16 is the verdict; neither is
+  waivable because neither produces findings.
 - **When the user ends it:** only when the user tells the builder to
   stop, or to ship the page as it is, with their words (12+
   characters). The build closes with status DONE, their words, and
@@ -825,6 +886,8 @@ responsibility, with how many more exist.
 
 ## Check 15 — Copy-lint (ban words, stock lines, device counts)
 
+**Coverage:** semi-auto — `scripts/check.mjs` ban words/stock/cast/process/labels; device budgets counted by hand.
+
 **What:** the page's copy passes rules/copy.md: 0 ban words, 0 stock
 lines, 0 residue, 0 default-cast or default-company names, 0 process
 talk, current year in the copyright line, every device at or under its
@@ -877,6 +940,8 @@ and their findings are fixed or recorded.
 
 ## Check 16 — Handover verdict
 
+**Coverage:** manual — verdict assembly; executor verdict blocks pasted in.
+
 Fill in this template and paste it into the handover. Every line is
 PASS or FAIL. No partial passes, no "N/A" unless the check genuinely
 does not apply (e.g. check 4's status-badge pairs on a page with no
@@ -919,8 +984,8 @@ Fix rounds used: <n> / 3
     viewport, text on glass ≥ 4.5:1 against both backdrops, press
     light on press only, glass static under reduced motion)
 9. Render 1440/1024/768/390 ..... PASS / FAIL
-   (no overflow at any width; 0 clipped elements;
-    0 tap targets < 44 px at 390 px)
+   (qa.mjs verdict pasted below; screenshots looked at;
+    0 clipped elements; tap-target WARNs explained)
 10. Keyboard walk ................ PASS / FAIL
     (Tab order correct; focus visible; Escape closes dialogs
      and returns focus; menus/selects arrow-navigable;
@@ -951,6 +1016,11 @@ Fix rounds used: <n> / 3
      0 process talk; every device at or under its C07 budget;
      h1 names the category in 2-8 words; buttons verb + object;
      rival-name, sameness, read-aloud, and over-correction checks ran)
+
+Executor verdicts (paste each block verbatim, with its timestamp):
+- check.mjs: <verdict block>
+- qa.mjs: <verdict block + screenshot paths>
+- perf.mjs: <verdict block>
 
 VERDICT: PASS / FAIL
 ```
