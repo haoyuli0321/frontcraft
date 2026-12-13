@@ -1013,7 +1013,7 @@ on headers (add `scope` explicitly; the recipe's `TableHead` should receive
 `scope="col"` at the call site), `<caption>` for the table's purpose when
 the heading is not adjacent, `aria-sort` on sortable headers, row selection
 via a checkbox cell with `aria-label="Select row"`. A table built from
-`<div>`s has none of this and fails the verifier (DECISIONS D9, check 3).
+`<div>`s has none of this and fails the gate (DECISIONS D9, self-check check 3).
 
 **Bad vs Good**
 

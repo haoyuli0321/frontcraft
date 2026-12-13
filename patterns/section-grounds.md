@@ -347,7 +347,7 @@ secondary text is 1.54:1.
 - **S09 (motion).** All five grounds are static. There is no
   reduced-motion branch to write, because there is nothing moving.
   (The moving ground, liquid, is not taken, for exactly this reason.)
-- **S27 (openings).** A ground is not an opening. The first screen
+- **S04 (openings).** A ground is not an opening. The first screen
   earns attention with the hero; a ground on the hero must not carry
   the opening by itself.
 

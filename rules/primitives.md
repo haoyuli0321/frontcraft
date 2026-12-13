@@ -186,6 +186,17 @@ utilities; (3) `asChild` / `Slot` for polymorphism. A generated component
 that pastes `bg-primary hover:bg-primary/90` inline in three places has
 failed all three.
 
+Hit area: the visual sizes above are not the hit area. Every control's
+hit area is at least 44×44 CSS px on touch and 40×40 on desktop where
+density permits (`rules/anti-slop.md` S05). The default `h-10` button
+meets the desktop size; on coarse pointers it pads to 44
+(`min-h-11` on the hit area, or a pseudo-element expansion). The `sm`
+size (`h-8`, 32px) is desktop-dense only and must expand its hit area
+to 44 on touch — `relative` plus
+`after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']`
+reaches 44px without changing the visual. Extended hit areas never
+overlap a neighbour's.
+
 ### 2.3 Broken non-`asChild` version (do not ship)
 
 ```tsx
@@ -340,10 +351,17 @@ const BrokenButton = ({ className }: { className?: string }) => (
 
 ---
 
-## 4. Base UI — `Portal > Positioner > Popup` nesting
+## 4. Base UI — `Portal > Positioner > Popup` nesting (anchored popups)
 
 Floating UI is built into Base UI, and the part split is the mechanism.
 Every positioning prop lives on `Positioner`, never on `Popup`.
+
+This section covers the anchored popups — Popover, Select, Menu,
+Tooltip, Combobox, Autocomplete — whose surface is positioned against
+a trigger. Dialog and Drawer have no `Positioner`: their `Popup` sits
+directly inside `Portal` and centres itself (see the Dialog example
+in §3). Applying the nesting below to a Dialog is wrong; omitting
+`Positioner` from an anchored popup is equally wrong.
 
 ### 4.1 Correct nesting
 
@@ -411,9 +429,11 @@ export function EnvSelect() {
 
 ### 4.2 Nesting rules (greppable)
 
-- [ ] Every `Popup` is a child of `Positioner`; every `Positioner` is a
-  child of `Portal`; every `Portal` is a child of `Root`. No other
-  nesting order is allowed.
+- [ ] Every anchored `Popup` (Popover, Select, Menu, Tooltip,
+  Combobox, Autocomplete) is a child of `Positioner`; every
+  `Positioner` is a child of `Portal`; every `Portal` is a child of
+  `Root`. Dialog and Drawer `Popup` sits directly in `Portal` — no
+  `Positioner`. No other nesting order is allowed.
 - [ ] No positioning prop (`side`, `align`, `sideOffset`,
   `collisionPadding`) appears on a `Popup` element.
 - [ ] No `transform` class (`-translate-x-1/2`, `translate-y-`, `scale-`)

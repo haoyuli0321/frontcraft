@@ -144,9 +144,13 @@ Rules:
 - **Maximum 2 families + 1 mono.** Record them in `tokens.css` as
   `--font-display`, `--font-sans`, `--font-mono`, each with a role comment.
   A third family is rejected. A family with no recorded role is rejected.
+  A single-family preset records the same family in the display and
+  body tokens — one family, still a recorded decision.
 - **Weights:** 400 (body), 500 (medium, labels and buttons), 600
   (semibold, headings). 700 is allowed only for the single hero heading
-  on the page. 300 and 800 are not used. 900 is not used.
+  on the page. 300 and 800 are not used. 900 is not used. The one
+  exception is dark-mode body text at 350 where the family ships that
+  face (§4.3).
 - **Body line-length:** 45–75 characters per line. Enforce with
   `max-w-prose` (65ch) on body copy, or `max-w-3xl` (768px) on a text
   column. A body paragraph wider than 75ch fails.
@@ -285,10 +289,10 @@ never `font-synthesis: none` on body or interface text.
   and a system fallback stack that renders the same roles if the
   CDN is unreachable. The fallback stack is written in the token,
   not invented at the call site.
-- **Budget.** The 2–4 family budget in check 13 of
-  `skills/self-check/SKILL.md` counts loaded webfont families, not
-  fallback names. A page that loads three families and a fourth for
-  one heading fails the budget.
+- **Budget.** At most 3 loaded webfont families per page — display,
+  body, mono (§2.1); a single-family preset loads 2. The budget counts
+  loaded webfont families, not fallback names, and self-check Check 13
+  fails above 3. A fourth family for one heading fails the budget.
 
 #### 2.4.1 Assertions
 
@@ -299,7 +303,7 @@ never `font-synthesis: none` on body or interface text.
   `display=swap` (or the source's equivalent).
 - [ ] The fallback stack after each family renders the same role
   (serif for display, sans for body, mono for data).
-- [ ] Loaded webfont families ≤ 4 per page (≤ 2 recommended).
+- [ ] Loaded webfont families ≤ 3 per page (display, body, mono).
 
 ---
 
@@ -684,8 +688,8 @@ from the OKLCH lightness value alone.
 ### 5.3 Assertions
 
 - [ ] Every text/background pair on the page has a computed ratio on
-  file (in the review note or the verifier output). An asserted ratio
-  with no computation fails.
+  file (in the review note or the `scripts/qa.mjs` report). An asserted
+  ratio with no computation fails.
 - [ ] Normal text ≥ 4.5:1. Large text ≥ 3:1. Non-text ≥ 3:1.
 - [ ] Placeholder text ≥ 4.5:1.
 - [ ] Ratios are computed separately for light and dark mode.
@@ -704,13 +708,18 @@ from the OKLCH lightness value alone.
   - `--radius-md: calc(var(--radius) - 2px)` (8px at default)
   - `--radius-lg: var(--radius)` (10px at default)
   - `--radius-xl: calc(var(--radius) + 4px)` (14px at default)
-- **Assignment:** badges/tags/inline code 4px (`rounded-sm`); buttons,
-  inputs, cards 6px (`rounded-md`); modals and larger panels 8px
-  (`rounded-lg`); `rounded-full` (9999px) for labels only, avatars, and
+- **Assignment by role** (values derive from the formula above; at the
+  10px default they are 6 / 8 / 10 / 14px — write the class, never the
+  pixel value): badges, tags, inline code `rounded-sm`; buttons,
+  inputs, cards `rounded-md`; modals and larger panels `rounded-lg`;
+  `rounded-xl` only where a modal or hero surface needs the extra step;
+  `rounded-full` (9999px) for labels only, avatars, and
   icon-only circular buttons — never for buttons (see S05).
-- **Maximum 2 radius values per page** (excluding `rounded-full` for
-  labels/avatars). A page with `rounded-sm`, `rounded-md`, `rounded-lg`,
-  `rounded-xl`, and `rounded-2xl` fails.
+- **Maximum 3 radius values per page** from the derived scale
+  (excluding `rounded-full` for labels/avatars). The assignment roles
+  are the budget: `rounded-sm` + `rounded-md` + `rounded-lg` passes;
+  adding `rounded-xl` on top of all three, or reaching for
+  `rounded-2xl`, fails.
 - Never write a radius in pixels outside the token (`rounded-[7px]` is
   rejected; use the token).
 
@@ -725,8 +734,11 @@ from the OKLCH lightness value alone.
 
 Rules:
 
-- Resting cards have no shadow class (see S12). A shadow on a resting
-  card fails.
+- Resting cards have no shadow class (see S12; the frosted glass card
+  is the one exception, S24). A shadow on a resting card fails.
+- One hover signal per card: a link card either raises its shadow
+  (`hover:shadow-md`) or changes background (`hover:bg-muted`), never
+  both, never with scale (S13).
 - `shadow-xl` and `shadow-2xl` are not used. If an overlay needs more
   depth than `shadow-lg`, the overlay is too large — split it.
 - Borders, not shadows, are the skeleton on dense product UI: a card is
@@ -747,7 +759,7 @@ Rules:
 
 - Do not redefine breakpoints. Do not add a custom breakpoint without a
   recorded reason and a token in the token file.
-- The verifier screenshots at 1440 / 1024 / 768 / 390 px (D9). A layout
+- `scripts/qa.mjs` screenshots at 1440 / 1024 / 768 / 390 px (D9). A layout
   that breaks at any of those widths fails, even if it passes at 1440 px.
 - At 390 px, no horizontal scroll is allowed. `overflow-x: hidden` on
   `<body>` to hide a broken layout is a failure — fix the layout.
@@ -755,7 +767,7 @@ Rules:
 ### 6.4 Assertions
 
 - [ ] `tokens.css` defines exactly one `--radius` and derives the rest.
-- [ ] At most 2 radius values per page (excluding `rounded-full` for
+- [ ] At most 3 radius values per page (excluding `rounded-full` for
   labels/avatars).
 - [ ] At most 2 non-none shadow classes per page; no `shadow-xl` /
   `shadow-2xl`; no shadow on a resting card.
@@ -804,7 +816,7 @@ export type SpringPreset = keyof typeof springs;
 - Per-property transitions are allowed when one duration would be wrong
   for both axes: `transition={{ x: springs.snappy, opacity: { duration: 0.2 } }}`.
 
-### 7.2 Budgets (hard numbers — enforced by the verifier)
+### 7.2 Budgets (hard numbers — checked at the gate, self-check Check 6)
 
 - **At most 1 orchestrated entrance per viewport.** One parent owns the
   entrance; children inherit it through variants. A second entrance on
@@ -1245,7 +1257,7 @@ geometry is specified exactly. Full spec and worked examples:
   dark derived per token per §4.3.
 - [ ] §5: every text/background pair has a computed ratio; normal ≥ 4.5:1,
   large ≥ 3:1, non-text ≥ 3:1; no rounded-up pass.
-- [ ] §6: one `--radius`; ≤ 2 radius values per page; ≤ 2 non-none
+- [ ] §6: one `--radius`; ≤ 3 radius values per page; ≤ 2 non-none
   shadow classes per page; no `shadow-xl`/`shadow-2xl`; breakpoints
   640/768/1024/1280/1536 unchanged.
 - [ ] §7: 4 named spring presets with exact stiffness/damping; stagger

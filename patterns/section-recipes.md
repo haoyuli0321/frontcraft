@@ -209,10 +209,10 @@ columns, the legal row.
 
 ## Name index: the remaining recipes
 
-The recipes below are named here so a plan can cite them; their full
-text lives in the source library and is landed only when a page needs
-one. Each follows the same six-part format above (job, 1440, 390, copy,
-visual and motion, mistakes).
+The recipes below are named here so a plan can cite them. They are
+name-only until a page first needs one: write the full recipe in the
+same six-part format above (job, 1440, 390, copy, visual and motion,
+mistakes) and land it in this file with the page that proved it.
 
 **Navigation:** nav-mega (the company's map one hover away: link
 columns and one picture card in the panel) · nav-cards (two to four

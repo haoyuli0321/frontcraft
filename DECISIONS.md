@@ -1428,6 +1428,97 @@ simulated throttling.
 disabled, raw runs printed beside medians. Budget numbers
 live in one table in the script, kept in sync with Check 13.
 
+## D33 — Executors: source checker and browser QA; rule conflicts adjudicated
+
+**Decision.** Two more zero-dependency scripts beside `perf.mjs`.
+`scripts/check.mjs <project-dir>` consolidates the self-check's
+source greps into one program: 34 rules, 23 auto (FAIL) and 11
+semi-auto (WARN candidates a human confirms), each finding carrying
+its rule ID and file:line. `scripts/qa.mjs <dist-dir>` drives
+headless Chromium over CDP like `perf.mjs` and machine-checks the
+rendered page: screenshots at 1440/1024/768/390, horizontal
+overflow with the offending elements named, console and network
+errors, dead controls (static and click-probed), a form smoke test
+that never submits off the machine, contrast sampling of rendered
+text, and tap targets. Both print a timestamped verdict block and
+exit non-zero on FAIL; the self-check requires the blocks pasted
+into the handover, so a check that was not run cannot be reported
+as passed. Every anti-slop rule and self-check item now carries a
+coverage tag — auto, semi-auto, or manual — so enforcement is
+stated honestly instead of implied.
+
+**Adjudications recorded with this change.** The rules had drifted
+into contradicting each other in places; encoding them before
+settling the contradictions would have frozen random FAILs into
+the tools. Settled, winner first: the main CTA keeps one wording
+in nav/hero/close/phone bar and appears nowhere else (C05 over
+S19's blanket repeat ban; S19 keeps section discipline); the
+ALL-CAPS eyebrow cap is 1 per page, hero only (S04 over C07's 1–2;
+scroll-narrative beat markers are chapter markers, exempt, but
+never in the caps stamp style); feature count follows the brief
+(C10 §10.4 over S15's cap of 3; identical triples still fail);
+card-grid cap is 1 per page and the grep is a candidate finder
+(S03); the frosted glass card's resting shadow is the one named
+exception to S12, and a link card gets one hover signal — shadow
+or background, never both (S12/S13); Inter recorded as the body
+family beside a display family passes S09 — the absence of a
+decision is the tell, not the family; families are at most
+2 + 1 mono everywhere, loaded families fail above 3, and 350 is
+allowed only for dark-mode body text; radius assignment follows
+the derived scale by role (sm badges/tags/code, md
+buttons/inputs/cards, lg modals/panels, max 3 values per page) —
+the formula wins over the stale pixel assignments; token
+gradients for the single hero effect and single-word headings
+stand (S01/S17), grounds use masks only (S29); missing facts use
+one mechanism, the marked `data-fill` slot, max 2 per page (C12.3
+over S07's `[metric]` label; assumed place hours/prices under
+C13.5 are the one exception); interface buttons use the plain
+operation verb (C11) while page actions use the C04 allowlist;
+hit area is 44px on touch, 40px desktop, and small visuals pad
+their hit area (S05 over the primitives recipe's bare sizes);
+Base UI `Positioner` nesting applies to anchored popups only —
+Dialog and Drawer popups sit directly in `Portal`. S25 is now a
+gate pointer into copy.md and S27's twelve openings live inside
+S04, so each rule has one home.
+
+**Reason.** The gate's standards were written down; its execution
+was honour-based — the checker and the checked were the same
+party, and the verdict was prose. These two scripts turn the
+machine-checkable majority into evidence with timestamps and
+screenshot paths, at the same zero-dependency weight as
+`perf.mjs`. What they deliberately do not do is judge quality: a
+page can pass every executor and still be mediocre. Error
+detection and design judgement are different systems, and only
+the first one is automated here.
+
+**Deliberately not taken.** A visual quality score inside qa.mjs
+(screenshots are evidence for a human or a rubric, not a number
+the tool invents), Playwright/Puppeteer as dependencies (raw CDP
+covers the need), wiring qa.mjs or check.mjs into `verify.mjs`
+(they check user pages, not this repo; verify keeps the repo
+gate), and renumbering decisions after removals (gaps in a
+decision log are normal).
+
+**Constraint.** Executors encode the rule text; where an executor
+and a rule disagree, the rule wins and the executor is fixed.
+Semi-auto WARNs never block handover by themselves — they require
+a human read recorded in the verdict. Verified 2026-12-13:
+check.mjs passes all nine examples — after genuine findings were
+fixed in four of them (default-cast demo names in saas-console;
+font tokens naming families that were never loaded or licensed
+in editorial-landing, presentation-deck, and scroll-narrative,
+now loaded with source and licence recorded) and three false
+positives were tuned out of the checker (the M6 count-up's
+sanctioned 0.6s, icon-only circular deck controls, a font family
+named Bespoke Sans) — and fails a planted-slop fixture on every
+planted class. qa.mjs passes saas-console, editorial-landing,
+and carousel — the latter two with a warning that the font CDN
+was unreachable from the test network and the fallback stack
+rendered, which is reported, not hidden — and fails a
+planted-broken page on overflow, console errors, dead link,
+contrast, tap target, and form labelling. Its first run over the
+examples also caught a 20px tap target in carousel, since fixed.
+
 ## Directory structure
 
 ```
@@ -1447,7 +1538,7 @@ frontcraft/
 ├── research/
 │   └── github-breakdown.md    # competitor teardown, gap analysis
 ├── rules/
-│   ├── anti-slop.md           # 31 banned slop patterns + replacements (D17–D28)
+│   ├── anti-slop.md           # 32 banned slop patterns + replacements (D17–D28, D33)
 │   ├── design-tokens.md       # executable token spec
 │   ├── aesthetic-presets.md   # 7 presets (D17, D22)
 │   ├── copy.md                # copy system C01–C14 (D20)
@@ -1513,5 +1604,8 @@ frontcraft/
 │   └── ab-shots/              # reviewer evidence, round 1 + re-run `r2-`
 └── scripts/
     ├── verify.mjs             # repo-wide checks (no TODOs, no dead links)
+    ├── check.mjs              # D33 — source checker (34 rules, no deps)
+    ├── check-docs.mjs         # frontmatter + stated-count consistency (verify check 6)
+    ├── qa.mjs                 # D33 — browser QA executor (CDP, no deps)
     └── perf.mjs               # D32 — Check 13 measurement harness (CDP, no deps)
 ```

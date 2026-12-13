@@ -24,10 +24,19 @@ Conventions used in this file:
   allowance for "one small instance". Fix the instance or record the exception
   with a named reason in the page's review note; an unrecorded instance is a
   failure.
+- **Coverage:** how the rule is enforced. `auto` — an executor decides
+  (`scripts/check.mjs` on source, `scripts/qa.mjs` on the rendered
+  page). `semi-auto` — an executor flags candidates (WARN) and a human
+  confirms. `manual` — human judgement; the Detect text says what to
+  look at. Coverage describes enforcement, not importance: a manual
+  rule fails the gate exactly like an auto one.
 
 ## How to use this file
 
-1. Run every `Detect` grep over the page source before the visual review.
+1. Run `node scripts/check.mjs <project-dir>` over the page source and
+   `node scripts/qa.mjs <dist-dir>` over the built page before the
+   visual review. The Detect greps below are what the executors encode;
+   run them by hand only where coverage says manual.
 2. Open the page at 1440 px and at 390 px. For each section, ask: does this
    section repeat the structure, spacing, radius, shadow, or copy shape of the
    previous section? If yes, name the pattern ID.
@@ -39,6 +48,8 @@ Conventions used in this file:
 ---
 
 ## S01 — Purple/blue gradient wash background
+
+**Coverage:** auto — check.mjs gradient-wash classes.
 
 **Detect:** grep for `bg-gradient-to-` combined with `purple`, `violet`,
 `indigo`, `blue`, or `from-` + `to-` on a `<section>`, `<main>`, `<body>`, or
@@ -109,6 +120,8 @@ export function Hero() {
 
 ## S02 — Emoji as icons or bullets
 
+**Coverage:** auto — check.mjs emoji scan.
+
 **Detect:** grep for any emoji code point in `src/` (range `U+1F300–U+1FAFF`,
 `U+2600–U+27BF`, `U+2190–U+21FF` used as bullets). Visual test: any list
 item, button, heading, or card whose leading visual is an emoji character.
@@ -172,6 +185,8 @@ export function Checklist() {
 
 ## S03 — Card-grid-everything pages
 
+**Coverage:** semi-auto — check.mjs flags card-grid sections; sameness is judged visually.
+
 **Detect:** count `<section>` elements whose only child layout is
 `grid grid-cols-` with 2–4 columns of identical cards. Visual test: if more
 than 50% of the page's vertical height is occupied by grids of cards with
@@ -180,7 +195,8 @@ present.
 
 ```bash
 grep -rnE 'grid (grid-cols-[234]|md:grid-cols-[234])' src/ | wc -l
-# Fail if the count is >= 3 on one page, or if every section on the page is a card grid.
+# Candidate finder. Fail if more than 1 section is a card grid, or if
+# every section on the page is a card grid (the Replacement cap).
 ```
 
 **Why:** identical `rounded-xl border bg-card p-6 shadow-sm` cards repeated
@@ -260,6 +276,8 @@ export function Page() {
 
 ## S04 — ALL-CAPS micro-label above every heading
 
+**Coverage:** semi-auto — check.mjs counts ALL-CAPS labels (cap 1); hero-only placement is manual.
+
 **Detect:** grep for `uppercase tracking-` (any `tracking-widest` /
 `tracking-[0.2em]`) combined with `text-xs` immediately above an `h1`/`h2`/
 `h3`. Visual test: count headings preceded by an all-caps label; fail if
@@ -283,6 +301,42 @@ Section headings use size and weight only: `text-2xl font-semibold
 tracking-tight` (`text-[28px] leading-[36px] tracking-[-0.02em]`), no label,
 no rule, no icon above them. If a section needs a kicker, use a sentence
 in `text-sm text-muted-foreground` below the heading, not a label above it.
+
+A section still needs an opening; it just cannot be the label. Twelve
+ways in, each riding on a fact, a destination, or an identifier already
+present — never on a name for what comes next:
+
+1. **Nothing:** air above, the heading flush.
+2. **The heading announces itself:** the subject in its first two words.
+   Usually the best move.
+3. **A lead-in inside the paragraph** in a heavier weight, never on its
+   own line.
+4. **A drop cap,** one a page, first paragraph only.
+5. **A rule that does more than rule:** hairline, fleuron, double rule,
+   colour edge, or pure gap; one divider language, varied in weight and
+   placement from seam to seam.
+6. **A numeral at graphic scale,** one a page at most and never in the
+   hero by habit: only when the number is real and is the point.
+7. **A real ordered list** with a counter when the sequence is genuine.
+8. **A caption below** the content instead of a label above it.
+9. **Marginalia** in the outer margin beside the body.
+10. **A change of paper:** the band's edge is the break.
+11. **A running head or folio:** continuous chrome at the page edge,
+    legal because it persists rather than announces.
+12. **Persistence:** the heading stays in view while its content scrolls
+    beneath.
+
+Two moves may share a section; three is noise. Rotate the opening
+against the page's other sections. Legal labels that are not openings
+(and do not count against this rule): a figure caption, a table header,
+a form label, a legend, a nav or tab label, a byline or time element,
+a unit after its figure, a code block's real filename, a live status
+chip, one linked announcement that goes somewhere real, a plan name
+(which usually wants to be the heading). Beat markers inside a scroll
+narrative (S28) are chapter markers in one pinned sequence, not section
+openings; they do not count against the cap, but they must not use the
+stamp style above — sentence case or a mono numeral, never
+`uppercase tracking-widest text-primary`.
 
 **Bad vs Good:**
 
@@ -320,6 +374,8 @@ export function Section() {
 
 ## S05 — Pill buttons and pill badges by default
 
+**Coverage:** semi-auto — check.mjs rounded-full buttons; qa.mjs tap targets; badge-is-a-label is manual.
+
 **Detect:** grep for `rounded-full` on `<button>`, `<a>` with button
 classes, or `<span>` badges. Visual test: every button on the page is a
 capsule.
@@ -331,13 +387,17 @@ grep -rnE 'rounded-full' src/ | grep -E 'button|<a |badge|Badge'
 
 **Why:** `rounded-full` on every button and badge removes the radius
 distinction between a button, a tag, and a status label, so all three read
-as the same capsule. The radius token (`--radius`, default 10px) exists to
-give buttons `rounded-md` (6px) and labels `rounded-full`; using the pill
-radius for both collapses two roles into one shape.
+as the same capsule. The radius scale derived from `--radius`
+(`rules/design-tokens.md` §6.1) exists to give buttons and cards
+`rounded-md` and labels `rounded-full`; using the pill radius for both
+collapses two roles into one shape.
 
-**Replacement:** buttons use `rounded-md` (6px, `--radius-md`). Inputs use
-`rounded-md`. Cards and panels use `rounded-lg` (8–10px, `--radius` /
-`--radius-lg`). `rounded-full` is allowed only for: (a) status labels and
+**Replacement:** buttons, inputs, and cards use `rounded-md`
+(`--radius-md`). Modals and larger panels use `rounded-lg`
+(`--radius-lg`). Badges, tags, and inline code use `rounded-sm`
+(`--radius-sm`). Values derive from the one `--radius` token — at the
+10px default that is 6 / 8 / 10px; never write the pixel value at the
+call site. `rounded-full` is allowed only for: (a) status labels and
 tags (`h-6 px-2 text-xs`), (b) avatars and icon-only circular buttons
 (`h-10 w-10 rounded-full`), (c) toggle thumbs. A badge that is not a label
 uses `rounded-md`. Every interactive control's hit area is at least
@@ -376,6 +436,8 @@ export function Actions() {
 ---
 
 ## S06 — Nested cards
+
+**Coverage:** semi-auto — check.mjs nested-card candidates.
 
 **Detect:** grep for a `rounded-` + `border` + `bg-card` element that contains
 another `rounded-` + `border` + `bg-card` element. Visual test: a card
@@ -432,6 +494,8 @@ export function Nested() {
 
 ## S07 — Fabricated numbers in counters and stats
 
+**Coverage:** semi-auto — check.mjs round-stat candidates; sourcing is manual.
+
 **Detect:** grep for `useInView`, `animate(`, `count-up`, `CountUp`, or a
 number that increments on scroll, then check whether the number comes from
 a named data source. Visual test: any stat (`10,000+ users`, `99.9%
@@ -456,10 +520,15 @@ Counters animate only a value that exists in props or fetched data; the
 animation is `opacity` + `y: 8px` over 0.2–0.5 s, never a count-up on a
 hard-coded literal. If no source exists, delete the stat and write the
 qualitative claim in prose. When no source exists for a number, do not
-invent one: write the value as a `[metric]` label in the layout (for
-example "Uptime [metric]") and fill it only from a real source. A
-`[metric]` label is a visible gap, not a claim; a fabricated round number
-is a claim. The same ban covers invented metric sections ("BY THE NUMBERS"
+invent one: render a marked slot instead — the one missing-fact
+mechanism, shared with `rules/copy.md` C12.3: a muted span in a dashed
+outline carrying `data-fill`, at most 2 slots per page, each named in
+the handoff (for example `Uptime <span class="fill"
+data-fill="metric">to be measured</span>`). A slot is a visible gap,
+not a claim; a fabricated round number is a claim. The single exception
+is a place page's assumed hours and prices under C13.5, which carry
+`data-assumed` and are listed in the review note; product and service
+prices are never assumed. The same ban covers invented metric sections ("BY THE NUMBERS"
 cards filled with unsourced figures) and invented copy words ("LABEL //
 YEAR" formatting, and the clichés Elevate / Seamless / Unleash /
 Next-Gen — none of these appear in shipped copy).
@@ -505,6 +574,8 @@ export function Stats({ activeAccounts, uptimePercent }: StatsProps) {
 ---
 
 ## S08 — Generic hero (centred huge heading + subtext + two buttons + screenshot below)
+
+**Coverage:** manual — hero structure judgement.
 
 **Detect:** visual test at 1440 px. The hero matches all 4: (1) heading
 centred, `text-5xl` or larger; (2) one subtext paragraph centred below it;
@@ -584,6 +655,8 @@ export function Hero() {
 
 ## S09 — Inter/Roboto default font stack with no typographic decision
 
+**Coverage:** semi-auto — font tokens recorded (check.mjs S30); whether a decision was made is manual.
+
 **Detect:** grep for `font-sans` with no `--font-sans` token in `tokens.css`,
 or for `Inter`, `Roboto`, `Arial`, `system-ui` as the only font choice with
 no named role. Visual test: body and headings use the same family, same
@@ -592,7 +665,10 @@ weight (400), and no tracking change at display sizes.
 ```bash
 grep -rnE 'Inter|Roboto' src/ tokens.css 2>/dev/null
 grep -rnE '\-\-font-(sans|display|mono)' tokens.css 2>/dev/null
-# Fail if Inter/Roboto appears without a --font-sans token that names a different family, or if no --font-display token exists and headings use the body family.
+# Fail if Inter/Roboto appears with no --font-sans token recording it as a
+# deliberate body choice, or if no --font-display token exists and headings
+# use the body family with no weight/tracking decision. Inter recorded as
+# the body family beside a display family passes (see Replacement).
 ```
 
 **Why:** Inter and Roboto are the framework defaults, so a page that ships
@@ -601,9 +677,11 @@ visually identical to every other default page: same 16px/24px body, same
 400-weight headings, same 0 tracking at 48px. The absence of a decision is
 the tell, not the family itself.
 
-**Replacement:** record exactly 2 families + 1 mono in `tokens.css` (see
+**Replacement:** record at most 2 families + 1 mono in `tokens.css` (see
 `rules/design-tokens.md` §2): one display family for headings at 28px and
 above, one body family for 12–18px text, one mono family for code and data.
+A single-family preset records the same family in both the display and
+body tokens; the decision is still written down.
 Display headings at 28–64px use `tracking-[-0.02em]` (28–40px) or
 `tracking-[-0.03em]` (48–64px) and weight 600 (700 only for the single hero
 heading). Body uses weight 400, headings 600. The choice must be written
@@ -650,6 +728,8 @@ export function Page() {
 ---
 
 ## S10 — Grey-on-grey secondary text below 4.5:1
+
+**Coverage:** semi-auto — qa.mjs contrast sampling; gradient/image backgrounds are manual.
 
 **Detect:** compute the contrast ratio for every text/background pair
 (see `rules/design-tokens.md` §5 for the formula). Grep for the usual
@@ -698,6 +778,8 @@ export function Meta() {
 ---
 
 ## S11 — Every section with the same vertical rhythm (py-24 + centred text)
+
+**Coverage:** manual — section rhythm judgement.
 
 **Detect:** grep for `py-24` (or `py-20`/`py-32`) on every `<section>`.
 Visual test: measure the top padding of 3 consecutive sections at 1440 px;
@@ -761,6 +843,8 @@ export function Page() {
 
 ## S12 — Drop shadow on every card at rest
 
+**Coverage:** semi-auto — check.mjs shadow-on-card candidates.
+
 **Detect:** grep for `shadow` (any of `shadow-sm`, `shadow`, `shadow-md`,
 `shadow-lg`) on a card that is not a popover, dialog, or toast. Visual
 test: at rest (no hover, no focus), count cards with a visible shadow;
@@ -779,10 +863,15 @@ borders are the skeleton and shadows are for overlays only. A page with
 out from them.
 
 **Replacement:** resting cards use `border border-border bg-card` and no
-shadow class at all. Elevation is assigned by role only: resting `none`;
+shadow class at all. The one exception is the frosted glass card (S24),
+whose material spec carries its own two-layer resting shadow; that
+shadow belongs to the glass grade, is defined in the token file, and
+does not license shadows on ordinary cards. Elevation is assigned by
+role only: resting `none`;
 raised on hover `shadow-md` (`0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px
 -2px rgb(0 0 0 / 0.1)`), applied with `hover:shadow-md` and only when the
-card is a link; floating overlays (popover, dialog, menu, toast)
+card is a link — and then it is the card's only hover signal (no
+background change on top of it, S13); floating overlays (popover, dialog, menu, toast)
 `shadow-lg` (`0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px
 rgb(0 0 0 / 0.1)`). Maximum 3 elevation levels per page. See
 `rules/design-tokens.md` §6.
@@ -821,6 +910,8 @@ export function CardList() {
 
 ## S13 — Hover scale on everything
 
+**Coverage:** semi-auto — check.mjs hover-scale candidates.
+
 **Detect:** grep for `hover:scale-` or `whileHover={{ scale:` on cards,
 list rows, images, headings, or navigation items. Visual test: hover over
 5 elements; fail if ≥ 3 of them grow.
@@ -830,17 +921,18 @@ grep -rnE 'hover:scale-|whileHover.*scale|group-hover:scale-' src/
 # Fail if any match is on a card, row, image, or heading. Allowed only on a single icon-only button, scale 1.05, duration 0.2s.
 ```
 
-**Why:** scaling an element on hover changes its layout box and its
-neighbours' positions, so a grid of cards shudders as the pointer moves
+**Why:** scaling an element on hover paints it over its neighbours and
+changes its visual box, so a grid of cards shudders as the pointer moves
 across it. The mechanism is the same on every generated page:
 `hover:scale-105 transition-transform` pasted on every interactive
 element, so the page's only feedback is growth, and growth is applied to
 elements (rows, headings) that are not buttons.
 
-**Replacement:** hover feedback uses only `background-color` or `opacity`
-change, over 0.2 s, on transform/opacity only (see
-`rules/design-tokens.md` §7): buttons `hover:bg-primary/90`; rows
-`hover:bg-muted`; links `hover:underline`. Scale is allowed only on one
+**Replacement:** hover feedback is one signal per element, over 0.2 s:
+buttons `hover:bg-primary/90`; rows `hover:bg-muted`; links
+`hover:underline`. The one alternative is a link card raising its
+shadow (`hover:shadow-md`, S12) instead of changing background — never
+both, and never with scale. Scale is allowed only on one
 icon-only button per page, `scale: 1.05`, spring `snappy` (`stiffness: 400,
 damping: 30`), duration ≤ 0.2 s, and never on a card, row, image, or
 heading. No element scales on hover and also changes shadow at the same
@@ -882,6 +974,8 @@ export function Cards() {
 
 ## S14 — "Lorem ipsum" or placeholder copy shipped as finished
 
+**Coverage:** auto — check.mjs filler copy and markers.
+
 **Detect:** grep for `lorem`, `Lorem`, `placeholder`, `TODO`, `XXX`, `TBD`,
 or `coming soon` (case-insensitive) in `src/`.
 
@@ -904,7 +998,10 @@ section's content (`"Pricing"`, `"Deploy history"`), not a generic noun
 the section's items are named below it). Body copy states a verifiable
 fact or a concrete action. If copy is not yet written, the page is not
 shipped; the file stays out of the build, or the section is deleted.
-There is no placeholder state in shipped code.
+There is no placeholder state in shipped code. A marked missing-fact
+slot (`data-fill`, S07 / copy C12.3) is not placeholder copy: it names
+the missing fact, is capped at 2 per page, and is listed in the
+handoff. Unmarked filler text is what this rule bans.
 
 **Bad vs Good:**
 
@@ -940,6 +1037,8 @@ export function About() {
 
 ## S15 — Identical 3-column feature rows with icon + title + sentence
 
+**Coverage:** semi-auto — check.mjs identical-triple candidates; feature count follows the brief.
+
 **Detect:** count feature items that share the same structure
 (`icon + h3 + one sentence`) and the same column count. Visual test: 3
 columns, each with a 20px icon, a 16–18px title, and one sentence of
@@ -958,7 +1057,10 @@ number, no example, and no comparison. Three identical triples in a row
 produce the same reading rhythm three times, so the reader skims all
 three and retains none.
 
-**Replacement:** at most 3 feature items per page, and each item must
+**Replacement:** the feature count follows the brief — four real
+features are four items, two are two (`rules/copy.md` C10 §10.4);
+padding to three and cutting to three are both template moves. What
+fails is identical form: each item must
 differ in at least 2 of: (a) content type (one item has a number with a
 source, one has a code sample, one has a screenshot or table); (b) length
 (one item is 1 sentence, one is 2–3 sentences with an example); (c) layout
@@ -1013,6 +1115,8 @@ export function Features() {
 ---
 
 ## S16 — Trust-logo strip of greyed fake logos
+
+**Coverage:** manual — logo source truth.
 
 **Detect:** grep for `logo`, `trusted by`, `as featured in`, or a row of
 `<img>` elements with `grayscale opacity-` classes. Visual test: a row of
@@ -1076,6 +1180,8 @@ export function Customer() {
 
 ## S17 — Gradient text on headings as the only hierarchy device
 
+**Coverage:** semi-auto — check.mjs gradient-text candidates.
+
 **Detect:** grep for `bg-clip-text text-transparent` on an `h1`/`h2`/`h3`.
 Visual test: the heading's colour is a gradient, and no other hierarchy
 device (size step, weight step, spacing, rule, or position) distinguishes
@@ -1121,6 +1227,8 @@ export function Heading() {
 ---
 
 ## S18 — Blurred gradient blobs / glow orbs behind content
+
+**Coverage:** manual — blob/glow judgement.
 
 **Detect:** grep for `blur-3xl`, `blur-2xl`, `rounded-full` + `bg-*-500/`
 with `absolute`, or `radial-gradient` in CSS. Visual test: a large,
@@ -1174,13 +1282,18 @@ export function Hero() {
 
 ## S19 — The same call to action repeated verbatim in every section
 
+**Coverage:** semi-auto — check.mjs repeated-label candidates; slot legality is manual.
+
 **Detect:** grep for the button label text (`Get started`, `Try it free`,
 `Learn more`, `Sign up`) and count occurrences per page. Visual test:
 the same label appears in ≥ 3 sections.
 
 ```bash
 grep -rnoE 'Get started|Try it free|Learn more|Sign up' src/ | wc -l
-# Fail if one label occurs >= 3 times on one page, or if every section ends with a button carrying the same label.
+# The main action may repeat verbatim only in its four slots — nav, hero,
+# close, phone bar (rules/copy.md C05) — at most twice on one screen.
+# Fail if the same label ends 2 or more content sections, or appears
+# anywhere outside those slots.
 ```
 
 **Why:** repeating one CTA label in every section makes the label
@@ -1189,12 +1302,15 @@ of them say the same words. The mechanism is a single button component
 with a hard-coded label pasted at the end of each section, so the page's
 only action is repeated instead of specified per section.
 
-**Replacement:** at most 2 primary buttons per page, with different labels
-that name the action and its object: `"Start free trial"` (hero),
-`"View pricing"` (pricing section), `"Read the deploy guide"` (docs
-section). Section endings that need no action end with a text link or
-with nothing — a section must not end with a button unless the button's
-action is the section's subject. Secondary actions are text links
+**Replacement:** one main action, one wording. The main action reads
+the same in the nav, the hero, the close, and the phone bar — and
+nowhere else (`rules/copy.md` C05); one screen shows it at most twice.
+Content sections do not end with the main action repeated: a section
+ending that needs an action names that section's own next step
+(`"View pricing"` in the pricing section, `"Read the deploy guide"` in
+the docs section), and a section that needs no action ends with a text
+link or with nothing — a section must not end with a button unless the
+button's action is the section's subject. Secondary actions are text links
 (`text-sm font-medium text-primary underline-offset-4 hover:underline`),
 not buttons.
 
@@ -1237,6 +1353,8 @@ export function Page() {
 ---
 
 ## S20 — Fabricated testimonials with invented names and generic praise
+
+**Coverage:** manual — testimonial source truth.
 
 **Detect:** grep for `testimonial`, `review`, or a quote block
 (`<blockquote>`) and check each quote for (a) a full name, (b) a role and
@@ -1306,6 +1424,8 @@ export function Testimonial() {
 
 ## S21 — Truncated value axis on a bar/column chart
 
+**Coverage:** manual — chart geometry read against the data.
+
 **Detect:** in a bar or column chart, read the lowest gridline label.
 Visual test: the lowest gridline label is above 0 while the bars start at
 that label — bar heights are not proportional to the values. Numeric test:
@@ -1340,7 +1460,10 @@ truncation in words on the chart (for example "Axis starts at 4,000");
 missing, the axis starts at 0. A truncated axis is never used to make
 growth look larger; when the honest 0-based chart looks flat, the fix is
 a different presentation (a line chart, or a table with the values) —
-not a cut axis.
+not a cut axis. Chart geometry beyond this gate — scales, connectors,
+reconciliation — is specified once in `patterns/diagrams.md` and
+`rules/design-tokens.md` §9.5 (see S26); this entry is the summary the
+gate enforces.
 
 **Bad vs Good:**
 
@@ -1368,6 +1491,8 @@ const scale = (value: number) =>
 ---
 
 ## S22 — Crude geometric SVG doodle as the Hero's main visual
+
+**Coverage:** manual — hero asset judgement.
 
 **Detect:** open the Hero at 1440 px. The pattern is present when the
 Hero's main visual is an illustration built only from geometric SVG
@@ -1510,6 +1635,8 @@ export function HeroFigure() {
 
 ## S23 — Rebuilding a site you have no right to rebuild
 
+**Coverage:** manual — rights and terms check.
+
 **Detect:** process test, not a code grep. Open the rebuild plan
 (`docs/rebuilds/<site>/`): it must record a rights basis (the site
 owner plus the permission) and a terms-of-service check, both dated
@@ -1565,6 +1692,8 @@ Out of scope: /blog (keeps pointing at acme.example/blog, disclosed).
 ---
 
 ## S24 — Glass as decoration: frost, blur, or glow with no readable surface underneath
+
+**Coverage:** semi-auto — check.mjs backdrop-blur in components; budgets and glass contrast are visual + qa.mjs.
 
 **Detect:** glass on a page is found by its CSS classes (the glass
 lives in the token file's `.glass-*` classes, never as a `backdrop-blur`
@@ -1708,49 +1837,18 @@ S24 even if it looks fine in one screenshot.
 
 ## S25 — Copy that reads as model-written: ban words, stock lines, device overuse
 
-**Detect:** grep the page copy for the ban-word list (47 words), the
-stock lines (18), the default cast (17 person names) and default
-companies (11 names), process talk, and the stale year; then count the
-devices against the budget table in rules/copy.md C07. Full lists,
-budgets, and the lint procedure live in rules/copy.md (C07–C09, C14);
-this rule is the summary the self-check gate enforces.
+**Coverage:** semi-auto — check.mjs ban words/stock/cast/process; device budgets counted by hand (copy C07).
 
-```bash
-# Ban words — 0 matches required (literal uses stay: a climbing harness,
-# bespoke tailoring, a seamless knit, an elevated terrace, a game's realm)
-grep -rniE '\b(delve|tapestry|testament to|realm|embark|beacon|multifaceted|paradigm|myriad|plethora|meticulous|intricate|interplay|garner|boasts|elevate|unlock|unleash|empower|harness|supercharge|turbocharge|seamless|effortless|cutting-edge|revolutionary|transformative|holistic|next-level|next-generation|world-class|best-in-class|game-changer|game-changing|state-of-the-art|bespoke|synergy|leverage|reimagine|powerful|robust|nestled|unparalleled|unrivalled|industry-leading|mission-critical|future-proof)\b' src/
-# Stock lines — 0 matches required
-grep -rniE "(in today.s fast-paced world|unlock the power of|the future of .* is here|say goodbye to|whether you.re .* or|join thousands of|trusted by teams worldwide|imagine a world where|ready to transform your|look no further|one-stop shop|made simple|at your fingertips|in just a few clicks|it.s not just a|not only .* but also|here.s the thing|let that sink in)" src/
-# Default cast and companies — 0 matches required (names come only from the brief)
-grep -rniE '\b(Priya|Okafor|Marcus|Dana|Aisha|Lena M\.|Tomas|Nora|Maya|Mara|Theo|Isla|Ines|Jess|Sarah J\.|Elara)\b' src/
-grep -rniE '\b(Fieldnote|Kestrel|Halcyon|Brightloop|Acme|Northwind|Lumen|Nimbus|Apex|Zenith|Vertex)\b' src/
-# Process talk — 0 matches required
-grep -rniE '(this section shows|below, you.ll find|here are [0-9]+ reasons|we.ve added)' src/
-```
-
-**Why:** each ban word stands in for a fact ("seamless" for the setup
-steps, "robust" for the failure case, "powerful" for the figure), each
-stock line fits any business, and each device (two-fragment headings,
-"X, not Y" frames, negation runs, dry closers, footer sign-offs) works
-once and reads as a template when repeated. The mechanism is
-repetition of a fixed move, not any one word.
-
-**Replacement:** follow rules/copy.md. The five rules (C01–C05): the h1
-names the category in 2–8 words; the first screen holds one hard fact;
-every heading has a noun; buttons are a verb + object, 1–5 words; at
-most 10 distinct button labels per page, main action worded identically
-everywhere. Device budgets (C07): two-fragment headings at most 1,
-number-pair 0–1, contrast frames at most 2 in all, negation runs at
-most 1, virtue words 0 (lint allows 2 literal uses), dry closers at
-most 2, puns at most 1 and never the h1, footer sign-offs 0, eyebrows
-1–2, testimonials only from the brief, response-time promises 1,
-"Since [year]" 1 — over budget WARN, at or above 2 × budget + 1 FAIL.
-Interface copy (C11): errors name the field and the fix beside it;
-confirmations are titled action + object, never "Are you sure?";
-reversible actions offer undo ("Project archived. Undo"); toggles
-describe the ON state; empty states point forward; placeholder values
-are format examples only. Pick one voice register and write the voice
-card and the 11-field fact sheet on the plan (C10), never on the page.
+**Gate summary.** The copy rules live in `rules/copy.md` — the five
+rules (C01–C05), device budgets (C07), ban words and stock lines
+(C08–C09), voice and fact sheet (C10), interface copy (C11), and the
+copy-lint (C14). This entry exists so the gate has one name for the
+failure: copy that stands in for facts ("seamless" for the setup
+steps, "robust" for the failure case), stock lines that fit any
+business, and devices repeated until they read as a template. The
+self-check enforces it as Check 15 (full lint) with a spot-check in
+Check 8; the lists and budgets are maintained in copy.md only, so the
+two files cannot drift apart.
 
 **Bad vs Good:**
 
@@ -1771,6 +1869,8 @@ card and the 11-field fact sheet on the plan (C10), never on the page.
 ---
 
 ## S26 — Dishonest comparison charts: moved points, mismatched axes, unreconciled walks
+
+**Coverage:** manual — chart honesty recomputed against the data.
 
 **Detect:** a dumbbell, slopegraph, or waterfall chart is present.
 Visual test: in a dumbbell chart, compare the two dots of one row
@@ -1861,78 +1961,20 @@ const yBottom = Math.round(y(bottom / 100));
 
 ## S27 — Section openings: twelve ways in, never the label
 
-**Detect:** process and visual test, not a code grep. Open the page at
-1440 px and read each section's opening: it must be one of the twelve
-below. A section that opens with a small tracked-caps label above its
-heading fails S04; a section that opens with none of the twelve and no
-label (a heading that starts mid-thought with no orientation) is
-recorded in the review note and fixed by picking one.
+**Coverage:** merged into S04 — see S04 coverage.
 
-**Why:** the reflex is a small tracked-caps label above the heading,
-and the reflex is the tell (S04). The label names what comes next
-instead of giving the reader something they do not yet know. Each
-opening below rides on a fact, a destination, or an identifier that is
-already present; none of them announces the section's category.
-
-**Replacement:** ask what the reader does not yet know. If nothing,
-open with nothing. If something, it rides on a fact, a destination, or
-an identifier, never on a name for what comes next. Twelve ways in:
-
-1. **Nothing:** air above, the heading flush.
-2. **The heading announces itself:** the subject in its first two
-   words. Usually the best move.
-3. **A lead-in inside the paragraph** in a heavier weight, never on its
-   own line.
-4. **A drop cap,** one a page, first paragraph only.
-5. **A rule that does more than rule:** hairline, fleuron, double rule,
-   colour edge, or pure gap; one divider language, varied in weight and
-   placement from seam to seam.
-6. **A numeral at graphic scale,** one a page at most and never in the
-   hero by habit: only when the number is real and is the point (an
-   issue, a year, a price that is the offer).
-7. **A real ordered list** with a counter when the sequence is genuine.
-8. **A caption below** the content instead of a label above it.
-9. **Marginalia** in the outer margin beside the body.
-10. **A change of paper:** the band's edge is the break.
-11. **A running head or folio:** continuous chrome at the page edge,
-    legal because it persists rather than announces.
-12. **Persistence:** the heading stays in view while its content scrolls
-    beneath.
-
-Two moves may share a section; three is noise. Use one opening, or two
-alternating, rotated against the log. Legal labels that are not
-openings (and therefore do not count against this rule): a figure
-caption, a table header, a form label, a legend, a nav or tab label, a
-byline or time element, a unit after its figure, a code block's real
-filename, a live status chip, one linked announcement that goes
-somewhere real, a plan name (which usually wants to be the heading).
-
-**Bad vs Good (openings, not code):**
-
-```md
-// Bad — S27: every section opens the same way, with a label that names the category
-Features
-Everything you need
-
-Pricing
-Simple plans
-
-FAQ
-Common questions
-```
-
-```md
-// Good — S27: the heading announces itself; a rule does the work between sections
-Everything you need, in one bill
-— (hairline, then the pricing table)
-
-What it costs, per seat
-— (a change of paper, then the plans)
-```
+**Merged into S04.** The twelve section openings are part of S04's
+Replacement now — the ban and its alternatives live in one place.
+This entry stays so existing references resolve: a section that opens
+with a small tracked-caps label above its heading fails S04; a section
+that opens with none of the twelve and no label is recorded in the
+review note and fixed by picking one.
 
 ---
 
 ## S28 — Scroll narrative without a budget: an unpaced scrub, a visible seam, or a story with no still state
+
+**Coverage:** semi-auto — smooth-scroll/listener greps; seams and still state are visual.
 
 **Detect:** count scrub narratives per page (a pinned section whose
 content advances with scroll); count beats in the narrative's data
@@ -1963,7 +2005,10 @@ invented its own.
 **Replacement:** the numbers in patterns/scroll-narrative.md, all of
 them fixed. At most 1 scrub narrative per page, and it is the page's
 only Hero effect (D6 amendment); 0 on data-dense screens. 5–7 beats;
-per beat an eyebrow of 2–4 words, a title of 3–6 words, a body of at
+per beat a chapter marker of 2–4 words (sentence case or a mono
+numeral — never the S04 ALL-CAPS stamp style; beat markers are exempt
+from S04's one-label cap because they sequence one pinned story, not
+sections), a title of 3–6 words, a body of at
 most one sentence, 0–3 tags; the last beat is the product plus the
 call to action. diveScroll 1.3, connScroll 0.9 (architecture B
 only), linger 0–1 kept ≤ 0.6, crossfade 0.12 (0.08 in architecture
@@ -2012,6 +2057,8 @@ export function ScrubGood() {
 
 ## S29 — Section grounds without discipline: three washes, a ground on a card, or a wash that eats the text
 
+**Coverage:** semi-auto — check.mjs ground count; contrast on the ground result is manual.
+
 **Detect:** count distinct ground classes per page; check each is used
 once; check the pair against the avoids table; check the contrast
 table exists in the page's check record.
@@ -2024,7 +2071,10 @@ grep -rn 'ground-' src/ --include='*.tsx' | grep -i 'card'
 grep -rn 'backdrop-blur\|backdrop-filter' src/ --include='*.tsx' --include='*.css'
 # Must be 0: grounds are painted on ::before, never filtered (S24).
 grep -rn 'linear-gradient(' src/index.css | grep -v '120px'
-# Must be 0: the only linear-gradients are the 120px edge-fade masks (S01).
+# Must be 0 in ground CSS: the only linear-gradients a ground uses are
+# the 120px edge-fade masks. A token gradient for the single hero
+# effect (S01) or a single-word heading (S17) is defined in tokens.css
+# under its own name and is not a ground.
 ```
 
 **Why:** a ground is the easiest way to make a technical page look
@@ -2090,6 +2140,8 @@ export function GroundsGood() {
 
 ## S30 — A font with no recorded licence or source
 
+**Coverage:** auto — check.mjs font source+licence recording.
+
 **Detect:** grep `tokens.css` for the `--font-*` tokens. Every one
 must carry a comment naming the family, its source, and its licence.
 A family loaded from a URL with no licence recorded fails; a family
@@ -2146,6 +2198,8 @@ families, the weights actually loaded, and the licence table.
 
 ## S31 — A carousel with no controls, or autoplay the reader cannot stop
 
+**Coverage:** semi-auto — check.mjs autoplay-without-pause candidates; behaviour is qa.mjs + visual.
+
 **Detect:** grep for `setInterval`, `autoPlay`, or `autoplay` in a
 carousel file, and for the pause control beside it. Grep for
 `inert` on slides that are not the active slide. Visual test:
@@ -2198,6 +2252,96 @@ fixed slide height.
 
 ---
 
+## S32 — Mobile navigation that cannot be reached
+
+**Coverage:** semi-auto — check.mjs flags nav hidden at mobile widths
+with no toggle in the project; qa.mjs at 390px plus a manual open/close
+pass confirm it works.
+
+**Detect:** at 390 px, the primary navigation links are not visible
+and there is no working way to reach them: the link list is
+`hidden md:flex` with no toggle button, the toggle exists but does
+nothing, or the menu opens only on hover. Visual test: load the page
+at 390 px and try to reach every top-level destination with one
+thumb, without scrolling to the footer.
+
+```bash
+# Nav hidden below a breakpoint — every match needs a toggle beside it
+grep -rnE 'hidden (md|lg):(flex|block)' src/ --include='*.tsx'
+# A toggle must announce itself and its state
+grep -rnE 'aria-expanded' src/ --include='*.tsx'
+# Fail if the first grep matches a nav and the second finds no toggle
+# controlling it. A toggle with no aria-expanded/aria-controls fails too.
+```
+
+**Why:** the desktop nav is built first and the mobile state is an
+afterthought: `hidden md:flex` deletes navigation on exactly the
+screens most visitors use, and a decorative hamburger that toggles
+nothing — or a menu that opens on hover, which touch cannot do —
+leaves the footer as the only way around the site. The mechanism is
+a breakpoint class with no paired control.
+
+**Replacement:** below `md` (768px) one of two shapes, no third:
+(a) the links stay visible — wrapped onto a second row or in a
+horizontally scrollable strip with visible affordance; or (b) a
+toggle button, at least 44×44 px, labelled ("Menu" text or
+`aria-label="Open menu"`), carrying `aria-expanded` and
+`aria-controls` naming the panel it opens. The panel's links are at
+least 44 px tall, the current page carries `aria-current="page"`,
+Escape closes the panel and returns focus to the toggle, and
+choosing a link closes it. No hover-only menus anywhere; a submenu
+that needs hover on desktop opens on click or focus on touch. The
+toggle is a real `<button>`, never a clickable div, and the panel is
+in the DOM in reading order after the toggle, not teleported to the
+end of the body.
+
+**Bad vs Good:**
+
+```tsx
+// Bad — S32: links deleted on mobile, hamburger toggles nothing
+<header className="flex items-center justify-between px-4 py-3">
+  <span className="font-semibold">Fieldnotes</span>
+  <nav className="hidden items-center gap-6 md:flex">
+    <a href="/features">Features</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/docs">Docs</a>
+  </nav>
+  <span className="text-2xl md:hidden">☰</span>
+</header>
+```
+
+```tsx
+// Good — S32: labelled toggle, aria state, 44px targets, Escape closes
+<header className="px-4 py-3">
+  <div className="flex items-center justify-between">
+    <span className="font-semibold">Fieldnotes</span>
+    <button
+      type="button"
+      className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-sm font-medium md:hidden"
+      aria-expanded={open}
+      aria-controls="site-nav"
+      onClick={() => setOpen(!open)}
+    >
+      Menu
+    </button>
+    <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+      <a href="/features">Features</a>
+      <a href="/pricing" aria-current="page">Pricing</a>
+      <a href="/docs">Docs</a>
+    </nav>
+  </div>
+  {open && (
+    <nav id="site-nav" aria-label="Primary" className="mt-2 border-t border-border md:hidden">
+      <a href="/features" className="flex min-h-11 items-center">Features</a>
+      <a href="/pricing" aria-current="page" className="flex min-h-11 items-center">Pricing</a>
+      <a href="/docs" className="flex min-h-11 items-center">Docs</a>
+    </nav>
+  )}
+</header>
+```
+
+---
+
 ## Checklist (run before handover)
 
 - [ ] `grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]' src/` returns 0 matches (S02).
@@ -2246,8 +2390,8 @@ fixed slide height.
 - [ ] Comparison charts are honest: dumbbell/slopegraph/waterfall follow
   the §9.5 rules — shared domains/scales, connector geometry, complexity
   budget, waterfall reconciles with the equation printed (S26).
-- [ ] Every section opens with one of the twelve openings in S27 — never
-  a tracked-caps label above a heading (S04); at most two opening moves
+- [ ] Every section opens with one of the twelve openings in S04 — never
+  a tracked-caps label above a heading; at most two opening moves
   per section.
 - [ ] At most 1 scrub narrative per page, and it is the page's only
   Hero effect; 5–7 beats; no smooth-scroll library; seam endpoints
@@ -2259,6 +2403,10 @@ fixed slide height.
   body 7:1 and secondary 4.5:1 measured on the ground result and recorded
   in the page's check record; on dark, arcs is button-only in the bottom
   third.
+- [ ] Mobile navigation (S32): at 390 px every top-level destination is
+  reachable — links visible, or a labelled 44px toggle with
+  `aria-expanded`/`aria-controls`, panel links ≥ 44 px tall, Escape
+  closes and returns focus; no hover-only menus.
 - [ ] Carousel (S31, patterns/carousel.md): autoplay off by default,
   interval ≥ 5s, pause control whenever autoplay is on, manual
   navigation stops autoplay until Play; 44px prev/next, dots as

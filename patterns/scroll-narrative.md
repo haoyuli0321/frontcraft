@@ -147,8 +147,10 @@ move.
 
 - 5–7 beats. Fewer than 5 is a reveal, not a narrative; more than 7 is
   a page that will not be finished.
-- Per beat: eyebrow 2–4 words, title 3–6 words, body at most one
-  sentence, tags 0–3.
+- Per beat: chapter marker 2–4 words (sentence case or a mono numeral,
+  never the S04 ALL-CAPS stamp style — beat markers sequence one pinned
+  story and are exempt from S04's one-label cap), title 3–6 words, body
+  at most one sentence, tags 0–3.
 - The last beat is the hero product plus the call to action. It takes
   a higher `scroll` override and some `linger`; transit beats stay
   brisk.

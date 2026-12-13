@@ -31,10 +31,14 @@
 >   fades; loops and canvas effects settle to their final state.
 >
 > ```tsx
-> // app root — mandatory, checked by the verifier (DECISIONS D9)
+> // app root — mandatory, checked at the gate (DECISIONS D9)
 > import { MotionConfig } from "motion/react";
 > <MotionConfig reducedMotion="user">{children}</MotionConfig>
 > ```
+
+Recipe numbers run M1–M18. M9 (glass controls) lives in
+`patterns/liquid-glass.md`, where the material spec is; the press
+light and swell numbers there are the M9 recipe.
 
 ---
 
@@ -433,7 +437,7 @@ the rest of the page, and the count-up is a 0.6s reveal of that real value.
 
 **When NOT to use:** Marketing stats with no source ("50,000+ happy
 customers", "99.9% satisfaction") — if the number is not in the data, there
-is no count-up; there is a fabricated number, and the verifier rejects it
+is no count-up; there is a fabricated number, and the gate rejects it
 (DECISIONS D9, `AGENTS.md` §5: no fabricated numbers in counters or stats).
 Also never on a number that updates live — a counter that re-counts on every
 tick is a distraction, not a reveal.

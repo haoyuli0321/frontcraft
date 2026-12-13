@@ -36,9 +36,9 @@ Taste Skill copy system (`copy.md`, `copy-voice.md`, `copy-registers.md`,
 Deliberately not taken from the sources: the source's no-caption house
 rule (frontcraft requires a caption on the hero figure, S22, and on
 every figure that carries a specification); the source's section-opening
-moves (those belong to the section-opening rule, not to copy
-discipline); the source's `[metric]` placeholder convention (that
-belongs to the metrics rule, not to copy discipline).
+moves (those belong to the section-opening rule, S04, not to copy
+discipline); the source's `[metric]` placeholder convention (missing
+facts use the one marked-slot mechanism, C12.3).
 
 ## How to use this file
 
@@ -205,7 +205,13 @@ page's link list. A verb plus an object ("Book a room", "Order a cake",
 **Replacement:** a button label is 1 to 5 words, starting with one of
 these verbs: book, buy, order, pre-order, reserve, try, start, get,
 download, compare, see, watch, read, find, join, subscribe, sign up,
-contact, configure, add, send, email, request. A bare noun is allowed
+contact, configure, add, send, email, request. That list is for page
+actions — the offers a visitor chooses between. Interface actions
+inside a product use the plain verb of the operation instead (C11):
+save, delete, create, cancel, edit, remove, archive, discard, undo,
+confirm. "Save draft", "Delete project", "Cancel" are correct labels;
+forcing them through the page-action list produces "Get rid of
+project", which is worse. A bare noun is allowed
 only where the link opens that thing ("Pricing", "Rooms"). Never
 "Learn more", "Read more", "Discover", "Explore", "More", or "Click
 here". A bare "Learn more" is fixed by suffixing the destination
@@ -261,7 +267,8 @@ actions in the hero (1 on a place). The main action names the
 transaction ("Book a room", "Order a cake", "Start a free trial"; on a
 place the brief's order or booking, else "Get directions", never a side
 event) and reads the same in the nav, the hero, the close, and the phone
-bar — and nowhere else. One screen shows it at most twice: the nav's
+bar — and nowhere else (content sections name their own next step or
+end without a button; `rules/anti-slop.md` S19). One screen shows it at most twice: the nav's
 button and the hero's on a desktop, the hero's on a phone. A third copy
 on one screen is a FAIL. A low-pressure exit for browsers is allowed
 where the register fits ("See the rooms first"). The close restates the
@@ -380,7 +387,7 @@ see the row note).
 | Strip of figures | facts from the brief only | any invented figure | — | an invented figure is a FAIL under S07, not a WARN |
 | Lists of three | when there are three things | — | — | never in consecutive sentences |
 | Step numbers on cards | only where the order is the content | — | — | none on features that read in any order |
-| Eyebrow labels | 1–2 | 3–4 | 5 | a heading that names the thing needs none; S04 caps ALL-CAPS labels at 1 per page |
+| Eyebrow labels | 1 | 2 | 3 | a heading that names the thing needs none; S04 caps ALL-CAPS labels at 1 per page, hero only, and that cap is hard — this budget counts eyebrow-style labels in any case |
 | Testimonials | the brief's only | — | — | any invented testimonial is a FAIL under S20 |
 | Response-time promise | 1, from the brief | 2 | 3 | the same words wherever it repeats |
 | "Since [year]" | 1, from the brief | 2 | 3 | — |
