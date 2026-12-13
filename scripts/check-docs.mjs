@@ -108,6 +108,9 @@ const patternCount = fs
 const exampleCount = fs
   .readdirSync(path.join(root, "examples"), { withFileTypes: true })
   .filter((e) => e.isDirectory()).length;
+const presetCount = fs
+  .readdirSync(path.join(root, "rules", "presets"))
+  .filter((f) => f.endsWith(".md")).length;
 
 const NUMBER_WORDS = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
@@ -138,6 +141,10 @@ const COUNT_STATEMENTS = [
   ["rules/aesthetic-presets.md", /anti-slop\.md` \(S01–S(\d+)\)/, ruleMax, "anti-slop range"],
   [".cursor/rules/anti-slop.mdc", /lists (\d+) banned/, ruleCount, "anti-slop rules"],
   ["DECISIONS.md", /# (\d+) banned slop patterns/, ruleCount, "anti-slop rules"],
+  ["llms-lite.txt", /The (\d+) bans \(S01–S\d+\)/, ruleCount, "anti-slop rules (lite)"],
+  ["llms-lite.txt", /The \d+ bans \(S01–S(\d+)\)/, ruleMax, "anti-slop range (lite)"],
+  ["rules/core.md", /## The (\d+) bans/, ruleCount, "anti-slop rules (core)"],
+  ["rules/aesthetic-presets.md", /## The (\w+) presets/i, presetCount, "preset files"],
 ];
 
 for (const [rel, pattern, actual, what] of COUNT_STATEMENTS) {
@@ -157,7 +164,7 @@ for (const [rel, pattern, actual, what] of COUNT_STATEMENTS) {
   }
 }
 notes.push(
-  `counts: ${ruleCount} anti-slop rules (S01–S${ruleMax}), ${decisionCount} decisions, ${patternCount} pattern files, ${exampleCount} examples`,
+  `counts: ${ruleCount} anti-slop rules (S01–S${ruleMax}), ${decisionCount} decisions, ${patternCount} pattern files, ${exampleCount} examples, ${presetCount} presets`,
 );
 
 // ---------------------------------------------------------------------------

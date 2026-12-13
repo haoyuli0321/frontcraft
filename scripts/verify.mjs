@@ -135,11 +135,13 @@ function collectTextFiles(dir, out = []) {
 
 const rel = (p) => path.relative(ROOT, p);
 const allTextFiles = collectTextFiles(ROOT);
-// llms.txt is the repo-root one-click entry point for web AIs; its
-// extension (.txt) is outside TEXT_EXTS, so include it explicitly in
-// checks 1 and 2 (check 3 covers it via LINK_FILES).
-const LLMS_TXT = path.join(ROOT, "llms.txt");
-if (fs.existsSync(LLMS_TXT)) allTextFiles.push(LLMS_TXT);
+// llms.txt and llms-lite.txt are the repo-root entry points for web
+// AIs; their extension (.txt) is outside TEXT_EXTS, so include them
+// explicitly in checks 1 and 2 (check 3 covers them via LINK_FILES).
+for (const name of ["llms.txt", "llms-lite.txt"]) {
+  const full = path.join(ROOT, name);
+  if (fs.existsSync(full)) allTextFiles.push(full);
+}
 
 /** [start, end) line range (0-based) of the section starting at startRe. */
 function sectionRange(lines, startRe, endRe) {
@@ -301,10 +303,15 @@ const LINK_FILES = [
   "CLAUDE.md",
   "DECISIONS.md",
   "llms.txt",
+  "llms-lite.txt",
   ...fs
     .readdirSync(path.join(ROOT, "rules"))
     .filter((f) => f.endsWith(".md"))
     .map((f) => path.join("rules", f)),
+  ...fs
+    .readdirSync(path.join(ROOT, "rules", "presets"))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => path.join("rules", "presets", f)),
   ...["landing-page", "saas-dashboard", "micro-interactions", "website-rebuild", "presentation-deck", "self-check"].map(
     (s) => path.join("skills", s, "SKILL.md"),
   ),

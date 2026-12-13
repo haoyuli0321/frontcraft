@@ -1519,6 +1519,46 @@ planted-broken page on overflow, console errors, dead link,
 contrast, tap target, and form labelling. Its first run over the
 examples also caught a 20px tap target in carousel, since fixed.
 
+## D34 — Context budget: L1 kernel, per-preset files, llms-lite
+
+**Decision.** The mandatory pre-read is now `rules/core.md` (8 KB:
+build order, token discipline, the 32 bans in one line each, preset
+choice, executors, gate, on-demand triggers) plus the one preset
+file the page picks and one scenario skill. The five rule files
+(317 KB together) became reference, read when a trigger fires —
+primitives before an overlay, copy before page copy, anti-slop full
+text when `check.mjs` flags a ban — instead of "read in full before
+writing code". The seven presets moved out of the single 42 KB
+`rules/aesthetic-presets.md` into `rules/presets/<name>.md`, one
+file each; the old path is now the chooser (P0, category map,
+recording rules) so existing references still resolve. For web chat
+with no repo access there is `llms-lite.txt` (under 8 KB,
+self-contained: bans, preset values, token template, self-check
+summary, no instruction pointing at a local file); `llms.txt` stays
+the full condensed rulebook and says so at the top. The self-check
+skill shrank from 1,043 lines to under 100: executors first, manual
+criteria compressed but complete, check numbering unchanged.
+
+**Reason.** Entry points used to order roughly 100k tokens of
+pre-read before the first line of code — attention dilution and
+token burn for every user, on every page — and `llms.txt` told a
+web chat with no repo access to go read local files it cannot see.
+Progressive disclosure existed at the skill layer only. The kernel
+plus executors carry the normative weight; the long files keep the
+full text for the moment a rule actually bites.
+
+**Deliberately not taken.** Deleting or summarising away rule text
+(the L2 files are unchanged in substance), splitting the scenario
+skills (the deck skill is still the largest single load), and a
+generated llms-full (the hand-maintained `llms.txt` plus check-docs
+count checks keep drift visible without a build step).
+
+**Constraint.** Core one-liners never override the full rule text;
+where they disagree, the rule file wins and core.md is fixed.
+`check-docs.mjs` now also guards the ban count stated in core.md
+and llms-lite.txt and the preset file count, so the kernel cannot
+drift from the rules it summarises.
+
 ## Directory structure
 
 ```
@@ -1528,19 +1568,22 @@ frontcraft/
 ├── DECISIONS.md               # this file
 ├── LICENSE                    # MIT
 ├── README.md                  # project overview, usage, examples
-├── llms.txt                   # one-file condensed rules for web chat models
+├── llms.txt                   # full condensed rulebook (long-context agents)
+├── llms-lite.txt              # D34 — self-contained lite rulebook for web chat
 ├── previews/                  # example + A/B screenshots
 ├── .cursor/
 │   └── rules/
-│       ├── frontcraft.mdc     # always-on: load rules/ + skills index
+│       ├── frontcraft.mdc     # always-on: kernel + preset + skill + executors
 │       ├── tokens.mdc         # design tokens (points at rules/design-tokens.md)
 │       └── anti-slop.mdc      # anti-slop bans (points at rules/anti-slop.md)
 ├── research/
 │   └── github-breakdown.md    # competitor teardown, gap analysis
 ├── rules/
+│   ├── core.md                # D34 — always-loaded kernel (8 KB)
 │   ├── anti-slop.md           # 32 banned slop patterns + replacements (D17–D28, D33)
 │   ├── design-tokens.md       # executable token spec
-│   ├── aesthetic-presets.md   # 7 presets (D17, D22)
+│   ├── aesthetic-presets.md   # preset chooser: P0 + category map (D17, D22, D34)
+│   ├── presets/               # D34 — one file per preset, read only the chosen one
 │   ├── copy.md                # copy system C01–C14 (D20)
 │   └── primitives.md          # Radix/Base UI composition + a11y lint rules
 ├── skills/
@@ -1557,7 +1600,7 @@ frontcraft/
 │   ├── presentation-deck/
 │   │   └── SKILL.md           # D17 — fixed-stage presentation deck
 │   └── self-check/
-│       └── SKILL.md           # visual + code self-check checklist
+│       └── SKILL.md           # handover gate: executors + manual checks (D33, D34)
 ├── patterns/
 │   ├── layouts.md             # layout recipes
 │   ├── components.md          # component recipes

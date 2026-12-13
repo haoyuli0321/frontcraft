@@ -1,0 +1,142 @@
+# frontcraft — llms-lite.txt (self-contained, for web chat)
+
+Paste this whole file into a web AI, then describe the page to build.
+No repo access needed; everything required is in this file. Stack:
+React 19 + TypeScript + Vite + Tailwind CSS v4 unless told otherwise.
+Follow it literally. (Full rulebook: llms.txt in the frontcraft repo.)
+
+## Build order (do not reorder)
+
+1. Pick exactly one preset below; name it in your plan and in the
+   token file header. Bans alone converge on a bare white page with a
+   blue button — the preset makes it a specific product's page.
+2. Write the token file (tokens.css) before any component, using the
+   preset's values. Detect Tailwind major first: v4 = OKLCH +
+   `@theme inline`; v3 = HSL triplets + `hsl(var(--…))`. Never mix.
+3. Build sections with different layout signatures; never invent a
+   number, logo, or testimonial.
+4. Self-check (below) before claiming done. Max 3 fix rounds.
+
+## Tokens
+
+One colour system: shadcn semantic pairs (`--background`,
+`--foreground`, `--card`, `--card-foreground`, `--muted`,
+`--muted-foreground`, `--primary`, `--primary-foreground`,
+`--border`, `--ring`, `--chart-1`…`--chart-5`, `--font-display`,
+`--font-sans`, `--font-mono`, `--radius`). No hard-coded hex or
+palette class (`bg-blue-600`) in components. Max 1 accent per page.
+Type ramp 12/14/16/18/22/28/36/48/64px, max 3 sizes per screen,
+weights 400/500/600 (700 hero only), body 45–75ch. Spacing 4px base;
+max 3 arbitrary values (`p-[13px]`) per page, each commented. Radius:
+one token (6/8/10px), derive sm −4 / md −2 / lg = / xl +4; buttons
+`rounded-md`; max 3 radius values. Breakpoints 640/768/1024/1280/
+1536; no horizontal scroll at 390px. Motion: springs snappy 400/30,
+bouncy 300/12, smooth 200/20, gentle 120/14, defined once; durations
+0.2–0.5s; transform/opacity only; stagger 0.06s total ≤0.5s;
+reduced-motion branch mandatory; import `motion/react`.
+
+## Presets (pick one; values are token assignments)
+
+- Precision SaaS (console/dashboard/admin): background oklch(1 0 0),
+  card same, muted oklch(0.967 0.001 286), border oklch(0.922 0 0),
+  foreground oklch(0.145 0 0), muted-foreground oklch(0.52 0 0),
+  primary oklch(0.45 0.15 262) for actions only, radius 6px, 14px
+  product type, borders as structure, no resting shadows.
+- Editorial Warm (brand/editorial landing): background
+  oklch(0.98 0.01 80) cream, card oklch(0.99 0.008 80), muted
+  oklch(0.95 0.01 80), border oklch(0.65 0.01 80) visible hairline,
+  foreground oklch(0.25 0.02 60), primary espresso oklch(0.35 0.08 50),
+  radius 8px, display serif (Fraunces/Georgia) 48–64px tracking
+  −0.03em, proof as spec tables and captioned figures.
+- Dark Technical (developer tool, dark console): background
+  oklch(0.145 0 0), card oklch(0.205 0 0), muted oklch(0.269 0 0),
+  border oklch(1 0 0 / 10%), primary near-white oklch(0.922 0 0) with
+  oklch(0.205 0 0) text, radius 6px, mono for code/data, one cool
+  restrained data colour, hairlines not shadows.
+- Swiss Modern: pure white oklch(1 0 0), near-black primary
+  oklch(0.205 0 0), one red signal, visible grid, Archivo/Arial
+  Narrow display, radius 8px, asymmetric layouts.
+- Paper & Ink (literary editorial): cream oklch(0.9823 0.0029 84.56),
+  charcoal ink, one crimson accent that can carry text, Cormorant
+  Garamond display, Source Serif body 16px/65ch, radius 8px, drop
+  caps and pull quotes.
+- Paper Desk (paperwork, pilot): warm grey paper in three steps, one
+  warm signal colour, grotesk sans + mono figures, card radius 8px.
+- Type Specimen (type-led): large serif display, asymmetric spans,
+  hairline rules, generous whitespace, typographic call to action.
+
+## The 32 bans (S01–S32)
+
+- S01 No purple/blue gradient wash background; solid surface token
+  per section, accent on one element per viewport.
+- S02 No emoji icons/bullets; inline SVG 16/20px, currentColor.
+- S03 Max 1 card grid per page; sections differ in ≥2 of columns,
+  alignment, background, content type.
+- S04 Max 1 ALL-CAPS label per page, hero only, ≤3 words; section
+  openings vary.
+- S05 Buttons rounded-md; rounded-full only labels/avatars/icon
+  circles; hit area ≥44px touch.
+- S06 No nested cards; border-t rows, divide-y lists, bg-muted inset.
+- S07 Every number names source + date in-section; else data-fill
+  slot (≤2/page), never invented.
+- S08 No generic centred hero; full-height = min-h-[100dvh].
+- S09 Exactly 2 font families + 1 mono; display tracking
+  −0.02/−0.03em; body 45–75ch.
+- S10 Contrast computed: text ≥4.5:1, large/non-text ≥3:1,
+  placeholder ≥4.5:1.
+- S11 Rhythm: hero py-16/24, standard py-12/16, dense py-8/12;
+  max 1 centred section.
+- S12 Resting cards border + bg-card, no shadow; shadow-sm hover,
+  shadow-lg overlays; ≤3 elevations.
+- S13 Hover: background/opacity only, 0.2s; no hover scale on
+  cards/rows/images/headings.
+- S14 Zero unfinished markers/filler; unwritten copy → delete section.
+- S15 Max 3 feature items differing in type/length/layout; concrete
+  capability titles.
+- S16 No trust-logo strip; max 1 named customer case with link.
+- S17 Headings solid token + size/weight step; gradient text one
+  word only.
+- S18 No gradient blobs/glow orbs; border-t, bg-muted, or 1px frame.
+- S19 Max 2 primary buttons, verb + object labels.
+- S20 No fabricated testimonials; real quote needs name, role,
+  company, date, link, one fact. Max 1.
+- S21 Bar axis starts at 0; truncation needs mark + label + values.
+- S22 No crude geometric SVG hero; real UI miniature, spec card, or
+  captioned photography.
+- S23 No rebuilding a site without rights; record basis before fetch.
+- S24 Glass: three grades, ≤1 card + ≤3 controls per viewport, 0 on
+  dense screens, token classes only.
+- S25 Copy: 0 ban words (delve, seamless, robust, elevate, unlock…),
+  0 stock lines ("Say goodbye to", "Whether you're A or B"), h1 names
+  the category in 2–8 words, buttons verb + object, never "Learn more".
+- S26 Diagrams honest: ≤9 nodes, ≤12 arrows, shared scales,
+  waterfall reconciles exactly.
+- S27 Merged into S04.
+- S28 Scroll narrative: ≤1, only hero effect, 5–7 beats, no
+  smooth-scroll library, still frame finished.
+- S29 Section grounds: ≤2 per page, each once, never on a card,
+  body 7:1 on the ground.
+- S30 Every font token names source + licence; webfont URLs recorded.
+- S31 Carousel: autoplay off by default, pause control, 44px
+  prev/next, dots + counter, off-screen inert.
+- S32 Mobile nav reachable: visible links or labelled ≥44px toggle
+  with aria-expanded; Escape closes, focus returns.
+
+Overlays (dialog/menu/select/tooltip/popover) compose Radix or Base
+UI primitives — never hand-rolled, never duplicate role/aria-modal.
+No outline:none without a visible :focus-visible ring (2px, offset 2).
+
+## Self-check before claiming done
+
+Build + typecheck exit 0. Zero TODO/lorem/href="#"/empty handlers.
+Zero unsourced numbers/logos/quotes. Contrast computed for every
+text/background pair, ratios listed. Zero hand-rolled overlays.
+Motion inside budgets. Arbitrary values ≤3, commented; 0 hard-coded
+colours in components. Render mentally at 1440/1024/768/390: no
+overflow, tap targets ≥44px at 390, heading ≤36px at 390. Keyboard:
+Tab order = visual order, focus always visible, Escape closes dialogs
+and returns focus, skip link first on pages with nav. Charts: main
+trend line/area, KPIs carry trend context, numbers via one
+Intl.NumberFormat ($1,907.00). Copy: 0 ban words, h1 names category,
+buttons verb + object. Report PASS/FAIL per item; one FAIL = not
+done. Fix and re-check, max 3 rounds, then report what still fails.
