@@ -24,10 +24,12 @@
 :root {
   --radius: 0.5rem;
 
-  /* Type — 2 families + 1 mono, each with a role */
-  --font-display: "Archivo", "Arial Narrow", sans-serif; /* display >= 56px at stage size, weight 600–700 */
-  --font-sans: system-ui, "Segoe UI", sans-serif; /* body 28px at stage size, overlay 12–16px */
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* chrome, page numbers, data */
+  /* Type — 2 families + 1 mono, each with a role, source, and licence (S30) */
+  --font-display: "Archivo", "Arial Narrow", sans-serif;
+  /* display >= 56px at stage size, weight 600–700 · Google Fonts CSS API · SIL Open Font Licence (sil_ofl) */
+  --font-sans: system-ui, "Segoe UI", sans-serif; /* body 28px at stage size, overlay 12–16px · system stack, nothing to licence */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* chrome, page numbers, data · Google Fonts CSS API · SIL Open Font Licence (sil_ofl) */
 
   /* Colour — semantic pairs, light */
   --background: oklch(1 0 0);

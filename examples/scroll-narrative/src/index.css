@@ -27,10 +27,12 @@
 :root {
   --radius: 0.5rem;
 
-  /* Type — 2 families + 1 mono, each with a role */
-  --font-display: "Fraunces", Georgia, serif; /* headings >= 28px, and the wordmark */
-  --font-sans: system-ui, "Segoe UI", sans-serif; /* body 12-18px */
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* data / map labels */
+  /* Type — 2 families + 1 mono, each with a role, source, and licence (S30) */
+  --font-display: "Fraunces", Georgia, serif;
+  /* headings >= 28px, and the wordmark · Google Fonts CSS API · SIL Open Font Licence (sil_ofl) */
+  --font-sans: system-ui, "Segoe UI", sans-serif; /* body 12-18px · system stack, nothing to licence */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* data / map labels · Google Fonts CSS API · SIL Open Font Licence (sil_ofl) */
 
   /* Colour — semantic pairs, light (paper / ink / forest) */
   --background: oklch(0.975 0.008 95);

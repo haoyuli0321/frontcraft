@@ -27,6 +27,19 @@ treatment arm (built following the frontcraft repo).
    per file, TODO grep, and independent recomputation of contrast pairs
    (OKLCH → sRGB per Björn Ottosson, then WCAG 2.2 relative luminance).
 
+## Limitations
+
+Read this before citing the result. The sample is two page types — one
+landing page, one dashboard — built once each per arm, so it shows the
+rules can work, not how often they do. Judging was a single pass by one
+reviewer against the repo's own checklist and screenshots; there was no
+second judge and no blind scoring, and the reviewer knew which arm was
+which. The model and version that produced the four builds were not
+recorded in the original run, and the exact prompts and build harness
+are not fully in this repo, so the run cannot be repeated bit for bit.
+Treat the numbers below as one documented trial with its method shown,
+not as a benchmark score.
+
 ## Build results (re-run)
 
 | App | `npx tsc -b` | `npm run build` | Notes |

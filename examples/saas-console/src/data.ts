@@ -80,13 +80,13 @@ const FAILURE_REASONS: Array<{ code: string; message: string }> = [
 ];
 
 const CUSTOMERS: Array<{ name: string; email: string }> = [
-  { name: "Mara Jensen", email: "mara.jensen@example.com" },
-  { name: "Tom Okafor", email: "tom.okafor@example.com" },
-  { name: "Priya Nair", email: "priya.nair@example.com" },
+  { name: "Clara Jensen", email: "clara.jensen@example.com" },
+  { name: "Tom Adeyemi", email: "tom.adeyemi@example.com" },
+  { name: "Divya Nair", email: "divya.nair@example.com" },
   { name: "Leo Martins", email: "leo.martins@example.com" },
   { name: "Sofia Rossi", email: "sofia.rossi@example.com" },
   { name: "Dan Kim", email: "dan.kim@example.com" },
-  { name: "Aisha Bello", email: "aisha.bello@example.com" },
+  { name: "Fatima Bello", email: "fatima.bello@example.com" },
   { name: "Noah Berg", email: "noah.berg@example.com" },
   { name: "Emma Silva", email: "emma.silva@example.com" },
   { name: "Omar Haddad", email: "omar.haddad@example.com" },
@@ -95,7 +95,7 @@ const CUSTOMERS: Array<{ name: string; email: string }> = [
   { name: "Yuki Tanaka", email: "yuki.tanaka@example.com" },
   { name: "Ana Petrova", email: "ana.petrova@example.com" },
   { name: "Sam Whitfield", email: "sam.whitfield@example.com" },
-  { name: "Nora Lindqvist", email: "nora.lindqvist@example.com" },
+  { name: "Elin Lindqvist", email: "elin.lindqvist@example.com" },
   { name: "Felix Grant", email: "felix.grant@example.com" },
   { name: "Rosa Almeida", email: "rosa.almeida@example.com" },
   { name: "Jack Moran", email: "jack.moran@example.com" },

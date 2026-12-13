@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Button } from "./components/ui/button";
 import { TransectMap } from "./components/TransectMap";
@@ -10,6 +11,21 @@ import { itemVariants, listVariants, springs } from "./lib/motion";
 // steps) → features (split / full-width visual / numbered list) → compare
 // (table) → order (single action) → footer (L8 sitemap).
 export default function App() {
+  const [navOpen, setNavOpen] = useState(false);
+  const navToggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setNavOpen(false);
+        navToggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [navOpen]);
+
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <a
@@ -38,7 +54,30 @@ export default function App() {
           <Button asChild size="sm" className="ml-auto min-h-11 md:ml-0">
             <a href="/order">Order</a>
           </Button>
+          <button
+            ref={navToggleRef}
+            type="button"
+            className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-sm font-medium md:hidden"
+            aria-expanded={navOpen}
+            aria-controls="site-nav"
+            onClick={() => setNavOpen(!navOpen)}
+          >
+            Menu
+          </button>
         </div>
+        {navOpen && (
+          <nav id="site-nav" aria-label="Primary" className="border-t border-border px-6 md:hidden">
+            <a href="#how-it-works" onClick={() => setNavOpen(false)} className="flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground">
+              How it works
+            </a>
+            <a href="#kit" onClick={() => setNavOpen(false)} className="flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground">
+              The kit
+            </a>
+            <a href="#compare" onClick={() => setNavOpen(false)} className="flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground">
+              Compare
+            </a>
+          </nav>
+        )}
       </header>
 
       <main id="main">

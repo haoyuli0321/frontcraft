@@ -12,6 +12,18 @@ frontcraft is the instruction set we feed our own tools — Claude Code, Cursor,
 
 Two of the nine examples. Same rules, deliberately different results — this is not a house style.
 
+## 30-second try
+
+```bash
+git clone https://github.com/haoyuli0321/frontcraft.git
+```
+
+Open the folder in Claude Code, Cursor, or Codex, then ask for a page in plain words:
+
+> Build a landing page for a trail-mapping app. Follow this repo: pick one preset first, write the token file before any component, and finish with the self-check. Show me the verdict.
+
+That's the whole setup. The tool reads the entry file for its platform by itself; the detail below is for the cases where it doesn't.
+
 ## Using it
 
 Nothing to install. Clone the repo, open the folder in your tool, and describe the page you want.
@@ -26,7 +38,7 @@ The rules themselves are framework-agnostic — tokens, CSS, HTML semantics. The
 
 ## What's in here
 
-`rules/` is the core. [anti-slop.md](rules/anti-slop.md) bans 31 specific template patterns; each ban comes with a way to grep for it and what to do instead, because "make it look premium" is not an instruction a model can follow. [aesthetic-presets.md](rules/aesthetic-presets.md) is the other half: seven named directions — editorial, dark technical, Swiss, paper & ink, and a few more — with real type scales, spacing, and color numbers. Bans alone just produce a blander template; the benchmark section below shows how we know. There are also rules for tokens, copy, and component behavior.
+`rules/` is the core. [anti-slop.md](rules/anti-slop.md) bans 32 specific template patterns; each ban comes with a way to grep for it and what to do instead, because "make it look premium" is not an instruction a model can follow. [aesthetic-presets.md](rules/aesthetic-presets.md) is the other half: seven named directions — editorial, dark technical, Swiss, paper & ink, and a few more — with real type scales, spacing, and color numbers. Bans alone just produce a blander template; the benchmark section below shows how we know. There are also rules for tokens, copy, and component behavior.
 
 `patterns/` holds the recipes we reuse: layouts, forms, container queries, motion, charts, carousels, liquid glass, section grounds, font pairing. Twenty-one files, and they deal in parameters: if a recipe says 24px peek and 44px controls, there's a reason, and it's written down.
 
@@ -44,7 +56,15 @@ Round one of that test failed, and it's worth saying why. The guided dashboard o
 
 Young project, worked on daily, not finished. Gaps we'd rather tell you about than have you find: the keyboard walkthrough in the self-check is still mostly manual, 200% zoom hasn't been measured on every example, a few pattern recipes don't have a visual demo yet, one example still wants real photography instead of CSS scenery, and the console example's JS bundle sits over our own warning line. We're fixing these in the open.
 
-`node scripts/verify.mjs` checks the repo itself — dead links, placeholder copy, every example builds. `node scripts/perf.mjs <dist-dir>` measures a built page against the performance budgets.
+`node scripts/verify.mjs` checks the repo itself — dead links, placeholder copy, every example builds. Three more scripts check a page you build with it: `node scripts/check.mjs <project-dir>` runs the source-level rules (ban words, dead links, hardcoded colors, gradient washes) as one program instead of thirty greps; `node scripts/qa.mjs <dist-dir>` drives a headless browser over the built page — screenshots at four widths, overflow, console errors, dead controls, form smoke test, contrast sampling, tap targets; `node scripts/perf.mjs <dist-dir>` measures it against the performance budgets. All zero-dependency. They detect errors; whether the page is actually good is still judged from the screenshots.
+
+## Glossary
+
+- **Slop** — the default look: gradient wash, pill buttons, card grids, invented numbers. `rules/anti-slop.md` bans 32 specific instances of it.
+- **Preset** — one named aesthetic direction with real numbers attached (type scale, spacing, color). You pick exactly one before writing tokens; mixing presets is how pages go bland.
+- **Token file** — the single file where a page's colors, type, spacing, and radii are defined. Components reference tokens, never raw values, so a direction change is one file, not a search-and-replace.
+- **Pattern** — a recipe with parameters: a layout, a form behavior, a carousel. If a pattern covers the job, you adapt it instead of inventing a layout.
+- **Self-check** — the handover gate in `skills/self-check/`: sixteen numbered checks, three of them runnable programs. A page that fails one is not done, however good it looks.
 
 ## License
 
