@@ -794,7 +794,7 @@ When converting PowerPoint files:
 | Type ramp (§2: 12–64 px, max 3 sizes) | Replaced by the §2.1 stage scale (20–112 px authored, max 3 sizes per slide). | Applies. |
 | Motion budgets (§7: feedback ≤ 0.5 s, stagger total ≤ 0.5 s) | Replaced by the §10 deck budget (entrances 0.6–1.5 s by feeling, stagger delays 0.1–0.4 s, sequence ≤ 1.0 s). | Applies. |
 | L1–L8 layouts (patterns/layouts.md) | Do not apply. Deck layouts come from §8. | Apply to any landing/dashboard page. |
-| Anti-slop S01–S28 | Apply in full, with the §6.3 / §8 screening notes. | Apply in full. |
+| Anti-slop S01–S32 | Apply in full, with the §6.3 / §8 screening notes. | Apply in full. |
 | Max 1 hero effect (D6) | The deck's one background device (§10) is the deck's hero effect. | Applies. |
 
 A deck that needs a responsive page around it (a landing page that

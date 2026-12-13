@@ -32,7 +32,7 @@ returned, not a claim from a search result.
 | `--font-mono` | Code, data, figures, labels that are values | 12–16px | 400 (500 for emphasis) | 0 |
 
 The assigned trio for the Type Specimen preset
-(`rules/aesthetic-presets.md` §7) is:
+(`rules/presets/type-specimen.md`) is:
 
 | Role | Family | Source | Licence |
 |---|---|---|---|

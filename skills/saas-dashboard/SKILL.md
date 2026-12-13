@@ -35,9 +35,10 @@ a hero, or a conversion funnel, stop and load `landing-page` instead.
 4. **Actions.** The 1–3 actions per row or per section the user actually
    takes (retry, edit, delete, export). Each action has a destination
    or a handler; a button with no handler is a failed check.
-5. **Token file.** Read `rules/design-tokens.md` (and the project's
-   `tokens.css` / `components.json` if one exists) before writing any
-   markup. Detect the Tailwind major version first: v3 = space-separated
+5. **Token file.** Core token discipline is in `rules/core.md`; read
+   `rules/design-tokens.md` §8 (starter) when setting up tokens, and
+   the project's `tokens.css` / `components.json` if one exists,
+   before writing any markup. Detect the Tailwind major version first: v3 = space-separated
    HSL + `hsl(var(--…))`; v4 = OKLCH + `@theme inline`. The two never
    mix.
 6. **Colour system.** One system only: Radix Colors 12-step roles or
@@ -69,8 +70,9 @@ a hero, or a conversion funnel, stop and load `landing-page` instead.
 - **Effect budget (D6):** 0 hero effects on data-dense screens. Motion
   is state change only: a row or button fills on hover, a dialog
   opens, a toast appears. No scroll reveals, no staggered entrances.
-- **Preset:** Precision SaaS (`rules/aesthetic-presets.md` §1); a dark
-  console uses Dark Technical (§3) instead. The preset fixes the
+- **Preset:** Precision SaaS (`rules/presets/precision-saas.md`); a
+  dark console uses Dark Technical (`rules/presets/dark-technical.md`)
+  instead. The preset fixes the
   token values, the 14 px type, and the border-structured shell —
   record the choice in the plan before writing tokens.
 

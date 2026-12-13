@@ -1,30 +1,31 @@
 # frontcraft — agent instructions
 
-You are building frontend pages with frontcraft. Read this file first, then
-follow it in order. Do not skip steps.
+You are building frontend pages with frontcraft. Read this file and
+`rules/core.md` first, then follow them in order. Do not skip steps.
 
-## 1. Load the rules (normative — they override taste)
+## 1. Load the kernel, then read on demand
 
-Read these two files in full before writing any code:
+Mandatory pre-read, and nothing else before writing code:
 
-- `rules/design-tokens.md` — the token system. Detect the Tailwind major
-  version first (v3 HSL vs v4 OKLCH — the two never mix), then read the
-  project's token file. Every colour, size, space, radius and shadow you emit
-  must come from tokens. No invented hex values.
-- `rules/anti-slop.md` — 32 banned cheap-AI-page patterns with their
-  replacements. If a design you are about to write matches a banned pattern,
-  stop and use the replacement.
+- `rules/core.md` — build order, token discipline, the
+  32 banned cheap-AI-page patterns in one line each, preset choice,
+  executor commands, and the gate. This is the normative core; it overrides
+  taste.
+- The one preset file you pick (`rules/presets/<name>.md`), chosen
+  from the category map in core.md before writing tokens. Record the
+  choice in the plan and the token file header. Bans alone converge
+  on the same bare white page with a blue button; the preset is what
+  makes the page a specific product's page (P0).
+- Exactly one scenario skill (§2).
 
-Also read `rules/primitives.md` before building any dialog, menu, select,
-tooltip or popover: interactive components compose Radix Primitives (or Base
-UI where noted) — never hand-roll an overlay.
-
-Then read `rules/aesthetic-presets.md` and pick exactly one preset before
-writing tokens (Precision SaaS, Editorial Warm, Dark Technical, Swiss
-Modern, Paper & Ink, Paper Desk, or Type Specimen), recording the choice in
-the plan and the token file header. The bans alone converge on the same bare
-white page with a blue button; the preset is what makes the page a specific
-product's page (P0). Read `rules/copy.md` before writing any page copy.
+Everything else is reference, read when its trigger fires — core.md
+lists the triggers. In short: `rules/primitives.md` before any
+dialog, menu, select, tooltip or popover (never hand-roll an
+overlay); `rules/copy.md` before writing page copy;
+`rules/design-tokens.md` when setting up tokens or charts;
+`rules/anti-slop.md` full text when `scripts/check.mjs` flags a ban.
+Do not pre-read the big rule files in full; the executors enforce
+the machine-checkable rules, and core.md carries the rest.
 
 ## 2. Pick the scenario skill (progressive disclosure)
 
@@ -53,7 +54,8 @@ texture, surface polish, diagrams, explainer, font pairing, cinematic hero,
 carousel, liquid glass, scroll narrative, deck stage, rebuild comparison,
 forms, and container queries.
 Copy the Good form and adapt its tokens — do not invent a new layout from
-scratch when a pattern covers the job.
+scratch when a pattern covers the job. Read a pattern file when you
+build that component or section type, not before.
 
 ## 4. Build in the open, verify before handover
 
@@ -88,8 +90,12 @@ scratch when a pattern covers the job.
 
 ## 6. Where things live
 
+- Always-loaded kernel: `rules/core.md`
 - Decisions and rationale: `DECISIONS.md`
 - Research basis: `research/github-breakdown.md`
-- Rules: `rules/` · Skills: `skills/` · Patterns: `patterns/`
+- Rules: `rules/` (presets in `rules/presets/`) · Skills: `skills/` ·
+  Patterns: `patterns/`
+- Web-chat entry points: `llms-lite.txt` (self-contained) ·
+  `llms.txt` (full condensed rulebook)
 - Runnable examples: `examples/` (nine apps across the presets)
 - Benchmarks and verification harness: `benchmarks/`

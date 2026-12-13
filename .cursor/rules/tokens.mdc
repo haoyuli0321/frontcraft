@@ -8,12 +8,16 @@ alwaysApply: false
 
 # frontcraft tokens
 
-Pick exactly one preset from `rules/aesthetic-presets.md` before writing
-tokens and record the choice in the token file header — bans alone converge
-on a bare white page with a blue button. Read `rules/design-tokens.md`
-before emitting any colour, size, space, radius or shadow. Detect the Tailwind major version first: v3 uses space-separated
-HSL values with `hsl(var(--…))` wrappers; v4 uses OKLCH values with bare
-`var(--…)` and `@theme inline`. The two conventions never mix.
+Pick exactly one preset from the category map in `rules/core.md`
+before writing tokens, read only that preset's file
+(`rules/presets/<name>.md`), and record the choice in the token file
+header — bans alone converge on a bare white page with a blue button.
+Core.md carries the token essentials; `rules/design-tokens.md` is the
+full spec, read when setting up tokens (§8 starter), charts (§9), or
+dark derivation (§4.3). Detect the Tailwind major version first: v3
+uses space-separated HSL values with `hsl(var(--…))` wrappers; v4
+uses OKLCH values with bare `var(--…)` and `@theme inline`. The two
+conventions never mix.
 
 Every value you emit must cite a token. Arbitrary values (`p-[13px]`,
 `w-[137px]`, invented hex) are limited to 3 per page and each needs a

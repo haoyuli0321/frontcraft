@@ -30,9 +30,10 @@ forms, settings, or an admin screen, stop and load `saas-dashboard` instead.
    quotes, or none. Never invent any of these. If none exists, the proof
    section shows the product itself (screenshot, live demo, code sample),
    not fabricated logos or statistics.
-5. **Token file.** Read `rules/design-tokens.md` (and the project's
-   `tokens.css` / `components.json` if one exists) before writing any
-   markup. Detect the Tailwind major version first: v3 = space-separated
+5. **Token file.** Core token discipline is in `rules/core.md`; read
+   `rules/design-tokens.md` §8 (starter) when setting up tokens, and
+   the project's `tokens.css` / `components.json` if one exists,
+   before writing any markup. Detect the Tailwind major version first: v3 = space-separated
    HSL + `hsl(var(--…))`; v4 = OKLCH + `@theme inline`. The two never mix.
 6. **Colour system.** One system only: Radix Colors 12-step roles
    (steps 1–2 backgrounds, 3–5 interactive, 6–8 borders, 9–10 solid,
@@ -66,7 +67,7 @@ forms, settings, or an admin screen, stop and load `saas-dashboard` instead.
   canvas scene) follows the contract in
   `patterns/cinematic-hero.md` — silent loop, still twin, pause
   control, text contrast measured.
-- **Preset:** Editorial Warm (`rules/aesthetic-presets.md` §2) for
+- **Preset:** Editorial Warm (`rules/presets/editorial-warm.md`) for
   brand / consumer / editorial pages. Hero visual must satisfy S22
   (`rules/anti-slop.md`): no crude geometric SVG doodle as the Hero's
   main visual — product pages use a high-fidelity miniature

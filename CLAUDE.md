@@ -2,21 +2,27 @@
 
 This repo teaches you to build frontend pages without cheap AI-template
 tells. `AGENTS.md` (repo root) is the normative instruction file — read it
-in full and follow it in order. This file adds only Claude Code specifics.
+and `rules/core.md` in full and follow them in order. This file adds only
+Claude Code specifics.
 
 ## How to work here
 
-1. **Rules first.** Read `rules/design-tokens.md` and `rules/anti-slop.md`
-   before writing code, and `rules/primitives.md` before any dialog, menu,
-   select, tooltip or popover. Pick exactly one preset from
-   `rules/aesthetic-presets.md` before writing tokens and record the choice;
-   read `rules/copy.md` before writing page copy.
+1. **Kernel first.** `rules/core.md` is the mandatory pre-read: build
+   order, token discipline, the 32 bans in one line each, preset
+   choice, executors, gate. Pick exactly one preset from the category
+   map in core.md and read only that file (`rules/presets/<name>.md`)
+   before writing tokens; record the choice. The big rule files are
+   reference, read on trigger — `rules/primitives.md` before any
+   dialog, menu, select, tooltip or popover; `rules/copy.md` before
+   writing page copy; `rules/anti-slop.md` full text when
+   `scripts/check.mjs` flags a ban. Do not pre-read them in full.
 2. **One scenario skill.** Load exactly one of `skills/landing-page/`,
    `skills/saas-dashboard/`, `skills/micro-interactions/`,
    `skills/presentation-deck/`, `skills/website-rebuild/` (each has a
    `SKILL.md`), then `skills/self-check/` as the handover gate.
 3. **Patterns over invention.** `patterns/` holds `Bad vs Good` recipes from
-   top-tier open-source projects. Use the Good form.
+   top-tier open-source projects. Use the Good form; read a pattern
+   file when you build that component or section type.
 4. **Verify before handover.** Build + type check green, then run the
    executors — `node scripts/check.mjs <project-dir>` (source rules),
    `node scripts/qa.mjs <dist-dir>` (browser QA: screenshots at 1440 /

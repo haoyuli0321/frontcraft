@@ -29,8 +29,9 @@ covers the micro-interactions around it, not the effect itself.
 2. **The motion library.** Motion, imported from `motion/react`
    (`npm install motion`). Never `framer-motion` in new code. Never a
    second animation library on the same page.
-3. **Token file.** Read `rules/design-tokens.md` and the project's
-   token file. Motion presets are tokens, not inline objects — the
+3. **Token file.** Core token discipline is in `rules/core.md`;
+   motion budgets in full are `rules/design-tokens.md` §7. Read the
+   project's token file. Motion presets are tokens, not inline objects — the
    four presets below live in one shared module (e.g.
    `lib/motion.ts`) and are imported, never re-typed per component.
 4. **Reduced-motion decision.** The root wraps the app in

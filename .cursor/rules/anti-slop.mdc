@@ -8,10 +8,13 @@ alwaysApply: false
 
 # frontcraft anti-slop
 
-Read `rules/anti-slop.md` before composing a page. It lists 32 banned
-cheap-AI-page patterns with concrete replacements and `Bad vs Good` code.
-If a design you are about to write matches a banned pattern, use the
-replacement instead of arguing with the rule.
+`rules/core.md` names the bans in one line each and is the mandatory
+pre-read. `rules/anti-slop.md` lists 32 banned cheap-AI-page patterns
+with concrete replacements and `Bad vs Good` code — read the relevant
+ban's full text when `scripts/check.mjs` flags it, or before composing
+a section type you have not built before. If a design you are about to
+write matches a banned pattern, use the replacement instead of arguing
+with the rule.
 
 The short list: no purple/blue gradient wash; no emoji icons or bullets;
 no grid of identical cards as the page; no ALL-CAPS label above every
