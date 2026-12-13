@@ -370,6 +370,20 @@ the autoplay rules, the forms, and the Bad vs Good live in
 | Scrub narrative | camera keyframes, linear | scrub-driven (no fixed duration) | `transform` / `opacity` only | still finished composition, no video loaded |
 | Carousel slide change | smooth (200/20) | 0.2–0.5 s | `x` only, one step per advance | instant switch, no autoplay, no drag |
 | Text swap | tween `easeOut` | 0.3 s per swap, value visible ≥ 2.5 s | `opacity` + `y: 4px` | final value rendered statically, no swap |
+| View transition (route/panel swap) | CSS pseudo-elements, ease-out | root fade 0.18–0.3 s, morph 0.25–0.4 s, ≤ 0.5 s | `opacity` + `transform` on named elements | instant update, no transition |
+
+### Step 13 — View transitions (M18, patterns/motion-recipes.md)
+
+Route changes, list-to-detail navigation and panel swaps may
+cross-fade or morph with the View Transitions API inside the
+Step 2 budgets. The contract (unique names assigned
+dynamically, slow work before the callback, DOM commit only
+inside it, explicit reduced-motion CSS on the pseudo-elements,
+cross-document as decoration only) lives in
+`patterns/motion-recipes.md` M18. Never wrap keystrokes,
+validation, hover, or a library's own layout animation in a
+view transition, and never let one push a state change past
+0.5 s.
 
 ## Checks (run before claiming done)
 

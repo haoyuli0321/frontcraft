@@ -1253,6 +1253,200 @@ count-up without a source, M6). Looping needs the M15 pause
 control; without it, the swap runs one pass and stops on the
 final value, which is the page's real headline word.
 
+## D29 — Forms: behaviour contract by form type, adapted from GOV.UK, Primer, and Carbon
+
+**Decision.** Add `patterns/forms.md`: form-type decision table
+(wizard / settings / dialog / auth), the submit-then-inline
+validation state machine, error-summary thresholds (always for
+wizards, ≥ 3 for product forms), required-marking by majority,
+the input discipline table (type / inputmode / autocomplete,
+never `type="number"`, never block paste, avoid `maxlength`),
+password Show/Hide and single-field OTP, character count,
+file-upload error templates, check-answers and confirmation
+contents, and destructive friction by blast radius.
+`components.md` C2 stays field anatomy and links out; the
+saas-dashboard Forms section keeps density and points here.
+
+**Source.** GOV.UK Design System (alphagov/govuk-design-system,
+alphagov/govuk-frontend — code MIT, documentation OGL 3.0; no
+branding or typeface taken), Primer form/delete patterns
+(primer.style), Carbon form pattern
+(carbon-design-system/carbon, Apache-2.0), all read 2026-12-13.
+The three disagree on timing, summary threshold and required
+marking; the file encodes the decision by form type rather
+than picking one dogma. Wording templates are adapted, not
+copied wholesale.
+
+**Reason.** Form coverage was wiring only (C2, one llms.txt
+line): nothing governed when validation runs, how errors are
+announced, or what an input must declare — exactly the
+decisions generated forms get wrong (keystroke validation,
+per-digit OTP boxes, `type="number"`, pre-disabled submit,
+bare "Invalid input"). The state machine (validate on submit;
+after failure, invalid fields re-validate while typing, valid
+fields only after change + blur) is the most directly
+encodable rule found in any of the three systems.
+
+**Deliberately not taken.** USWDS's validation checklist and
+input mask (both failed their own usability/accessibility
+research; the checklist is deprecated after v3.12.0). Carbon's
+radio pre-selection (manufactures data on consequential
+choices) and disabled-submit on short forms (hides what is
+missing). GOV.UK one-question-per-page as a universal rule
+(wrong for dense settings) and its no-`required`-attribute
+position (inseparable from its server-rendered context;
+programmatic requiredness stays). Unverified completion-time
+statistics from secondary syntheses — plausible, untraceable,
+not encoded as parameters.
+
+**Constraint.** One required-marking convention per product.
+Error summary wording identical to inline wording. Submit
+never pre-disabled. Server validation always runs.
+
+## D30 — Modern CSS platform: container queries, view transitions, anchored overlays
+
+**Decision.** Three integrations, each at the maturity its
+support earns. (1) `patterns/container-queries.md`:
+media/container decision rule, containment silent-failure
+bans, named containers, `rem` component breakpoints from
+content failure, `cqi` clamping, multi-slot verification
+(wired into self-check Check 9). (2) Recipe M18 in
+`patterns/motion-recipes.md`: view transitions inside the D5
+budgets (root fade 180–300ms, morph 250–400ms, 500ms ceiling,
+unique names, slow work before the callback, explicit
+reduced-motion handling on both sides). (3) Recipe C11 in
+`patterns/components.md`: CSS anchor positioning for
+tooltips/menus/popovers with ordered flip fallbacks, triple
+`@supports` gate, and a working non-anchor fallback.
+
+**Source.** MDN documentation (mdn/content — facts extracted,
+prose not copied), support data from mdn/browser-compat-data
+(CC0) and web-platform-dx/web-features (Apache-2.0), Chrome
+for Developers view-transition guides, web.dev Learn CSS
+anchor positioning, all read 2026-12-13. Support as recorded:
+container size queries Baseline widely available 2025-08-14;
+same-document view transitions Baseline newly available
+2025-10-14; cross-document newest (Firefox 162, December
+2026) and therefore decoration only; anchor positioning core
+Baseline newly available January 2026, fallback mandatory.
+
+**Reason.** Zero coverage of all three, and each maps to a
+named weakness: component responsiveness had no method behind
+the 320px/200% criteria (viewport breakpoints cannot express
+"wide in the main column, narrow in the sidebar"); route
+changes had no motion contract; overlay positioning math was
+left to JavaScript measurement or hand-rolled absolute
+placement. Each integration names the silent failure
+generated code hits (container on the component itself,
+duplicate transition names aborting the transition, obsolete
+`inset-area` syntax) — the checkable form frontcraft uses.
+
+**Deliberately not taken.** Scroll-state container queries
+(Chromium-only), element-scoped view transitions
+(Chrome-only), anchored container queries and
+`position-visibility` as load-bearing rules (uneven support),
+container/anchor polyfills as defaults (maintenance-mode or
+opt-in legacy only), style queries as the primary variant
+system (newly Baseline; classes stay the baseline), the
+Tailwind v3 container-query plugin as a dependency (v4 has it
+built in), and every pre-2025 anchor syntax example.
+
+**Constraint.** Container queries own component shape; page
+breakpoints do not move. View transitions never exceed the
+500ms feedback ceiling and never run unguarded. Anchored
+overlays keep primitive behaviour (focus trap, Escape) —
+anchor positioning replaces positioning math only.
+
+## D31 — Dark hierarchy tiers: measured surface steps, three accent roles
+
+**Decision.** Strengthen the dark rules with measured tiers:
+resting card one step (≈1.07–1.14:1) + border; structural
+region (sidebar, top bar, inspector) two-step jump or accent
+tint (≈1.15–1.30:1); overlay a further step + border +
+shadow. Accent split into three roles with three values
+(saturated small solid; lighter desaturated text/icon at
+5:1–7.5:1 preferred; dark container tone for regions),
+saturated solid area 1–3% of viewport (5% ceiling), primary
+text ≈13:1–16.5:1, readable secondary ≈6:1–9:1, selective
+media dimming. Landed in `rules/design-tokens.md` §4.3 and
+the Dark Technical preset's hierarchy-tiers rule.
+
+**Source.** Published dark token values from Radix Colors
+(radix-ui/colors, MIT), Primer (primer/primitives, MIT),
+Carbon (carbon-design-system/carbon, Apache-2.0) and Material
+3 surface-container roles (material-components/material-web,
+Apache-2.0), read and recomputed 2026-12-13: adjacent-step
+ratios Radix Slate dark 1.07–1.14, Primer dark 1.09–1.25,
+Carbon Gray 100 1.20–1.48; Carbon solid blue as dark text
+3.62:1 vs its dark link blue 7.68:1.
+
+**Reason.** The Dark Technical preset had starter values and
+accent discipline but no tier rule, and the benchmark dark arm
+lost first impression to a control with a dark sidebar plus a
+saturated accent. The measured data explains why: one-step
+separation (~1.1:1) is a card boundary, not structure. The
+tiers give the preset the missing structural signal without
+licensing glow or neon (S01/S18 unchanged).
+
+**Deliberately not taken.** Material 2 elevation-overlay
+percentages as current guidance (superseded by surface-
+container roles), literal 60-30-10 area enforcement (measured
+product interfaces use far less saturated area; the 1–3%
+budget replaces it), blanket image dimming, and any system's
+palette values themselves — frontcraft keeps its own tokens
+and takes the ratios.
+
+**Constraint.** Dark is not light inverted (unchanged);
+hierarchy comes from lightness steps and hairlines, shadows
+only on genuinely floating layers; saturated solid never
+becomes a full sidebar background by default.
+
+## D32 — Performance harness: zero-dependency CDP measurement for Check 13
+
+**Decision.** Add `scripts/perf.mjs`: plain Node (≥ 22), no
+dependencies, drives headless Chromium over CDP (the browser
+the screenshot checks already use), injects buffered
+PerformanceObservers before navigation, collects transfer and
+requests from Network events, runs median-of-3 sequentially at
+1440 and 390, and evaluates the Check 13 budget table with
+WARN/FAIL rows and a failing exit code. Two profiles: local
+(unthrottled regression) and mobile (CDP Slow 4G + 4× CPU,
+labelled a lab profile, never a Lighthouse score). Self-check
+Check 13 now names the command instead of calling the harness
+separate work. Not wired into `verify.mjs`: timing variance
+would make the repo gate flaky; measurement runs on demand.
+
+**Source.** Metric semantics from GoogleChrome/web-vitals
+(Apache-2.0: buffered observers, session-window CLS,
+last-entry LCP), throttling and median-aggregation model from
+GoogleChrome/lighthouse and lighthouse-ci documentation
+(Apache-2.0), read 2026-12-13. Method implemented from the
+platform APIs; no code copied. Verified on three examples
+2026-12-13: saas-console PASS (JS parsed 541 KiB WARN),
+cinematic-hero PASS, editorial-landing mobile profile PASS
+(FCP median 2.25s, LCP 3.06s, CLS 0).
+
+**Reason.** Check 13 had thresholds and no instrument — the
+one check that could not be run. Raw CDP reuses the existing
+browser, adds no package weight, and keeps examples
+representative (observers injected by the harness, nothing
+shipped in the page). The assertion shape (warn/error,
+explicit median) is borrowed from Lighthouse CI without its
+dependency stack.
+
+**Deliberately not taken.** Lighthouse CI as a mandatory
+dependency (heavy; optional external validation instead),
+sitespeed.io (monitoring/reporting weight), Unlighthouse
+(parallel whole-site scanning — variance by design), shipping
+web-vitals inside examples (contaminates the measurement),
+naive CLS summation, Resource Timing as the only transfer
+source, and any claim that CDP throttling equals Lighthouse
+simulated throttling.
+
+**Constraint.** Sequential runs, fresh target per run, cache
+disabled, raw runs printed beside medians. Budget numbers
+live in one table in the script, kept in sync with Check 13.
+
 ## Directory structure
 
 ```
@@ -1311,7 +1505,9 @@ frontcraft/
 │   ├── page-shapes.md         # D22 — 21 page shapes, fingerprint, SaaS deck
 │   ├── section-compositions.md  # D22 — 17 compositions, hero postures, nav forms
 │   ├── heroes.md              # D22 — 11 dealt heroes, place hero, hero rules
-│   └── section-recipes.md     # D22 — section recipes in one six-part format
+│   ├── section-recipes.md     # D22 — section recipes in one six-part format
+│   ├── forms.md               # D29 — form behaviour contract by form type
+│   └── container-queries.md   # D30 — component responsiveness, multi-slot verification
 ├── examples/
 │   ├── editorial-landing/     # M4 — Vite + React + TS + Tailwind v4
 │   ├── saas-console/          # M4
@@ -1335,5 +1531,6 @@ frontcraft/
 │   │   └── shots/
 │   └── ab-shots/              # reviewer evidence, round 1 + re-run `r2-` (M5)
 └── scripts/
-    └── verify.mjs             # repo-wide checks (no TODOs, no dead links) (M6)
+    ├── verify.mjs             # repo-wide checks (no TODOs, no dead links) (M6)
+    └── perf.mjs               # D32 — Check 13 measurement harness (CDP, no deps)
 ```

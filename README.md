@@ -22,7 +22,7 @@ For Claude Code, Cursor, Codex, Antigravity, or any other IDE agent. The repo is
 
 For ChatGPT, Claude, Gemini, or any web chat model with no repo access.
 
-1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (157 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
+1. Open [`llms.txt`](llms.txt) in this repo and copy the entire file (163 lines: the anti-slop bans, the token values, the motion budgets, and the self-check gate).
 2. Paste it into a new chat with the web AI as the first message.
 3. In the same message, or the next one, describe the page: what it is, who it is for, and the stack (default: React 19 + TypeScript + Vite + Tailwind CSS v4). Example: "Build a pricing page for a developer tool, three tiers, monthly/yearly toggle, following the pasted rules."
 4. When the model delivers code, ask it to run the self-check gate from the pasted file (`skills/self-check/SKILL.md`, check 16) and paste the filled verdict; a page with any FAIL is not done.
@@ -54,7 +54,7 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [llms.txt](llms.txt) | One-file condensed version for web AI: paste the whole file into a chat model, then describe the page. Anti-slop bans, token values, motion budgets, self-check gate, full index. |
 | [CLAUDE.md](CLAUDE.md) | Claude Code entry point; points at `AGENTS.md`. |
 | [.cursor/rules/](.cursor/rules/frontcraft.mdc) | Cursor rules: `frontcraft.mdc` (always-on), `tokens.mdc`, `anti-slop.mdc`. |
-| [DECISIONS.md](DECISIONS.md) | The 28 architecture decisions (D1–D28) and why each was made. |
+| [DECISIONS.md](DECISIONS.md) | The 32 architecture decisions (D1–D32) and why each was made. |
 | [rules/aesthetic-presets.md](rules/aesthetic-presets.md) | The additive visual system: 7 presets (Precision SaaS, Editorial Warm, Dark Technical, Swiss Modern, Paper & Ink, Paper Desk, Type Specimen) — pick exactly one before writing tokens, so different categories never collapse into one "white background + blue button" template (P0). |
 | [rules/design-tokens.md](rules/design-tokens.md) | Executable token spec: Tailwind v3/v4 detection, one colour system per project, type and spacing scales, computed contrast. §9.5 adds dumbbell/slopegraph honesty rules. |
 | [rules/anti-slop.md](rules/anti-slop.md) | 31 banned cheap-template patterns (S01–S31), each with a greppable test and an exact replacement. |
@@ -86,6 +86,9 @@ Pick your tool, give it the entry point plus the one skill that matches your pag
 | [patterns/section-compositions.md](patterns/section-compositions.md) | 17 section compositions, 8 hero postures, gap steps, canvas and type numbers, 7 nav forms. |
 | [patterns/heroes.md](patterns/heroes.md) | 11 dealt heroes with 1440/390 numbers and motion, place hero, hero rules. |
 | [patterns/section-recipes.md](patterns/section-recipes.md) | Section recipes in one six-part format: app-frame, bento, pricing-three, close-type, footer-statement in full, the remaining recipes as a name index. |
+| [patterns/forms.md](patterns/forms.md) | Form behaviour contract by form type: validation timing state machine, error summary thresholds, required marking, input discipline, password/OTP, file upload, destructive friction. |
+| [patterns/container-queries.md](patterns/container-queries.md) | Component responsiveness: media/container decision rule, containment silent-failure bans, named containers, cqi clamping, multi-slot verification. |
+| [scripts/perf.mjs](scripts/perf.mjs) | Performance budget harness for self-check Check 13: zero-dependency CDP measurement (FCP/LCP/CLS/long tasks/transfer), median-of-3, local and mobile lab profiles. |
 | [research/github-breakdown.md](research/github-breakdown.md) | The research the decisions rest on: a teardown of Radix, shadcn/ui, Base UI, Motion, Magic UI, Aceternity, React Bits, Primer, and the existing design skills. |
 | [benchmarks/AB-REPORT.md](benchmarks/AB-REPORT.md) | A/B benchmark: pages built with frontcraft vs unguided control pages. See below. |
 

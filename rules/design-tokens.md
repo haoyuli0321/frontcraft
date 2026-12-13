@@ -475,6 +475,57 @@ dark reads as glow. Cards are lighter than the canvas — a card
 darker than its ground reads as a hole. Both modes run the full
 gate sweep: every pairing is contrast-checked in both modes.
 
+**Dark hierarchy tiers — measured, not vibes.** Adjacent dark
+surface steps in production systems are subtle: Radix Slate
+dark steps measure 1.07 / 1.11 / 1.10 / 1.10 / 1.14 against
+each other, Primer dark 1.09 / 1.14 / 1.25, Carbon Gray 100
+1.20 / 1.31 / 1.48 (computed from the published token values,
+2026-12-13). One step is enough for a card boundary with a
+border; it is not enough for a structural region. The tiers:
+
+| Tier | Separation from its ground |
+|---|---|
+| Resting card / panel | One step (≈1.07–1.14:1) + 1px border |
+| Structural region (sidebar, top bar, inspector) | Two-step jump or a controlled accent tint, ≈1.15–1.30:1 against the content ground — a hairline alone is not hierarchy |
+| Overlay (menu, popover, dialog) | A further clear step above its parent + stronger border + shadow; never the resting-card surface |
+| Nested surface | Each nesting level lighter; never alternate dark/light/dark for decoration |
+
+Reserve the lightest step for transient or highest-priority
+surfaces; if every card uses it, hierarchy collapses. A
+uniformly mid-dark page whose regions differ by ~1.1:1 has no
+first-impression structure — that is the failure the tiers
+exist to prevent.
+
+**Accent has three roles on dark, with three values.** Small
+solid fills may stay saturated (primary action, selected
+indicator, focus, small data highlights). Accent as text or
+icon is lighter and less saturated than the light-theme solid:
+target ≥ 4.5:1, preferably 5:1–7.5:1 for links and small
+labels — Carbon's solid blue measures 3.62:1 as text on its
+dark ground where its dark link blue measures 7.68:1; copying
+the light solid into dark text is the standard failure.
+Accent as a region (a tinted sidebar, a selected panel) uses
+a dark container tone (Radix steps 3–5 territory) with light
+accent text, never the saturated solid as a full background
+unless the product deliberately wants a brand-coloured shell.
+Saturated solid area stays within 1–3% of the viewport, 5%
+hard ceiling, charts/status/photography excepted: accent on
+the button, every link, every icon, every badge and the
+sidebar at full saturation stops functioning as hierarchy.
+
+**Text targets on dark.** Primary text ≈13:1–16.5:1 on the
+base surface (never pure white on pure black, 21:1 — halation
+and no room for a darker inset). Readable secondary text
+≈6:1–9:1; 4.5:1 is the floor, not the target. Disabled-level
+contrast (≈38% white) is for genuinely disabled content only,
+never placeholders, captions, table metadata or helper text.
+Check every text colour against the **lightest** surface it
+can sit on, not only the page background. Photographic images
+much brighter than the surrounding UI may take
+`filter: brightness(0.8) contrast(1.1)` on dark; product
+screenshots, charts and diagrams are never blanket-dimmed —
+their colours carry information.
+
 ### 4.4 Assertions
 
 - [ ] The token file names the colour system (a) or (b) in one line.

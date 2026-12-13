@@ -1057,6 +1057,123 @@ via a checkbox cell with `aria-label="Select row"`. A table built from
 
 ---
 
+## C11 — Anchored overlay: CSS anchor positioning with a real fallback
+
+**Source:** MDN anchor-positioning documentation (mdn/content,
+read 2026-12-13 — facts extracted, prose not copied) and
+web.dev's Learn CSS anchor-positioning course. Support: core
+anchor positioning Chrome/Edge 125, Safari 26, Firefox 147 —
+Baseline newly available since January 2026. The core is ready
+as progressive enhancement; older Safari/iOS and Firefox are
+common enough that a usable fallback is mandatory. Sub-features
+(`position-visibility`, anchored container queries) are uneven
+and are not load-bearing here. Old syntax from 2023–24
+tutorials — `inset-area`, `position-try-options`, `@try`,
+`flip-x`/`flip-y` — is obsolete; code containing it fails
+review on sight.
+
+**When to use:** Tooltips, menus, popovers and combobox lists
+that must escape clipping, follow a trigger, or flip near
+viewport edges — where the alternative is JavaScript
+measurement. Behaviour still comes from the primitive
+(C3–C6): anchor positioning replaces the positioning math,
+never the focus trap, roving tabindex, or Escape handling.
+
+**When NOT to use:** A tooltip that lives inside a
+`position: relative` row and never flips or escapes clipping.
+Ordinary absolute positioning is cheaper and more compatible;
+anchor positioning must earn its complexity.
+
+**Contract**
+
+- The positioned element is `position: absolute` or
+  `position: fixed`. `position-anchor` does not make a static
+  element float.
+- `position-anchor` is always explicit. Browsers have differed
+  on its initial value across versions; implicit anchoring is
+  not a contract (the popover-invoker case included — explicit
+  naming is clearer in reusable components).
+- `position-area` for ordinary placement (`bottom span-right`
+  and the 3×3 model); `anchor()` only for precise edge
+  geometry. Logical keywords (`block-end`, `inline-start`)
+  wherever direction matters — RTL survives them.
+- **Ordered fallbacks, always.** Minimum useful list for a
+  corner-capable tooltip/menu:
+  `position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;`
+  The combined flip is essential: without it, a corner element
+  may fit nowhere and return to the overflowing primary
+  position. `@position-try` only when a flip is insufficient,
+  list kept short and ordered — first fit wins, none fitting
+  returns to primary.
+- **Cap size independently of flipping:**
+  `max-inline-size: min(22rem, calc(100vw - 2rem))` for
+  tooltips and small menus, component-specific caps for larger
+  panels. Flipping cannot rescue an element wider than the
+  viewport.
+- `anchor-size(width)` for trigger-matched widths (a dropdown
+  at least as wide as its button) instead of JS measurement.
+- `anchor()` takes a fallback value wherever the anchor may
+  not exist; a missing anchor otherwise invalidates the
+  declaration and strands the element unpositioned.
+- **DOM order:** the anchor is laid out before the positioned
+  element; a `display: none` anchor does not count.
+- **Repeated instances scope their names.** In lists and
+  tables, identical anchor names bind to the wrong trigger:
+  unique name per instance, or `anchor-scope` on the component
+  root. A reusable component never assumes one instance per
+  page.
+- **Feature-test the whole core, not one property:**
+  `@supports (anchor-name: --a) and (position-area: bottom) and (position-try-fallbacks: flip-block)`.
+  Chrome 125–127 shipped anchor positioning before all current
+  property names existed; testing `anchor-name` alone passes
+  browsers that then ignore the placement.
+- **The fallback is real.** Outside the `@supports` block:
+  relative/absolute placement for simple tooltips, a centred
+  popover/menu presentation for complex overlays.
+  "Unpositioned at page origin" is not a fallback.
+- **Scroll containers are tested explicitly.** Fallback
+  selection keys off containing-block/viewport overflow; a
+  fixed tooltip can overflow the visible part of a scrolling
+  list without flipping while it remains inside the viewport.
+  Anchored overlays inside scrollable panels, drawers and
+  tables are part of the render check, not an afterthought.
+- `position-visibility: anchor-visible` is optional garnish;
+  the overlay stays usable if the declaration is ignored.
+
+**Bad vs Good**
+
+```css
+/* BAD — obsolete property names, implicit anchor, no fallbacks,
+   no size cap, no @supports gate: in a corner it overflows, in
+   an older browser it sits at the page origin. */
+.tooltip { position: absolute; inset-area: top; }
+```
+
+```css
+/* GOOD — explicit anchor, logical placement, ordered flips
+   including the combined flip, capped size, triple gate, and a
+   working absolute fallback outside it. */
+.tooltip {
+  position: absolute;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  max-inline-size: min(22rem, calc(100vw - 2rem));
+}
+@supports (anchor-name: --a) and (position-area: bottom)
+  and (position-try-fallbacks: flip-block) {
+  .tooltip {
+    position-anchor: --tip-trigger;
+    position-area: block-start;
+    inset: auto;
+    translate: none;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+```
+
+---
+
 ## Component checklist (before handover)
 
 1. Every interactive component composes a Radix primitive (or Base UI where
@@ -1072,4 +1189,9 @@ via a checkbox cell with `aria-label="Select row"`. A table built from
    React state.
 6. Every form control has a visible label, `aria-describedby` and
    `aria-invalid` wiring; every dialog has a `Title`; every icon-only
-   button has an `aria-label`.
+   button has an `aria-label`. Form behaviour (validation timing,
+   error summary, input discipline) follows `patterns/forms.md`.
+7. Anchored overlays follow C11: explicit `position-anchor`, ordered
+   flip fallbacks including the combined flip, capped size, triple
+   `@supports` gate, and a working non-anchor fallback; no obsolete
+   `inset-area` / `@try` syntax anywhere.

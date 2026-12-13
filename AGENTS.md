@@ -45,10 +45,11 @@ handover gate, not optional).
 
 ## 3. Use patterns, don't invent layouts
 
-`patterns/` holds 19 proven recipes — layouts, components and motion, plus
+`patterns/` holds 21 proven recipes — layouts, components and motion, plus
 page shapes, heroes, section compositions and recipes, section grounds,
 texture, surface polish, diagrams, explainer, font pairing, cinematic hero,
-carousel, liquid glass, scroll narrative, deck stage and rebuild comparison.
+carousel, liquid glass, scroll narrative, deck stage, rebuild comparison,
+forms, and container queries.
 Copy the Good form and adapt its tokens — do not invent a new layout from
 scratch when a pattern covers the job.
 

@@ -230,8 +230,16 @@ export function formatNumber(n: number): string {
   `outline: none` without a replacement).
 - **Errors:** error text is 12 px, red (status red only), placed
   directly under the field, linked by `aria-describedby`. The field
-  border turns red only when `aria-invalid="true"`. Errors appear on
-  submit or on blur after the first edit — never on first render.
+  border turns red only when `aria-invalid="true"`. Timing follows
+  the `patterns/forms.md` state machine: validate on submit, then
+  inline — a currently-invalid field re-validates as the reader
+  types so the error clears early; a valid field re-validates only
+  after change and blur. Never on first render, never on keystroke
+  before the first failed submit. Error summary at ≥ 3 errors
+  (focus moves to it, items link to fields, wording identical to
+  the inline messages); below that, focus the first invalid field.
+  Full contract — input discipline, required marking, password/OTP,
+  file upload, destructive friction: `patterns/forms.md`.
 - **Buttons:** one primary submit button per form (`h-9 px-4`),
   secondary actions as text links or ghost buttons. A form with two
   filled buttons is a failed check.

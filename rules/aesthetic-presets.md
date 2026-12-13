@@ -387,6 +387,23 @@ Grounds change in big blocks at the section edge: never on a
 wrapper, no band inside a section, no inset coloured box standing
 in for a ground.
 
+**Hierarchy tiers (the first-impression rule).** One lightness
+step (≈1.07–1.14:1, the measured adjacent-step range of
+production dark scales) separates a resting card, with its
+hairline. A structural region — sidebar, top bar, inspector —
+takes a two-step jump or a controlled accent tint
+(≈1.15–1.30:1 against the content ground); an overlay takes a
+further step plus border and shadow. Full tier table, accent
+roles and text targets: `rules/design-tokens.md` §4.3. The
+failure this prevents: a uniformly mid-dark console whose
+sidebar, cards and content differ by ~1.1:1 each — technically
+layered, visually flat, and beaten at first glance by any page
+with one dark structural region and one saturated signal. On
+this preset the sidebar is the structural region: darker than
+the content ground or accent-tinted, with full saturation
+reserved for the selected item and the primary action
+(saturated solid ≤ 1–3% of the viewport).
+
 ### Colour tension
 
 - **Dark neutrals ~90% of the page.** `--foreground`

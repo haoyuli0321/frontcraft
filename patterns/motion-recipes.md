@@ -984,6 +984,114 @@ function TextSwap({ words = WORDS }: { words?: string[] }) {
 
 ---
 
+## M18 — View transition: the page changes, the reader keeps their place
+
+**Source:** the View Transitions API as documented by MDN
+(mdn/content, read 2026-12-13 — facts extracted, prose not
+copied), the CSS Working Group drafts (UA stylesheet, 0.25s
+default duration), and Chrome for Developers' same-document
+and cross-document guides. Support: same-document
+Chrome/Edge 111, Safari 18, Firefox 144 (Baseline newly
+available 2025-10-14) — production-ready as progressive
+enhancement. Cross-document (Chrome/Edge 126, Safari 18.2,
+Firefox 162 in December 2026) is the newest layer: decoration
+only, never behaviour a reader can be assumed to receive.
+Element-scoped transitions are Chrome-only and are not used.
+
+**When to use:** A view replacement the reader must follow —
+route change, list → detail, tab panel swap, filter result
+replacing a grid. The transition answers "where did that go";
+it is navigation feedback, not decoration.
+
+**When NOT to use:** High-frequency feedback (keystrokes,
+validation messages, hover, toggles — the named presets own
+those), data-dense screens (D6: zero hero effects, and a
+morphing table is a hero effect), or any update whose new
+state does not exist yet when the callback runs.
+
+**Recipe**
+
+| Token | Value |
+|---|---|
+| Root cross-fade | 180–300ms (UA default is 250ms) |
+| Shared-element morph | 250–400ms |
+| Hard ceiling | 500ms — the feedback-motion budget (D5) applies unchanged; no cinematic multi-second page transitions |
+| Delay | 0ms. Staggered groups are exceptional and still finish inside 500ms |
+| Easing | The project's named preset curve; plain root fades may keep `ease` |
+| Named elements | Only what the reader is tracking: hero image, page title, selected card, persistent header. Everything else takes the root cross-fade |
+| Names | Unique at capture time, assigned dynamically to the selected element, cleaned up after. One shared name on every list item through a reusable class aborts the whole transition — duplicate names are a FAIL |
+| Update callback | Commits DOM state only. Fetching, parsing and decoding happen **before** `startViewTransition`; rendering is suppressed while the callback runs. Framework state must commit synchronously inside the callback or the snapshot catches the previous state |
+| Reduced motion | Explicit on both sides (below). The browser does not reliably disable view transitions for you, and the global `* { animation-duration: 0.01ms }` floor does not catch the pseudo-elements |
+| Unsupported | The DOM update runs directly. Never call the API unguarded |
+
+```ts
+// One helper owns the guard: feature-detect + reduced motion.
+function withViewTransition(update: () => void) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !document.startViewTransition) { update(); return; }
+  document.startViewTransition(update);
+}
+```
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+```
+
+**Cross-document (multi-page sites):** both documents opt in
+(`@view-transition { navigation: auto; }`) and the navigation
+is same-origin; one-sided opt-in silently does nothing, which
+is the correct fallback — never add JavaScript to imitate it
+where the CSS is ignored. Critical CSS stays in `<head>`;
+`blocking="render"` only for theme/layout scripts and
+above-the-fold elements that must exist before capture. A
+slow destination loses the transition (Chrome skips past
+~4s): the destination must be fast without the transition
+masking its load.
+
+**Never name:** text blocks whose aspect ratio changes
+materially (snapshots stretch, glyphs smear — root cross-fade
+instead); images morphing between aspect ratios without
+snapshot sizing (`object-fit: cover` + `overflow: clip` on
+old/new, or preserve natural size and clip deliberately);
+elements with active internal animation (live charts,
+loaders, canvases — the snapshot freezes them); async content
+that does not exist when the callback resolves (the snapshot
+captures a skeleton).
+
+**Relation to M5:** M5 (shared element) is the in-page layout
+morph inside one React tree; M18 is the browser's snapshot
+morph across a view replacement. One mechanism per navigation:
+a route change that also runs an M5 morph double-animates the
+same element. **Relation to M14:** a theme switch suppresses
+transitions; it never view-transitions.
+
+**Bad vs Good**
+
+```ts
+// BAD — unguarded call, every row shares one name (transition
+// aborts), fetch inside the callback (rendering suppressed
+// while it waits), 1.2s duration, reduced motion ignored.
+document.startViewTransition(async () => {
+  const data = await fetch("/api/items").then((r) => r.json());
+  render(data); // rows all carry view-transition-name: row
+});
+```
+
+```ts
+// GOOD — data ready first, one dynamically named element,
+// guarded helper, inside the 500ms ceiling.
+const data = await fetchItems();
+selectedCard.style.viewTransitionName = "selected-card";
+withViewTransition(() => renderDetail(data));
+```
+
+---
+
 ## Motion checklist (before handover)
 
 1. `<MotionConfig reducedMotion="user">` exists at the root; every looping
@@ -1022,3 +1130,8 @@ function TextSwap({ words = WORDS }: { words?: string[] }) {
     M17: slot sized to the widest value, ≥2.5s per value, 0.3s
     opacity + 4px rise, one pass by default, final value static
     under reduced motion.
+15. View transitions follow M18: root fade 180–300ms, morph
+    250–400ms, 500ms ceiling, names unique at capture and cleaned
+    up, slow work before the callback, reduced motion handled in
+    the helper and the pseudo-element CSS, unsupported browsers
+    update directly.

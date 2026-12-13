@@ -500,6 +500,15 @@ document.documentElement.scrollWidth > document.documentElement.clientWidth
 widths; 0 clipped or overlapping elements in any screenshot; 0 tap
 targets below 44 px at 390 px.
 
+**Multi-slot test (container-query components):** a component with
+a container query (`patterns/container-queries.md`) is also rendered
+in slots of roughly 18rem, 28rem and 42rem at one desktop viewport.
+Each slot shows the shape its width demands; identical shapes in
+all three slots mean the query never matched (wrapper declaration
+first). The narrow slot repeats at 320 px width and 200% zoom with
+no horizontal scroll. A component with a container query and no
+slot test is unverified.
+
 ## Check 10 — Keyboard walk
 
 **What:** the page is fully operable by keyboard, with visible focus
@@ -676,9 +685,22 @@ alternative; every motion over 5s has a pause control; 0
 
 **What:** the page stays inside the transfer, asset, timing, and
 WebGL budgets below. This check needs a measurement run (a headless
-load at 1440 and 390, median of 3 timing loads); it is not a grep, and
-the harness for it is a separate piece of work — the numbers below are
-the thresholds the harness enforces.
+load at 1440 and 390, median of 3 timing loads); it is not a grep.
+The harness is `scripts/perf.mjs` in this repo — zero dependencies,
+drives headless Chromium over CDP, injects buffered
+PerformanceObservers before navigation, and evaluates exactly the
+table below (WARN reported, FAIL blocks):
+
+```bash
+node scripts/perf.mjs <dist-dir | url>                 # local profile
+node scripts/perf.mjs <dist-dir | url> --profile mobile # Slow 4G + 4x CPU lab profile
+```
+
+The mobile profile is live CDP throttling, not a Lighthouse score;
+never compare its numbers with Lighthouse simulated-throttling
+results. CLS is session-windowed, blocking time is the lab
+approximation (sum of long-task time past 50ms) — the script
+header states the method; quote it in the verdict.
 
 | Check | WARN | FAIL |
 |---|---|---|
