@@ -4,7 +4,7 @@ An editorial product landing page for **Fieldnotes**, a print-first field
 notebook system for trail surveyors: waterproof paper notebooks plus a
 companion app that turns handwritten transect notes into clean survey maps.
 
-This is example 1 of 6 in frontcraft (M4). It follows the landing-page
+This is one of the nine examples in frontcraft. It follows the landing-page
 skill: two-pass plan (`PLAN.md`), tokens first, one hero moment, proof
 from the product itself, features that are not a card grid, and a sitemap
 footer. Self-check results live in `CHECKS.md`.

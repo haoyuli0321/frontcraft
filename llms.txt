@@ -115,7 +115,7 @@ Run all 15 checks in order before claiming done; a check is PASS or FAIL, no par
 - [AGENTS.md](AGENTS.md) — root entry point: rules → one skill → patterns → verify.
 - [CLAUDE.md](CLAUDE.md) — Claude Code entry point; points at `AGENTS.md`.
 - [.cursor/rules/frontcraft.mdc](.cursor/rules/frontcraft.mdc) — Cursor always-on rule; also `tokens.mdc`, `anti-slop.mdc`.
-- [DECISIONS.md](DECISIONS.md) — the 32 architecture decisions (D1–D32) and why.
+- [DECISIONS.md](DECISIONS.md) — the 29 architecture decisions and why.
 - [rules/aesthetic-presets.md](rules/aesthetic-presets.md) — additive visual system: 7 presets (Precision SaaS, Editorial Warm, Dark Technical, Swiss Modern, Paper & Ink, Paper Desk, Type Specimen) with surface hierarchies, colour tension, type contrast, material detail, and the P0 ban on one "white + blue button" template for all categories.
 - [rules/design-tokens.md](rules/design-tokens.md) — executable token spec (§1 version detection, §2 type, §3 spacing, §4 colour, §5 contrast, §6 radius/elevation/breakpoints, §7 motion, §8 copy-pasteable `tokens.css` starter, §9 charts & numbers, §9.5 dumbbell/slopegraph honesty).
 - [rules/anti-slop.md](rules/anti-slop.md) — 31 banned patterns (S01–S31), each with a greppable test and an exact replacement.

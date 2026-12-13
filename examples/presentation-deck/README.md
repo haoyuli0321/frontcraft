@@ -5,7 +5,7 @@ slides on a fixed 1920×1080 stage, scaled as a whole to the
 viewport, with keyboard navigation, a controls overlay, speaker
 notes, `?slide=` persistence, and one slide per printed page.
 
-This is example 4 of 4 in frontcraft (W1 batch integration). It
+This is one of the nine examples in frontcraft. It
 follows the presentation-deck skill and `patterns/deck-stage.md`:
 tokens first, one stage, three densities, proof from the repo
 itself. Self-check results live in `CHECKS.md`.

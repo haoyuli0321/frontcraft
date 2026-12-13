@@ -20,15 +20,15 @@ Nothing to install. Clone the repo, open the folder in your tool, and describe t
 - **Antigravity, or anything else**: attach `AGENTS.md` to the conversation.
 - **Web chat** (ChatGPT, Claude, Gemini): copy [`llms.txt`](llms.txt) — the whole rulebook condensed into one file — and paste it as your first message.
 
-One more step: attach the skill that matches what you're building. `skills/landing-page/` for marketing pages, `skills/saas-dashboard/` for dense product UI, `skills/micro-interactions/` for motion work, `skills/presentation-deck/` for slides, `skills/website-rebuild/` for rebuilding an existing site. The agent is supposed to pick a preset and write the token file before it touches a component, then finish with the self-check in `skills/self-check/`. If the verdict isn't PASS, send it back. That's the deal.
+One more step: attach the skill that matches what you're building. `skills/landing-page/` for marketing pages, `skills/saas-dashboard/` for dense product UI, `skills/micro-interactions/` for motion work, `skills/presentation-deck/` for slides, `skills/website-rebuild/` for rebuilding an existing site. The agent is supposed to pick a preset and write the token file before it touches a component, then finish with the self-check in `skills/self-check/`. If the verdict isn't PASS, send it back.
 
 The rules themselves are framework-agnostic — tokens, CSS, HTML semantics. The examples are React 19 + TypeScript + Vite + Tailwind v4 because that's our stack.
 
 ## What's in here
 
-`rules/` is the core. [anti-slop.md](rules/anti-slop.md) bans 31 specific template patterns; each ban comes with a way to grep for it and what to do instead, because "make it look premium" is not an instruction a model can follow. [aesthetic-presets.md](rules/aesthetic-presets.md) is the other half: seven named directions — editorial, dark technical, Swiss, paper & ink, and a few more — with real type scales, spacing, and color numbers. Bans alone just produce a blander template. We learned that the expensive way (see below). There are also rules for tokens, copy, and component behavior.
+`rules/` is the core. [anti-slop.md](rules/anti-slop.md) bans 31 specific template patterns; each ban comes with a way to grep for it and what to do instead, because "make it look premium" is not an instruction a model can follow. [aesthetic-presets.md](rules/aesthetic-presets.md) is the other half: seven named directions — editorial, dark technical, Swiss, paper & ink, and a few more — with real type scales, spacing, and color numbers. Bans alone just produce a blander template; the benchmark section below shows how we know. There are also rules for tokens, copy, and component behavior.
 
-`patterns/` holds the recipes we reuse: layouts, forms, container queries, motion, charts, carousels, liquid glass, section grounds, font pairing. Twenty-one files. Parameters, not vibes — if a recipe says 24px peek and 44px controls, there's a reason, and it's written down.
+`patterns/` holds the recipes we reuse: layouts, forms, container queries, motion, charts, carousels, liquid glass, section grounds, font pairing. Twenty-one files, and they deal in parameters: if a recipe says 24px peek and 44px controls, there's a reason, and it's written down.
 
 `skills/` is the per-scenario playbooks plus the self-check gate. `examples/` is nine runnable Vite apps, each in a different visual system; `npm install && npm run build && npm run preview` inside any of them. `benchmarks/` is the A/B test, including the round we failed. [DECISIONS.md](DECISIONS.md) records why things are the way they are, and what we looked at and rejected.
 
@@ -38,7 +38,7 @@ We built the same two pages twice — a coffee landing page and a podcast dashbo
 
 The unguided coffee page had 10 banned patterns, the dashboard 4. The guided versions had none. Tokens instead of hardcoded values, demo data that was computed instead of fabricated, and every control worked — the unguided dashboard's main button was dead, which tells you something about how these pages usually get "finished". The full report is in [benchmarks/AB-REPORT.md](benchmarks/AB-REPORT.md).
 
-Round one of that test failed, and it's worth saying why. The guided dashboard obeyed every rule and still looked unfinished — sparse, timid, a chart wasting a third of its height. We reworked it for density and it passed on the re-run, but the lesson stuck: a list of prohibitions gets you compliance, not quality. That's why the presets carry concrete numbers and the patterns carry recipes, instead of the repo being one long list of don'ts.
+Round one of that test failed, and it's worth saying why. The guided dashboard obeyed every rule and still looked unfinished — sparse, timid, a chart wasting a third of its height. We reworked it for density and it passed on the re-run, but the lesson stuck — a list of prohibitions produces compliant pages, and compliant pages can still look unfinished. That's why the presets carry concrete numbers and the patterns carry recipes, instead of the repo being one long list of don'ts.
 
 ## Status
 

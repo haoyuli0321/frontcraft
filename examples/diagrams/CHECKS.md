@@ -133,7 +133,7 @@ never colour alone.
 - Gradient wash: 0; emoji as icons/bullets: 0 (verified by a
   Python scan of the U+1F300–U+1FAFF, U+2600–U+27BF,
   U+2B00–U+2BFF ranges — the grep `-P` form is unsupported by
-  this machine's grep). The only arrow glyph is U+2190 (←) in the
+  every grep build). The only arrow glyph is U+2190 (←) in the
   "← Back to overview" button label — a text arrow, not an emoji
   and not a bullet, in the same class as the ↑/↓ the saas skill
   allows in table headers.

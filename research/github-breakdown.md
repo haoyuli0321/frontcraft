@@ -1,4 +1,4 @@
-# frontcraft — GitHub Deep Research and Teardown (Milestone M1)
+# frontcraft — GitHub Deep Research and Teardown
 
 > **Scope.** What top-tier open-source frontend work actually does at source level — composition, accessibility, motion, design tokens — and where existing frontend-design skills and generators fall short, so frontcraft can be built on mechanisms, not adjectives.
 >
@@ -384,7 +384,7 @@ Every scale ships 12 solid steps + 12 alpha variants (`--blue-5` / `--blueA5`), 
 - **Repo:** https://github.com/primer/react — 3,946 stars, MIT. README: "A React implementation of GitHub's Primer Design System", docs at https://primer.style/react. Install: `npm install @primer/react`.
 - **Why it matters for frontcraft.** Primer is the best-documented *dense product* system in this set — the opposite pole from landing-page libraries. Its character, from a teardown of github.com: 14px product type, weight 400 → 600 as the hierarchy mechanism, 1px grey borders as structure, blue reserved for links and primary actions, green/red/yellow reserved for status (never brand wash), spacing on a tight 4px base / 8px rhythm, tables and definition lists as first-class layout, motion almost entirely state change (a row or button fills on hover). That is the reference for every dashboard, settings page, table and admin screen frontcraft generates: density is a feature, not a failure to "let it breathe", and colour that does not mean *action* or *status* is decoration that must justify itself.
 
-### 3.6 The frontcraft token file (what M2 should build from this section)
+### 3.6 The frontcraft token file
 
 ```css
 /* tokens.css — one file, every number in this section, nothing else */
@@ -442,20 +442,20 @@ Every scale ships 12 solid steps + 12 alpha variants (`--blue-5` / `--blueA5`), 
 
 ## 5. Competitor gaps → frontcraft differentiators
 
-| # | Competitor gap (verified) | frontcraft differentiator (M2+ build target) |
-|---|---|---|
-| G1 | `frontend-design`: palette is 4–6 invented hex values; no token file, no dark-mode mapping, no contrast math | **Token file first.** The model reads `tokens.css` / `components.json` from the repo before writing a line; every colour cites a step role (§3.4) or semantic pair (§1.3); contrast is computed, not asserted |
-| G2 | `frontend-design`, v0, 21st Magic: no component inventory — the model invents a new Button per page | **Component inventory as input.** frontcraft ships a machine-readable inventory (name, file, props, variants, behaviour base) and forbids generating a component that already exists |
-| G3 | All prose skills: hand-rolled dialogs/menus pass review because nothing forbids them | **Primitive enforcement as a lint rule.** Dialog/Menu/Select/Tooltip/Popover must compose Radix (`asChild`) or Base UI (`render`); a hand-rolled overlay fails verification (§1.4) |
-| G4 | `ui-ux-pro-max`: emits a `MASTER.md` document; nothing checks the built page | **Verification loop, not a document.** Build → render in a real browser → screenshot at 1440/1024/768/390 → contrast + keyboard + motion-budget checks → fix (max 3 rounds) → handover gate, adopted from `taste-skill` (§4.4) and extended to product UI |
-| G5 | `taste-skill`: marketing/company sites only; "not for dashboards or app screens" | **Product UI as a first-class scope.** Primer-density reference (§3.5): tables, forms, settings, admin — with density, 1px borders and status colour as the default, not a landing page squeezed into a dashboard |
-| G6 | Every skill reviewed: motion is adjectives ("staggered reveals", "quiet micro-interactions") or a named style ("Glassmorphism") | **Motion as numbers.** Named spring presets (§2.1), stagger 0.06 s / total ≤ 0.5 s, durations 0.2–0.5 s, transform/opacity only, one orchestrated entrance per viewport, reduced-motion branch mandatory (§2.5) |
-| G7 | Magic UI / Aceternity / React Bits: catalogues with no budget — three effects per screen is the default failure | **Effect budget.** At most one hero effect per page; zero on data-dense screens; per-component dependency install only; canvas/WebGL hero-only with a still twin |
-| G8 | `frontend-design`, `superpowers`: Claude Code only in practice; v0/21st: hosted + keyed | **Multi-agent, no key.** One skill + `AGENTS.md` + registry that works in Antigravity, Claude Code, Cursor, Codex and generic chat models, with no account, key or hosting lock-in |
-| G9 | `ui-ux-pro-max`: 67 styles / 96 palettes chosen by BM25 over CSV rows — a catalogue, not a derivation | **Derivation from the subject.** Direction is derived from the product's real subject, audience and existing brand (the `frontend-design` two-pass plan, kept), then *frozen* into tokens before any component is written |
-| G10 | All competitors: no explicit anti-slop tell-list with machine checks | **Tell-list as checks.** No purple/blue gradient wash, no emoji bullets/icons, no card-grid-everything, no pill buttons/badges by default, no ALL-CAPS label above every heading, no nested cards, no fabricated data in counters — each as a greppable / screenshot-checkable rule, not a paragraph |
-| G11 | shadcn v3/v4 split silently breaks generated themes (the most common generated-shadcn bug) | **Version detection first.** Tailwind major version is detected before any token is emitted; v3 (HSL + `hsl(var(--…))`) and v4 (OKLCH + `@theme inline`) are separate, non-mixing branches |
-| G12 | React Bits Commons Clause / Aceternity paid licence: redistribution limits are invisible to the model | **Licence awareness.** frontcraft records the licence per borrowed component (MIT vs MIT + Commons Clause vs Aceternity Licence) and never re-bundles a Commons-Clause or paid component as a competing library |
+| Competitor gap (verified) | What frontcraft does about it |
+|---|---|
+| `frontend-design`: palette is 4–6 invented hex values; no token file, no dark-mode mapping, no contrast math | **Token file first.** The model reads `tokens.css` / `components.json` from the repo before writing a line; every colour cites a step role (§3.4) or semantic pair (§1.3); contrast is computed, not asserted |
+| `frontend-design`, v0, 21st Magic: no component inventory — the model invents a new Button per page | **Component inventory as input.** frontcraft ships a machine-readable inventory (name, file, props, variants, behaviour base) and forbids generating a component that already exists |
+| All prose skills: hand-rolled dialogs/menus pass review because nothing forbids them | **Primitive enforcement as a lint rule.** Dialog/Menu/Select/Tooltip/Popover must compose Radix (`asChild`) or Base UI (`render`); a hand-rolled overlay fails verification (§1.4) |
+| `ui-ux-pro-max`: emits a `MASTER.md` document; nothing checks the built page | **Verification loop, not a document.** Build → render in a real browser → screenshot at 1440/1024/768/390 → contrast + keyboard + motion-budget checks → fix (max 3 rounds) → handover gate, adopted from `taste-skill` (§4.4) and extended to product UI |
+| `taste-skill`: marketing/company sites only; "not for dashboards or app screens" | **Product UI as a first-class scope.** Primer-density reference (§3.5): tables, forms, settings, admin — with density, 1px borders and status colour as the default, not a landing page squeezed into a dashboard |
+| Every skill reviewed: motion is adjectives ("staggered reveals", "quiet micro-interactions") or a named style ("Glassmorphism") | **Motion as numbers.** Named spring presets (§2.1), stagger 0.06 s / total ≤ 0.5 s, durations 0.2–0.5 s, transform/opacity only, one orchestrated entrance per viewport, reduced-motion branch mandatory (§2.5) |
+| Magic UI / Aceternity / React Bits: catalogues with no budget — three effects per screen is the default failure | **Effect budget.** At most one hero effect per page; zero on data-dense screens; per-component dependency install only; canvas/WebGL hero-only with a still twin |
+| `frontend-design`, `superpowers`: Claude Code only in practice; v0/21st: hosted + keyed | **Multi-agent, no key.** One skill + `AGENTS.md` + registry that works in Antigravity, Claude Code, Cursor, Codex and generic chat models, with no account, key or hosting lock-in |
+| `ui-ux-pro-max`: 67 styles / 96 palettes chosen by BM25 over CSV rows — a catalogue, not a derivation | **Derivation from the subject.** Direction is derived from the product's real subject, audience and existing brand (the `frontend-design` two-pass plan, kept), then *frozen* into tokens before any component is written |
+| All competitors: no explicit anti-slop tell-list with machine checks | **Tell-list as checks.** No purple/blue gradient wash, no emoji bullets/icons, no card-grid-everything, no pill buttons/badges by default, no ALL-CAPS label above every heading, no nested cards, no fabricated data in counters — each as a greppable / screenshot-checkable rule, not a paragraph |
+| shadcn v3/v4 split silently breaks generated themes (the most common generated-shadcn bug) | **Version detection first.** Tailwind major version is detected before any token is emitted; v3 (HSL + `hsl(var(--…))`) and v4 (OKLCH + `@theme inline`) are separate, non-mixing branches |
+| React Bits Commons Clause / Aceternity paid licence: redistribution limits are invisible to the model | **Licence awareness.** frontcraft records the licence per borrowed component (MIT vs MIT + Commons Clause vs Aceternity Licence) and never re-bundles a Commons-Clause or paid component as a competing library |
 
 ---
 
@@ -518,4 +518,8 @@ All URLs were fetched (repository page, README, or documentation/skill file) on 
 
 ---
 
-*End of M1 research. Next milestone (M2) should build from §3.6 (token file), §1.4 (accessibility checklist as lint rules), §2.1/§2.5 (motion presets + budgets) and §5/G4 (browser verification loop with a finish gate) — in that order.*
+*Summary. The differentiators in §5 are what frontcraft was built to
+provide: the token file (§3.6), the accessibility checklist as lint
+rules (§1.4), motion presets and budgets (§2.1, §2.5), and a browser
+verification loop with a finish gate. Each is implemented in the
+rules, patterns, and skills that ship in this repo.*

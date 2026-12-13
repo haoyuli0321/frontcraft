@@ -19,7 +19,7 @@ Source: `DECISIONS.md` D4, D5, D7; `research/github-breakdown.md` §1.3,
 
 Detect the Tailwind major version before emitting any token. The two
 conventions never mix in one project. Mixing them is the single largest
-source of style bugs in generated shadcn projects (M1 §1.3).
+source of style bugs in generated shadcn projects.
 
 ### 1.1 Detection procedure (run in order, stop at the first match)
 
@@ -354,7 +354,7 @@ grep -rnE '\[13px\]|\[137px\]' src/ | head
 ## 4. Colour — one system per project
 
 Pick exactly one system and record the choice in the token file. Mixing
-the two systems drifts (M1 §3.3 dark-mode section). The choice line is:
+the two systems drifts, especially in dark mode. The choice line is:
 
 `/* Colour system: (a) Radix 12-step roles | (b) shadcn semantic pairs. Choice: (a). */`
 
@@ -771,7 +771,7 @@ Motion is the only motion library in examples: `motion/react`
 objects. Import from `motion/react`, never from `framer-motion` in new
 code.
 
-### 7.1 Named spring presets (exact values — DECISIONS.md D5, M1 §2.1)
+### 7.1 Named spring presets (exact values — DECISIONS.md D5)
 
 | Preset | `stiffness` | `damping` | `mass` (default 1, do not change) | Use |
 |---|---|---|---|---|

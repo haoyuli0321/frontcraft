@@ -408,7 +408,7 @@ is the bar this benchmark sets.
   correctness — close enough to a win on paperwork alone that, under
   this review's stated bar, it does not pass.
 
-### Required changes (M3/M4)
+### Required changes
 
 1. **Give the treatment dashboard visual density within the rules.**
    Re-scale the overview bar chart so the data fills the frame (the
@@ -999,9 +999,9 @@ byte-for-byte. The bar stays the blind-test bar from re-run 2.
    `python3 -m http.server` (ports 8892–8894) and screenshotted with
    `/tmp/cdp.mjs` (Node WebSocket CDP driver, Playwright-cache
    chromium-headless-shell) at 1440×900, 1024×800, 768×800, and
-   390×844 after a 3.5 s settle. `/opt/meta-chromium/chrome` cannot
-   be used on this machine: it refuses to start ("Hatch WebGL domain
-   policy is required for browser startup"). The driver reuses a
+   390×844 after a 3.5 s settle. A system Chromium install was
+   present but would not start, so all captures used the headless
+   shell. The driver reuses a
    persistent profile (`/tmp/cdp-profile`) — it must be deleted
    before capturing a rebuilt `dist/`, or the captures are stale
    (caught once on the coffee fix: the first after-fix measurement

@@ -7,7 +7,7 @@ fails verification (see §7), regardless of how it looks.
 Behaviour and appearance are separate layers, enforced in code: the
 primitive owns keyboard navigation, focus management, ARIA wiring,
 portals, and scroll-lock, and ships no CSS. The visual layer is entirely
-the consumer's (M1 §1, finding 1). The generator's job is to not break
+the consumer's. The generator's job is to not break
 the primitive: never wrap a primitive part in an extra element that
 intercepts focus, never re-implement Escape handling, never render
 `Content` outside `Portal`.
@@ -24,7 +24,7 @@ Source: `DECISIONS.md` D3, D9; `research/github-breakdown.md` §1.1–§1.4,
 | Need | Use | Reason |
 |---|---|---|
 | Dialog, AlertDialog, DropdownMenu, Popover, Select, Tooltip, Tabs, Accordion, Slider, Checkbox, Switch, NavigationMenu, Toast (basic) | **Radix Primitives** (`radix-ui` unified package, per-primitive subpaths, for example `radix-ui/dialog`) | Default behaviour base for frontcraft examples (D3). 30+ primitives, compound parts + context-owned state. |
-| NumberField, Combobox, Autocomplete, Toast (rich), Drawer with swipe-to-dismiss, OTP Field, Meter, PreviewCard, Toolbar, Field / Fieldset / Form wiring | **Base UI** (`@base-ui/react`, per-subpath imports, for example `@base-ui/react/dialog`) | Radix has no equivalent for these inputs (M1 §1.2). Base UI is the documented alternative for exactly these parts. |
+| NumberField, Combobox, Autocomplete, Toast (rich), Drawer with swipe-to-dismiss, OTP Field, Meter, PreviewCard, Toolbar, Field / Fieldset / Form wiring | **Base UI** (`@base-ui/react`, per-subpath imports, for example `@base-ui/react/dialog`) | Radix has no equivalent for these inputs. Base UI is the documented alternative for exactly these parts. |
 | A component that exists in both (Dialog, Menu, Popover, Select, Tooltip) | **Radix**, unless the project already uses Base UI for a component above | One behaviour base per project keeps the examples auditable (D3). Do not mix Radix and Base UI in one project without a recorded reason. |
 | A component that exists in neither | Compose the closest primitive and style it; do not hand-roll | Hand-rolled behaviour is the failure in §7. |
 
@@ -89,7 +89,7 @@ Rules:
 ### 2.1 What `Slot` does
 
 `Slot` merges its props onto its immediate child. Internally `SlotClone`
-does three things (M1 §1.1):
+does three things:
 
 1. `mergeProps(slotProps, children.props)` — slot props first, then child
    props; the child wins on conflicts; for any event handler present on
@@ -539,11 +539,12 @@ export function DirtyFormDialog({ isDirty }: { isDirty: boolean }) {
 
 ---
 
-## 6. Lint table — accessibility as failing patterns (M1 §1.4)
+## 6. Lint table — accessibility as failing patterns
 
 Each row is a lint rule. The verifier rejects the failing pattern; the
-mechanism column is the fix. This table is the same table as M1 §1.4,
-with the failing pattern made greppable.
+mechanism column is the fix. The table comes from the accessibility
+checklist in `research/github-breakdown.md` §1.4, with each failing
+pattern made greppable.
 
 | Requirement | Mechanism (not advice) | Failing pattern — reject on sight |
 |---|---|---|

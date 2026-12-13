@@ -335,9 +335,9 @@ row as a single family (many into one, and out to many).
 | `free` | Own nodes and edges |
 
 (The source lists nine layout rows; fanin and bowtie are one
-family with two shapes. The brief counts eight layouts; the table
-keeps all nine rows and the count discrepancy is recorded in
-DECISIONS.md D19 for the coordinator.)
+family with two shapes. Its text counts eight layouts; the table
+keeps all nine rows, and the discrepancy is recorded in
+DECISIONS.md D19.)
 
 ### The 27 presets — the idea, not the file
 

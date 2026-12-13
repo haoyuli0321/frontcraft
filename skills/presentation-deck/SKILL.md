@@ -372,8 +372,8 @@ elements", ask for specifics.
 
 Each preset carries fonts, colours, and signature elements. They
 are the safe slot in Phase 2. Two of them are proposed as page
-presets in `rules/aesthetic-presets.md` (coordinator-assigned
-number); the rest stay deck-scoped.
+presets in `rules/aesthetic-presets.md`; the rest stay
+deck-scoped.
 
 | Preset | Display / body | Colours | Signature |
 |---|---|---|---|

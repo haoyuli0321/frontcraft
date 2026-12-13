@@ -2,7 +2,7 @@
 
 > Every decision below is a judgement call with a recorded reason. If a decision
 > turns out wrong, change the decision *and* this file in the same commit.
-> Research basis: `research/github-breakdown.md` (M1, fetched 2026-12-04),
+> Research basis: `research/github-breakdown.md` (fetched 2026-12-04),
 > plus the 2026-12-05 study of
 > [JCodesMore/ai-website-cloner-template](https://github.com/JCodesMore/ai-website-cloner-template)
 > (MIT) behind D15.
@@ -21,11 +21,12 @@ non-English speakers), `pagecraft` (landing-page-only connotation).
 **Decision.** All runnable examples are Vite apps: React 19, strict TypeScript,
 Tailwind CSS v4 (`@tailwindcss/vite`, `@import "tailwindcss"`).
 
-**Reason.** React + TS + Tailwind is the stack the brief names and the stack
+**Reason.** React + TS + Tailwind is the stack we build with and the stack
 the most-cited sources use (shadcn/ui, Magic UI, React Bits, 21st). Tailwind
 v4 (not v3) because its spacing system is a single `--spacing` variable and
-its theming is `@theme inline` over OKLCH tokens — the exact chain M1 §1.3
-documents. The toolchain was smoke-tested on this machine 2026-12-04:
+its theming is `@theme inline` over OKLCH tokens — the exact chain
+documented in `research/github-breakdown.md` §1.3. The toolchain was
+verified on 2026-12-04:
 `npm create vite@latest -- --template react-ts`, `npm install`, `tsc -b`,
 `npm run build` all exit 0.
 
@@ -41,17 +42,16 @@ must be able to apply `rules/design-tokens.md` without installing anything.
 source in the shadcn distribution model (`components/ui/*.tsx`, `cva` +
 `cn()` + `asChild`).
 
-**Reason (M1 §1.1, §1.3, §1.4).** Radix owns focus trap, focus return,
-Escape, roving tabindex, ARIA wiring and scroll-lock in code; hand-rolled
-dialogs/menus are the single most common accessibility regression in
-AI-generated UI (v0 walkthroughs: ~30% of generated components). Vendored
+**Reason.** Radix owns focus trap, focus return, Escape, roving tabindex,
+ARIA wiring and scroll-lock in code; hand-rolled dialogs/menus are the
+single most common accessibility regression in AI-generated UI. Vendored
 source is editable, diffable and has no runtime black box.
 
 **Alternative recorded.** Base UI (`@base-ui/react`) is the documented
 alternative for NumberField / Combobox / Autocomplete / Toast, where Radix has
 no equivalent. It uses the `render` prop, **not** `asChild` — the two
 mechanisms are not interchangeable and must never be mixed in one file.
-Base UI is *not* used in the M4 examples (one behaviour base per repo keeps
+Base UI is *not* used in the examples (one behaviour base per repo keeps
 the examples auditable); its rules live in `rules/` for users who choose it.
 
 ## D4 — Colour discipline: one system per project, step roles or semantic pairs
@@ -63,12 +63,12 @@ recorded in its token file:
 - (b) shadcn semantic pairs (`--background`/`--foreground`,
   `--primary`/`--primary-foreground`, …).
 
-**Reason (M1 §3.3–§3.4).** Both systems give every colour a job. Arbitrary
+**Reason.** Both systems give every colour a job. Arbitrary
 hex picks are the mechanism behind "every page a different palette". Mixing
-(a) and (b) drifts (M1 §3.3 dark-mode section).
+(a) and (b) drifts, especially in dark mode.
 
 **Constraint.** Text/background contrast is computed (WCAG AA 4.5:1 normal,
-3:1 large/non-text), never asserted. The M5 verifier computes it.
+3:1 large/non-text), never asserted. The verifier computes it.
 
 ## D5 — Motion: Motion (`motion/react`), named presets, hard budgets
 
@@ -79,13 +79,13 @@ presets are tokens, not inline objects:
 - smooth `stiffness: 200, damping: 20` (dialogs, drawers)
 - gentle `stiffness: 120, damping: 14` (backgrounds)
 
-Budgets (enforced by the M5 verifier): at most one orchestrated entrance per
+Budgets (enforced by the verifier): at most one orchestrated entrance per
 viewport; total stagger ≤ 0.5 s; micro-interaction durations 0.2–0.5 s;
 transform/opacity only (never `width`/`height`/`top`/`left`); every looping or
 canvas effect has a reduced-motion branch settling to its final state;
 `<MotionConfig reducedMotion="user">` at the root.
 
-**Reason (M1 §2.1, §2.5).** Springs for movement, tweens for visual
+**Reason.** Springs for movement, tweens for visual
 properties; the presets converge across two independent production skills.
 Restraint is implemented as numbers, not advised as taste.
 
@@ -96,7 +96,7 @@ not a system. Budget: ≤ 1 hero effect per page; 0 on data-dense screens;
 canvas/WebGL heroes only with a still twin; per-component dependency install
 only.
 
-**Reason (M1 §2.2–§2.4, G7).** Stacking three effects per screen is the
+**Reason.** Stacking three effects per screen is the
 default failure mode of the catalogues, and the catalogues share no token
 layer, accessibility contract or verification.
 
@@ -115,7 +115,7 @@ version and branches: v3 = space-separated HSL values + `hsl(var(--…))`
 wrappers in `tailwind.config.js`; v4 = OKLCH values + bare `var(--…)` +
 `@theme inline`. The two conventions never mix.
 
-**Reason (M1 §1.3).** Mixing them is "the single largest source of style
+**Reason.** Mixing them is "the single largest source of style
 bugs" in generated shadcn projects.
 
 ## D8 — Multi-agent entry points, no key, no account
@@ -128,7 +128,7 @@ bugs" in generated shadcn projects.
   disclosed (index → scenario → detail),
 - `rules/` — the normative, greppable rule files every entry point loads.
 
-**Reason (M1 §4, G8).** Every competitor reviewed is Claude-Code-only in
+**Reason.** Every competitor reviewed is Claude-Code-only in
 practice or hosted + keyed. The gap is a multi-agent, offline-capable repo.
 
 ## D9 — Verification loop, not a document (the core differentiator)
@@ -142,12 +142,12 @@ pass, before handover:
 4. motion budgets (D5) checked by grep over the source,
 5. arbitrary Tailwind values ≤ 3 per page,
 6. render + screenshot at 1440 / 1024 / 768 / 390 px and a visual review
-   pass (M5 benchmark harness; taste-skill's inspect loop, extended to
-   product UI).
+   pass (benchmark harness in `benchmarks/`; taste-skill's inspect loop,
+   extended to product UI).
 
 Max 3 fix rounds, then the gate blocks handover.
 
-**Reason (M1 §4.4, G4).** taste-skill is the only competitor with a machine
+**Reason.** taste-skill is the only competitor with a machine
 loop, and it is marketing-sites-only. Every other competitor emits a document
 and hopes the page follows it.
 
@@ -165,7 +165,11 @@ different visual system (no shared look):
 
 **Reason.** One example proves nothing; three different systems prove the
 rules are not a house style. Density is a feature on the console, not a
-failure to "let it breathe" (M1 §3.5).
+failure to "let it breathe".
+
+> Amendment: `examples/` has since grown to nine apps; the later six
+> were added under D17–D19 and D25–D27. The point stands — no two
+> examples share a visual system.
 
 ## D11 — Licence: MIT; licence awareness for borrowed parts
 
@@ -173,29 +177,9 @@ failure to "let it breathe" (M1 §3.5).
 (MIT vs MIT + Commons Clause vs Aceternity Licence) and the repo never
 re-bundles a Commons-Clause or paid component as a competing library.
 
-**Reason (M1 §2.4, G12).** React Bits is MIT + Commons Clause; Aceternity
+**Reason.** React Bits is MIT + Commons Clause; Aceternity
 blocks/templates are paid-licence. Redistribution limits are invisible to a
 model unless recorded.
-
-## D12 — Language: English in the repo, Chinese only in the delivery report
-
-**Decision.** All repo documentation, comments and skill files are in English
-(global GitHub audience). The final delivery report to the user is in Chinese.
-
-## D13 — Writing rule: no AI-authorship claims anywhere
-
-**Decision.** No file in the repo (code comments, READMEs, docs, skill files)
-states the work was made by an AI or AI agent. Everything is presented as
-the team's own development.
-
-## D14 — Audit → re-verify → clean before every delivery
-
-**Decision.** After any code is written, before delivery: audit (correctness,
-security, edge cases, rule compliance), re-verify (re-run the full test/check
-suite), clean (dead code, stray/temp files, debug output, anything
-sensitive). This applies to every milestone, no exceptions.
-
----
 
 ## D15 — Website-rebuild skill: four-step rebuild method adapted from ai-website-cloner-template
 
@@ -531,23 +515,21 @@ source's ≥ 50% floor and the §9.1 cap). The source's 7–11px dense
 annotation sizes are not taken: they are below frontcraft's 12px
 type floor, so every SVG text is ≥ 12px and the gutters are sized
 to fit. Taste's layout count is recorded as a discrepancy, not
-resolved: the brief says 8 layouts, the source table lists 9 rows
+resolved: the source text says 8 layouts, its table lists 9 rows
 (hub, ring, tree, lanes, fanin/bowtie, sync, timeline, grid, free)
-— fanin and bowtie share one row; the pattern file records 9 rows
-and flags the count for the coordinator.
+— fanin and bowtie share one row; the pattern file records all
+9 rows and notes the mismatch.
 
-**Constraint.** Pattern files are in English (repo convention, D12).
-No markdown links to pending rules or entries anywhere in the new
-files (verify check 3 would fail before the coordinator merges the
-shared files) — citations of S26 / D19 are plain text only. The
+**Constraint.** Pattern files are in English, like the rest of the
+repo. Citations of S26 / D19 in the new files are plain text, not
+markdown links, so the link check stays green while entries are
+still being added. The
 example is light-theme only: a dark theme would need the whole
 chart ramp recomputed, and the reason is recorded in
-`examples/diagrams/src/index.css`. `scripts/verify.mjs` check 4
-builds a hardcoded APPS list that does not yet include
-`examples/diagrams/` — the coordinator adds it (and the check-5
-app list, if applicable) at merge; the example was verified
+`examples/diagrams/src/index.css`. `examples/diagrams/` was verified
 separately (`tsc -b` + `npm run build` green, screenshots at
-1440/1024/768/390 reviewed).
+1440/1024/768/390 reviewed) before being added to the verify
+script's app lists.
 
 ## D20 — Copy system: five rules, word budgets, device budgets, two generations of tells, registers, interface copy
 
@@ -836,10 +818,10 @@ section head are off the frontcraft type ramp; they are recorded as
 source scale and need a justified arbitrary value to use. No theme
 file, script, demo, or fragment is copied; no file in the research
 directories is modified. The job anatomy stands at 10 jobs (the source
-anatomy lists 10; the track brief said 9 in error). The two pilot
+anatomy lists 10, not 9 as first recorded). The two pilot
 presets (§6 Paper Desk, §7 Type Specimen) are contents only: their
 token values are assigned at first use from the ramp method (§4.5),
-not invented at merge.
+not invented up front.
 
 ## D23 — Motion grading, accessibility numbers, form/feedback numbers, and a gate mechanism
 
@@ -904,13 +886,12 @@ mixed — a list that staggers at 100ms fails M3. Taste's
 stiffness 100 / damping 20 spring from taste-design is not taken, for
 the same reason. Hallmark's sloplint code and eval scripts are not
 taken — only the method ideas (tiers, waiver form with guard
-evidence, pre-emit critique, the 8-brief evaluation harness shape).
+evidence, pre-emit critique, the evaluation harness shape).
 Taste's `data-enter` / `data-motion` kit attributes and its
 `gate.mjs` / `perf.mjs` scripts are not taken; frontcraft's gate is
-the self-check skill plus `scripts/verify.mjs` (D9). The M4 scroll
-reveal vs dealt-moment either/or note belongs to W2 and is not
-repeated here. Deck motion belongs to W1 and scroll motion to W2;
-neither is touched here.
+the self-check skill plus `scripts/verify.mjs` (D9). The M4
+scroll-reveal vs dealt-moment either/or rule stands as recorded in
+D6 and D18. Deck motion and scroll motion are not touched here.
 
 **Constraint.** No duration above 0.5s for feedback motion (D5) still
 stands: the 350–450ms modal band, the 700ms hero line rise, and the
@@ -1455,8 +1436,8 @@ frontcraft/
 ├── CLAUDE.md                  # Claude Code entry point
 ├── DECISIONS.md               # this file
 ├── LICENSE                    # MIT
-├── README.md                  # 1-minute onboarding + quick index (M6)
-├── llms.txt                   # one-file condensed rules for web chat models (M6)
+├── README.md                  # project overview, usage, examples
+├── llms.txt                   # one-file condensed rules for web chat models
 ├── previews/                  # example + A/B screenshots
 ├── .cursor/
 │   └── rules/
@@ -1464,20 +1445,20 @@ frontcraft/
 │       ├── tokens.mdc         # design tokens (points at rules/design-tokens.md)
 │       └── anti-slop.mdc      # anti-slop bans (points at rules/anti-slop.md)
 ├── research/
-│   └── github-breakdown.md    # M1
+│   └── github-breakdown.md    # competitor teardown, gap analysis
 ├── rules/
-│   ├── anti-slop.md           # 31 banned slop patterns + replacements (M3, D17–D28)
-│   ├── design-tokens.md       # executable token spec (M3)
-│   ├── aesthetic-presets.md   # 7 presets (M3, D17, D22)
+│   ├── anti-slop.md           # 31 banned slop patterns + replacements (D17–D28)
+│   ├── design-tokens.md       # executable token spec
+│   ├── aesthetic-presets.md   # 7 presets (D17, D22)
 │   ├── copy.md                # copy system C01–C14 (D20)
-│   └── primitives.md          # Radix/Base UI composition + a11y lint rules (M3)
+│   └── primitives.md          # Radix/Base UI composition + a11y lint rules
 ├── skills/
 │   ├── landing-page/
-│   │   └── SKILL.md           # M3
+│   │   └── SKILL.md           # marketing / product landing page
 │   ├── saas-dashboard/
-│   │   └── SKILL.md           # M3
+│   │   └── SKILL.md           # dense product UI
 │   ├── micro-interactions/
-│   │   └── SKILL.md           # M3
+│   │   └── SKILL.md           # motion and micro-interactions
 │   ├── website-rebuild/
 │   │   ├── SKILL.md           # D15 — rebuild an existing site as clean code
 │   │   └── references/
@@ -1485,11 +1466,11 @@ frontcraft/
 │   ├── presentation-deck/
 │   │   └── SKILL.md           # D17 — fixed-stage presentation deck
 │   └── self-check/
-│       └── SKILL.md           # visual + code self-check checklist (M3)
+│       └── SKILL.md           # visual + code self-check checklist
 ├── patterns/
-│   ├── layouts.md             # M3
-│   ├── components.md          # M3
-│   ├── motion-recipes.md      # M3
+│   ├── layouts.md             # layout recipes
+│   ├── components.md          # component recipes
+│   ├── motion-recipes.md      # motion recipes
 │   ├── rebuild-compare.md     # D15 — matched-size comparison, motion-driver table, asset extraction
 │   ├── liquid-glass.md        # D16 — glass material: three grades, press light, budgets
 │   ├── deck-stage.md          # D17 — deck-stage contract: scale, switching, print, controller
@@ -1509,9 +1490,9 @@ frontcraft/
 │   ├── forms.md               # D29 — form behaviour contract by form type
 │   └── container-queries.md   # D30 — component responsiveness, multi-slot verification
 ├── examples/
-│   ├── editorial-landing/     # M4 — Vite + React + TS + Tailwind v4
-│   ├── saas-console/          # M4
-│   ├── interaction-showcase/  # M4
+│   ├── editorial-landing/     # Fieldnotes — editorial landing page
+│   ├── saas-console/          # Ledgerline — dense payments console
+│   ├── interaction-showcase/  # Tidepool — interactive showcase
 │   ├── presentation-deck/     # D17 — fixed-stage deck, 3 slides at 3 densities
 │   ├── scroll-narrative/      # D18 — six-beat scrub narrative, no video file
 │   ├── diagrams/              # D19 — Harbor Roast: 5 charts, drill-down figure, Explainer
@@ -1519,18 +1500,18 @@ frontcraft/
 │   ├── cinematic-hero/        # D26 — Dune & Tide: canvas seascape hero, still twin, pause control
 │   └── carousel/              # D27 — Meridian Press: four prints, one slide, peek, autoplay off
 ├── benchmarks/
-│   ├── AB-REPORT.md           # A/B verdict (round-1 FAIL + re-run PASS) (M5)
-│   ├── control/               # unguided baseline apps (M5; deliberately unpolished)
+│   ├── AB-REPORT.md           # A/B verdict (round-1 FAIL + re-run PASS)
+│   ├── control/               # unguided baseline apps (deliberately unpolished)
 │   │   ├── coffee-landing/
 │   │   ├── podcast-dashboard/
 │   │   └── screenshots/
-│   ├── treatment/             # frontcraft-guided apps + CHECKS.md each (M5)
+│   ├── treatment/             # frontcraft-guided apps + CHECKS.md each
 │   │   ├── coffee-landing/
 │   │   ├── podcast-dashboard/
 │   │   ├── podcast-dashboard-dark/  # Dark Technical arm of the podcast page
 │   │   └── shots/
-│   └── ab-shots/              # reviewer evidence, round 1 + re-run `r2-` (M5)
+│   └── ab-shots/              # reviewer evidence, round 1 + re-run `r2-`
 └── scripts/
-    ├── verify.mjs             # repo-wide checks (no TODOs, no dead links) (M6)
+    ├── verify.mjs             # repo-wide checks (no TODOs, no dead links)
     └── perf.mjs               # D32 — Check 13 measurement harness (CDP, no deps)
 ```

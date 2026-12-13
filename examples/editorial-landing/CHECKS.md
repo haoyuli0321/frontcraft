@@ -110,7 +110,7 @@ do not apply). No inputs, so no placeholder pair (N/A).
   `--tracking-kicker`), verified present in the built CSS.
 - No `hsl(var(` in `src/`; no palette classes (`bg-blue-600` etc.).
 
-## 8. (not requested for this milestone — recorded for completeness)
+## 8. Anti-slop spot-checks
 
 - Gradient wash: 0; emoji as icons/bullets: 0 (checked by Unicode
   range scan); ALL-CAPS labels: 1 (hero kicker only, "Fieldnotes ·

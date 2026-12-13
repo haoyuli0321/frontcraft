@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * frontcraft — repo-wide verification gate (M6).
+ * frontcraft — repo-wide verification gate.
  *
  * Plain Node, no dependencies. Run from the repo root:
  *
