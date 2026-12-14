@@ -17,7 +17,7 @@
   paid generation chain, and a centre-cropped phone cut. The pattern
   rules all three out: the paid generation chain is not shipped
   (frontcraft is a zero-cost system and generated video is not
-  available on this account's region), architecture B connectors are
+  available in some regions), architecture B connectors are
   restricted to diorama / miniature-model subjects, and a centre crop
   is a labelled no-budget fallback, never a default. Replaced with
   architecture A rendered in DOM layers: the same parameter table

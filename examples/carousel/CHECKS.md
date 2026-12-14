@@ -123,7 +123,7 @@ height never changes. CLS / FCP / LCP not measured (gap below).
 ## 14. Interaction walkthrough
 
 PASS, verified by CDP (headless shell + a dependency-free driver,
-`/tmp/cdp-drag-test.mjs` — not kept in the repo) against the
+a temporary CDP drag helper, not kept in the repo) against the
 preview build:
 - Commit drag: 600px left drag (more than half the 952px slide
   width) moved slide 1 → 2, track `translateX(-1024px)`, counter
@@ -164,7 +164,7 @@ elements (disc motif, chevrons, play triangle) are `aria-hidden`.
 ## Contrast (computed, not copied)
 
 OKLCH → linear sRGB → WCAG 2.2 relative luminance, computed
-independently for this example (`/tmp/contrast-carousel.mjs` — not
+independently for this example (a temporary contrast helper, not kept in the repo — not
 kept in the repo). Tokens are copied verbatim from the
 cinematic-hero example, so the values land within 0.1 of its
 recorded ratios, but every pair below was recomputed from this
@@ -184,9 +184,11 @@ example's own token file:
 
 ## Screenshots
 
-`previews/`: 1440 / 1024 / 768 / 390 px, plus
-`carousel-1440-reduced-motion.png`. Viewed personally. At 390px
-the control row wraps cleanly (prev/next + dots, then counter +
+`previews/`: 1440 / 1024 / 768 / 390 px. The reduced-motion capture
+(`carousel-1440-reduced-motion.png`) was byte-identical to
+`carousel-1440.png`, so the duplicate was removed in the 2026-12-13
+repo slimming and the 1440 shot stands for both. Viewed personally.
+At 390px the control row wraps cleanly (prev/next + dots, then counter +
 Play). At 768px the facts list is stacked: the `md` breakpoint
 (48rem) is borderline at exactly 768px in the headless shell; at
 800px the list is two-column (verified in a separate shot, not
@@ -205,4 +207,5 @@ disc, title, caption.
   precedent).
 - The drag test used CDP mouse events, not a real touch pointer.
 - The reduced-motion still is pixel-identical to the normal shot
-  at rest; the branch is verified by DOM dump, not by pixels.
+  at rest (duplicate file removed; see Screenshots above); the branch
+  is verified by DOM dump, not by pixels.

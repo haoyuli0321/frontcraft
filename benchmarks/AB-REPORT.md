@@ -9,12 +9,12 @@ treatment arm (built following the frontcraft repo).
 1. **Builds re-run from scratch.** `npx tsc -b` and `npm run build` in all
    four apps. Exit codes recorded below.
 2. **Fresh screenshots.** Each `dist/` served with `python3 -m http.server`
-   (ports 8811–8814) and screenshotted with `/tmp/cdp-shot.mjs` at 1440×900
+   (ports 8811–8814) and screenshotted with a temporary CDP helper (`cdp-shot.mjs`, not kept in the repo) at 1440×900
    and 390×844 after a 3.5 s settle. The builders' screenshots were viewed
    as well (full-page captures), but every judgement below rests on the
    fresh captures in `benchmarks/ab-shots/`.
 3. **Interaction tests.** Real CDP mouse/keyboard input
-   (`/tmp/cdp-flow.mjs`, `Input.dispatchMouseEvent` /
+   (a temporary CDP helper (`cdp-flow.mjs`, not kept in the repo), `Input.dispatchMouseEvent` /
    `Input.dispatchKeyEvent`) — synthetic `.click()` does not open Radix
    menus, so all dialog/menu/tab/toggle tests used real pointer events,
    with `getBoundingClientRect` measurements reported. Overflow measured
@@ -170,7 +170,7 @@ required work below, but it does not overturn the verdict on this page.
 
 ### Visual quality (1440 px, fresh captures)
 
-**Control** (`ctrl-pod-1440.png`, `podcast-full.png`). A dense, finished
+**Control** (`ctrl-pod-1440.png`, `podcast-full.webp`). A dense, finished
 console: dark navy sidebar with a purple active state, a purple
 "+ New episode" button, four stat cards with green delta pills, a purple
 area chart ("Listeners over time") next to a day-of-week bar chart with
@@ -469,8 +469,11 @@ is the bar this benchmark sets.
   `treat-pod-1440.png`, `treat-pod-390.png`,
   `treat-coffee-dialog.png`, `treat-pod-dialog.png`,
   `treat-coffee-toggle2.png`, `treat-coffee-esc.png`,
-  `ctrl-pod-range2.png`, `ctrl-pod-sort.png`, `ctrl-pod-newdead.png`,
-  `ctrl-coffee-faq2.png`.
+  `ctrl-pod-range2.png`, `ctrl-pod-sort.png`, `ctrl-coffee-faq2.png`.
+  (`ctrl-pod-newdead.png`, the capture after clicking the dead
+  "+ New episode" button, was byte-identical to `ctrl-pod-1440.png` —
+  the click changed nothing. The duplicate was removed in the
+  2026-12-13 repo slimming; `ctrl-pod-1440.png` is the kept copy.)
 - Dialog-bug evidence: `benchmarks/ab-shots/saas-dialog-1440.png`
   (before), `saas-dialog-fixed-1440.png` (after),
   `showcase-dialog-1440.png` (not affected).
@@ -495,7 +498,7 @@ one factual correction noted under change 3 below.
    sanity check that nothing moved.
 2. **Fresh screenshots.** Each treatment `dist/` served with
    `python3 -m http.server` (ports 8821–8822) and screenshotted with
-   `/tmp/cdp-shot.mjs` at 1440×900 and 390×844 after a 3.5 s settle,
+   a temporary CDP helper (`cdp-shot.mjs`, not kept in the repo) at 1440×900 and 390×844 after a 3.5 s settle,
    plus scrolled captures of the dashboard's internally-scrolling main
    area (the app shell is `h-screen`, so `captureBeyondViewport` does
    not expand it — scrolled states were captured by setting `main`
@@ -503,8 +506,8 @@ one factual correction noted under change 3 below.
    `benchmarks/ab-shots/` with `r2-` prefixes; the round-1 control
    captures were viewed side by side. The fixer's own screenshots in
    `benchmarks/treatment/shots/` were not used as evidence.
-3. **Interaction tests.** Real CDP input (`/tmp/cdp-flow.mjs` mouse,
-   `/tmp/cdp-keys.mjs` keyboard, `/tmp/cdp-type.mjs`
+3. **Interaction tests.** Real CDP input (a temporary CDP helper (`cdp-flow.mjs`, not kept in the repo) mouse,
+   a temporary CDP helper (`cdp-keys.mjs`, not kept in the repo) keyboard, a temporary CDP helper (`cdp-type.mjs`, not kept in the repo)
    `Input.insertText`) — the same real-input standard as round 1.
 4. **Code greps.** The anti-slop `Detect` greps and the self-check
    greps re-run over each treatment app's `src/`, plus independent
@@ -752,23 +755,27 @@ screenshots.
 ### Evidence files (re-run)
 
 - Fresh screenshots: `benchmarks/ab-shots/r2-treat-coffee-1440.png`,
-  `r2-treat-coffee-390.png`, `r2-treat-coffee-1440-full.png`,
-  `r2-treat-coffee-390-full.png`, `r2-treat-coffee-menu-open-390.png`,
+  `r2-treat-coffee-390.png`, `r2-treat-coffee-1440-full.webp`,
+  `r2-treat-coffee-390-full.webp`, `r2-treat-coffee-menu-open-390.png`,
   `r2-treat-coffee-menu-plans-390.png`,
   `r2-treat-coffee-menu-esc-390.png`,
   `r2-treat-coffee-menu-kb-390.png`,
   `r2-treat-coffee-dialog-1440.png`, `r2-treat-pod-1440.png`,
-  `r2-treat-pod-390.png`, `r2-treat-pod-1440-full.png`,
-  `r2-treat-pod-episodes-1440.png`, `r2-treat-pod-episodes-390.png`,
-  `r2-treat-pod-revenue-1440.png`,
+  `r2-treat-pod-390.png`, `r2-treat-pod-episodes-390.png`,
   `r2-treat-pod-revenue-scrolled-1440.png`,
-  `r2-treat-pod-settings-1440.png`,
   `r2-treat-pod-settings-scrolled-1440.png`,
   `r2-treat-pod-overview-scrolled-1440.png`,
   `r2-treat-pod-search-1440.png`, `r2-treat-pod-dialog-1440.png`,
-  `r2-treat-pod-dialog-esc-1440.png`.
+  `r2-treat-pod-dialog-esc-1440.png`, plus the Episodes / Revenue /
+  Settings 1440 shots at `benchmarks/treatment/shots/pod-episodes-1440.png`,
+  `benchmarks/treatment/shots/pod-revenue-1440.png`, and
+  `benchmarks/treatment/shots/pod-settings-1440.png`. (2026-12-13 repo
+  slimming: byte-identical `r2-` copies of those three shots in
+  `ab-shots/` were removed, the full-page coffee shots were converted
+  to WebP, and `r2-treat-pod-1440-full.png` — byte-identical to
+  `r2-treat-pod-1440.png`, the page fits the viewport — was removed.)
 - Helpers written for this re-run (in `/tmp`, ephemeral):
-  `/tmp/cdp-keys.mjs` (real keyboard events), `/tmp/cdp-type.mjs`
+  a temporary CDP helper (`cdp-keys.mjs`, not kept in the repo) (real keyboard events), a temporary CDP helper (`cdp-type.mjs`, not kept in the repo)
   (real `Input.insertText`).
 
 ---
@@ -792,11 +799,11 @@ top-tier at first glance.
    both treatment apps. Exit codes recorded below.
 2. **Fresh screenshots.** Each treatment `dist/` served with
    `python3 -m http.server` (ports 8831–8832) and screenshotted with a
-   rebuilt CDP driver (`/tmp/cdp.mjs`, Node WebSocket + headless
-   shell — the round-1 `/tmp/cdp-shot.mjs` helpers were lost when
+   rebuilt CDP driver (a temporary CDP helper (`cdp.mjs`, not kept in the repo), Node WebSocket + headless
+   shell — the round-1 temporary CDP helpers were lost when
    `/tmp` was cleaned) at 1440×900, 1024×800, 768×800, and 390×844,
    plus the dashboard at 7/30/90 days. Every judgement below rests on
-   the fresh captures in `/tmp/r1-*.jpg` and the overwritten previews
+   the fresh temporary round-1 captures (not retained) and the overwritten previews
    (`previews/ab-podcast-treatment.jpg`,
    `previews/ab-coffee-treatment.jpg`).
 3. **Interaction tests.** Real CDP mouse input (`Input.dispatchMouseEvent`)
@@ -808,7 +815,7 @@ top-tier at first glance.
    greps re-run over each treatment app's `src/` (emoji scanned with a
    Python Unicode-range scan), plus independent recomputation of the
    new chart-colour pairs (OKLCH → sRGB per Björn Ottosson, then WCAG
-   2.2 relative luminance; `/tmp/contrast.mjs`).
+   2.2 relative luminance; a temporary contrast helper (`contrast.mjs`, not kept in the repo)).
 5. **Spot-check of the treatment CHECKS.md claims.** Same standard as
    rounds 1–2: claims are not taken as fact. The delta values below
    were hand-verified against the dataset (7-day sum 36,760 and its
@@ -971,17 +978,13 @@ bar, with the honest gaps above recorded rather than claimed away.
 
 ### Evidence files (re-run 2)
 
-- Fresh screenshots: `/tmp/r1-pod-1440.jpg`, `/tmp/r1-pod-1024.jpg`,
-  `/tmp/r1-pod-768.jpg`, `/tmp/r1-pod-390.jpg`, `/tmp/r1-pod-7.jpg`,
-  `/tmp/r1-pod-90.jpg`, `/tmp/r1-pod-30.jpg`,
-  `/tmp/r1-pod-episodes-390.jpg`, `/tmp/r1-coffee-1440.jpg`,
-  `/tmp/r1-coffee-1024.jpg`, `/tmp/r1-coffee-768.jpg`,
-  `/tmp/r1-coffee-390.jpg` (ephemeral, `/tmp`).
+- Fresh screenshots: temporary round-1 captures at 1440/1024/768/390
+  for both pages, plus podcast beat captures (ephemeral, not retained).
 - Overwritten previews (same filenames): `previews/ab-podcast-treatment.jpg`,
   `previews/ab-coffee-treatment.jpg`.
 - Helpers written for this re-run (in `/tmp`, ephemeral):
-  `/tmp/cdp.mjs` (CDP driver: screenshots + real mouse input),
-  `/tmp/contrast.mjs` (OKLCH → sRGB → WCAG contrast).
+  a temporary CDP driver (not kept in the repo; screenshots + real mouse input),
+  a temporary contrast helper (`contrast.mjs`, not kept in the repo) (OKLCH → sRGB → WCAG contrast).
 - Updated records: `benchmarks/treatment/podcast-dashboard/CHECKS.md`
   (round 4, checks 1–11), `benchmarks/treatment/coffee-landing/CHECKS.md`
   (round 4, checks 1–11).
@@ -1010,12 +1013,12 @@ byte-for-byte. The bar stays the blind-test bar from re-run 2.
    APPS/HREF_APPS lists).
 2. **Fresh screenshots.** Each treatment `dist/` served with
    `python3 -m http.server` (ports 8892–8894) and screenshotted with
-   `/tmp/cdp.mjs` (Node WebSocket CDP driver, Playwright-cache
+   a temporary CDP helper (`cdp.mjs`, not kept in the repo) (Node WebSocket CDP driver, Playwright-cache
    chromium-headless-shell) at 1440×900, 1024×800, 768×800, and
    390×844 after a 3.5 s settle. A system Chromium install was
    present but would not start, so all captures used the headless
    shell. The driver reuses a
-   persistent profile (`/tmp/cdp-profile`) — it must be deleted
+   persistent profile (a temporary browser profile) — it must be deleted
    before capturing a rebuilt `dist/`, or the captures are stale
    (caught once on the coffee fix: the first after-fix measurement
    returned the old 381.34 px card width).
@@ -1183,7 +1186,7 @@ byte-for-byte. The bar stays the blind-test bar from re-run 2.
   limitation as the white app — no live browser in this
   environment; all pointer interaction was verified with real CDP
   input).
-- `/tmp/cdp.mjs` (CDP driver) and `/tmp/contrast-check.mjs`
+- a temporary CDP driver and a temporary contrast helper (neither kept in the repo)
   (contrast script) are ephemeral helpers in /tmp, not repo files;
   the screenshots they produced are the durable evidence in
   `benchmarks/ab-shots/`.

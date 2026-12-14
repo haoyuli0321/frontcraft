@@ -197,9 +197,9 @@ Date: 2026-12-07. Fix round 2 / 3.
 - **Gap (recorded, not hidden):** halo, ruled, and dots are documented
   in `patterns/section-grounds.md` with full recipes but are not
   demoed visually on this page — no existing section needs them.
-- **Screenshots:** `previews/fieldnotes-grounds-features-1440.png`,
+- **Screenshots:** `previews/fieldnotes-grounds-features-1440.webp`,
   `previews/fieldnotes-grounds-order-1440.png`,
-  `previews/fieldnotes-grounds-features-390.png`,
+  `previews/fieldnotes-grounds-features-390.webp`,
   `previews/fieldnotes-grounds-order-390.png` (2026-12-07).
 
 ## Verdict

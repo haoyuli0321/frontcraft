@@ -254,9 +254,9 @@ width is not a layout size; the component's header comment records this.
 Method: production build served with `python3 -m http.server` (dark
 on port 8892, white on 8893 for the same-session comparison shot);
 screenshots and `document.documentElement.scrollWidth > clientWidth`
-measured in headless Chrome (CDP driver `/tmp/cdp.mjs`) at each width
+measured in headless Chrome (temporary CDP driver, not kept in the repo) at each width
 after a 3.5s settle. The driver reuses a fixed profile directory
-(`/tmp/cdp-profile`), so it was deleted (`rm -rf /tmp/cdp-profile`)
+(a temporary browser profile), so it was deleted afterwards
 before every screenshot run to avoid cached JS/CSS from an older
 build.
 

@@ -44,7 +44,7 @@ cents/dollars unit fix, slopegraph label overlap, page overflow at
 
 Computed from the OKLCH tokens in `src/index.css`, converted to
 sRGB (standard OKLCH → linear sRGB, Björn Ottosson) and then WCAG
-2.2 relative luminance (`/tmp/contrast-diagrams.mjs`). All pairs
+2.2 relative luminance (a temporary contrast helper (`contrast-diagrams.mjs`, not kept in the repo)). All pairs
 meet AA (normal text ≥ 4.5:1, large text / non-text ≥ 3:1).
 Light theme only — dark-mode pairs do not apply (reason recorded
 in `src/index.css`: the page is a print-grade chart reference;
@@ -165,10 +165,10 @@ never colour alone.
 Method: production build served with `python3 -m http.server`
 on `dist/`; screenshots and
 `document.documentElement.scrollWidth > clientWidth` measured
-with `/tmp/cdp.mjs` (Playwright-cache chromium-headless-shell)
+with a temporary CDP helper (`cdp.mjs`, not kept in the repo) (Playwright-cache chromium-headless-shell)
 at each width after a 3.5s settle. Screenshots:
-`previews/diagrams-1440.png`, `previews/diagrams-1024.png`,
-`previews/diagrams-768.png`, `previews/diagrams-390.png`
+`previews/diagrams-1440.webp`, `previews/diagrams-1024.webp`,
+`previews/diagrams-768.webp`, `previews/diagrams-390.webp`
 (full-page captures, viewed in sections).
 
 - Overflow (`scrollWidth > clientWidth`): `false` at 1440, 1024,

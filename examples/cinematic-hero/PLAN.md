@@ -14,8 +14,7 @@
 
 ## Pass 2 (review against the brief — what changed and why)
 
-- **Video dropped.** Pass 1 needed a looping video file. No
-  generated video is available on this account's region, and a stock
+- **Video dropped.** Pass 1 needed a looping video file. Generated video is unavailable in some regions, and a stock
   clip would be someone else's footage. Replaced with a procedural
   canvas seascape: the same contract clauses (still twin, pause
   control, reduced-motion still, one hero effect), proven without a

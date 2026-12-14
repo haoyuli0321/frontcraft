@@ -159,8 +159,8 @@ were confirmed through the beat status line (each screenshot's
 
 - Overflow (`scrollWidth > clientWidth`): `false` at 1440, 1024, 768,
   and 390 px (measured: 1440/1440, 1024/1024, 768/768, 390/390).
-- Screenshots inspected (all in `previews/`, prefix
-  `scroll-narrative-`):
+- Screenshots inspected during the build (captures not retained in
+  the repo; names below omit the `scroll-narrative-` prefix):
   - `1440-hero.png` — hero renders, no clipping.
   - `1440-beat2.png` — "Beat 2 of 6: Pull, click, locked", pole
     partly extended, dot 2 active.

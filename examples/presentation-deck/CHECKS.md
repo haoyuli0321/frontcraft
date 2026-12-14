@@ -142,7 +142,7 @@ apply). No inputs, so no placeholder pair (N/A).
 ## 9. Render at 1440 / 1024 / 390 px — PASS (with one recorded deviation)
 
 Method: production build served with `vite preview` on port 4181;
-screenshots with the CDP driver (`/tmp/cdp.mjs`, unique
+screenshots with a temporary CDP driver (not kept in the repo; unique
 `CDP_PORT` per run — the shared default port 9333 collided with a
 parallel run and stalled; unique ports run in ~3 s) at 1440×900,
 1024×768, and 390×844 after a 3 s settle. Screenshots:
@@ -181,7 +181,7 @@ parallel run and stalled; unique ports run in ~3 s) at 1440×900,
 
 Method: CDP eval dispatching `KeyboardEvent`s on `window` and
 reading the DOM after a 400 ms settle. (The real-key driver
-`/tmp/cdp-keys.mjs` no longer exists — the round-1 helpers were
+a temporary CDP helper (`cdp-keys.mjs`, not kept in the repo) no longer exists — the round-1 helpers were
 lost when the runtime was rebuilt — so the events are synthetic;
 the handler path, the URL update, and the `slidechange` detail
 were all observed, and the limitation is recorded here.)
