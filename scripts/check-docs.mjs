@@ -15,9 +15,15 @@
  *      either quoted or free of ": " and leading YAML indicators.
  *
  *   2. Stated counts that drift from the files. The anti-slop rule
- *      count, decision count, pattern file count, and example count
- *      are stated in README.md, llms.txt, AGENTS.md and friends;
- *      each statement is compared against the actual files.
+ *      count, decision count, pattern file count, preset count, and
+ *      example count are stated in README.md, DECISIONS.md, llms.txt,
+ *      AGENTS.md and friends; each statement is compared against the
+ *      actual files.
+ *
+ *   3. Preset chooser coverage. Every rules/presets/*.md file must be
+ *      linked from both the category map and the preset table in
+ *      rules/aesthetic-presets.md, and named in llms.txt — a preset
+ *      file with no chooser row is unreachable in practice.
  *
  * Exit 1 and list every failure; exit 0 when consistent. Wired into
  * scripts/verify.mjs as check 6.
@@ -111,6 +117,7 @@ const exampleCount = fs
 const presetCount = fs
   .readdirSync(path.join(root, "rules", "presets"))
   .filter((f) => f.endsWith(".md")).length;
+const checkRegistryCount = (read("scripts/check.mjs").match(/^registerCheck\("/gm) ?? []).length;
 
 const NUMBER_WORDS = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
@@ -145,6 +152,13 @@ const COUNT_STATEMENTS = [
   ["llms-lite.txt", /The \d+ bans \(S01–S(\d+)\)/, ruleMax, "anti-slop range (lite)"],
   ["rules/core.md", /## The (\d+) bans/, ruleCount, "anti-slop rules (core)"],
   ["rules/aesthetic-presets.md", /## The (\w+) presets/i, presetCount, "preset files"],
+  ["README.md", /chooser for (\w+) named directions/i, presetCount, "preset files (README)"],
+  ["README.md", /records the (\d+) decisions/, decisionCount, "decisions (README)"],
+  ["README.md", /Two of the (\w+) examples/i, exampleCount, "examples (README intro)"],
+  ["DECISIONS.md", /The (\w+) presets moved/i, presetCount, "preset files (D34)"],
+  ["rules/core.md", /source rules, (\d+) checks/, checkRegistryCount, "check.mjs registry (core)"],
+  ["llms.txt", /source checker: (\d+) rules/, checkRegistryCount, "check.mjs registry (llms)"],
+  ["DECISIONS.md", /source checker \((\d+) rules, no deps\)/, checkRegistryCount, "check.mjs registry (tree)"],
 ];
 
 for (const [rel, pattern, actual, what] of COUNT_STATEMENTS) {
@@ -164,8 +178,64 @@ for (const [rel, pattern, actual, what] of COUNT_STATEMENTS) {
   }
 }
 notes.push(
-  `counts: ${ruleCount} anti-slop rules (S01–S${ruleMax}), ${decisionCount} decisions, ${patternCount} pattern files, ${exampleCount} examples, ${presetCount} presets`,
+  `counts: ${ruleCount} anti-slop rules (S01–S${ruleMax}), ${decisionCount} decisions, ${patternCount} pattern files, ${exampleCount} examples, ${presetCount} presets, ${checkRegistryCount} source checks`,
 );
+
+// ---------------------------------------------------------------------------
+// 3. Preset chooser coverage
+// ---------------------------------------------------------------------------
+
+const presetFiles = fs
+  .readdirSync(path.join(root, "rules", "presets"))
+  .filter((f) => f.endsWith(".md"))
+  .sort();
+const chooser = read("rules/aesthetic-presets.md");
+// llms.txt names presets in prose, not links, so coverage there is
+// checked by display name. A preset file with no entry here fails
+// on purpose: add its display name when adding the preset.
+const PRESET_DISPLAY_NAMES = {
+  "precision-saas.md": "Precision SaaS",
+  "editorial-warm.md": "Editorial Warm",
+  "dark-technical.md": "Dark Technical",
+  "swiss-modern.md": "Swiss Modern",
+  "paper-and-ink.md": "Paper & Ink",
+  "paper-desk.md": "Paper Desk",
+  "type-specimen.md": "Type Specimen",
+};
+const mapStart = chooser.indexOf("Category → preset map");
+const mapEnd = chooser.indexOf("\n---", mapStart);
+const tableStart = chooser.search(/^## The \w+ presets/im);
+if (mapStart === -1 || mapEnd === -1 || tableStart === -1) {
+  failures.push(
+    "rules/aesthetic-presets.md: category map or preset table heading not found — coverage check cannot run; update check-docs.mjs",
+  );
+} else {
+  const categoryMap = chooser.slice(mapStart, mapEnd);
+  const presetTable = chooser.slice(tableStart);
+  const llms = read("llms.txt");
+  for (const file of presetFiles) {
+    const link = `(presets/${file})`;
+    if (!categoryMap.includes(link)) {
+      failures.push(
+        `rules/aesthetic-presets.md: category map has no row linking presets/${file} — every preset file needs a category row`,
+      );
+    }
+    if (!presetTable.includes(link)) {
+      failures.push(
+        `rules/aesthetic-presets.md: preset table has no row linking presets/${file}`,
+      );
+    }
+    const displayName = PRESET_DISPLAY_NAMES[file];
+    if (!displayName) {
+      failures.push(
+        `scripts/check-docs.mjs: no display name recorded for preset ${file} — add one to PRESET_DISPLAY_NAMES`,
+      );
+    } else if (!llms.includes(displayName)) {
+      failures.push(`llms.txt: preset "${displayName}" (${file}) is not named`);
+    }
+  }
+  notes.push(`preset coverage: ${presetFiles.length} presets in chooser + llms.txt`);
+}
 
 // ---------------------------------------------------------------------------
 

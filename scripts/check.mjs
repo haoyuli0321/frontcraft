@@ -50,8 +50,17 @@
  * Exit codes: 0 when no auto check FAILs (WARNs allowed), 1 on any
  * FAIL, 2 on a usage or runtime error. --json prints the same
  * result as structured JSON for tooling.
+ *
+ * Verifiable output: both modes carry generatedAt (ISO timestamp of
+ * the run) and contentHash — a deterministic sha256 over exactly
+ * the files scanned (sorted project-relative paths + bytes; see
+ * contentHashOfFiles). scripts/verdict.mjs recomputes it to prove
+ * a pasted verdict describes the source on disk, not an older edit.
+ * qa.mjs and perf.mjs use the same hash construction over the dist
+ * tree, so their hashes must match each other for one build.
  */
 
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -137,53 +146,108 @@ const BANNED_LABELS = new Set([
   "click here", "ok!", "let's go!", "let’s go!",
 ]);
 
+// K10/K11 Chinese copy lists — exact lists from rules/cjk.md. Keep
+// in sync with that file; do not edit a list here without editing
+// cjk.md first. Matching is by substring (Chinese has no word
+// boundaries); tier-2 hits inside a tier-1 span are suppressed.
+const CJK_BAN_TIER1 = [
+  "赋能", "一站式", "极致", "重新定义", "生态闭环", "颠覆", "引领",
+  "匠心", "沉浸式", "全场景", "多维度", "抓手", "打法", "组合拳",
+  "护城河", "颗粒度", "流量池", "品效合一", "降本增效", "重磅",
+  "震撼", "惊艳", "破圈", "种草", "保姆级", "干货", "未来已来",
+  "开启新篇章", "砥砺前行", "不忘初心", "臻选", "尊享", "卓越",
+  "非凡", "黑科技", "神器", "遥遥领先", "yyds", "绝绝子",
+];
+const CJK_BAN_TIER2 = [
+  "打造", "助力", "闭环", "调性", "对齐", "触达", "场景化", "智能化",
+  "数字化", "全链路", "私域", "心智", "天花板", "旗舰", "标杆",
+  "奢华", "高级感", "氛围感", "仪式感", "松弛感", "宝藏", "颜值",
+  "丝滑",
+];
+const CJK_STOCK_LINES = [
+  /不(?:仅|只是)[^。]{1,30}(?:更|而是|而且)/,
+  /无论你(?:是|在)/,
+  /告别[^，。]{1,20}拥抱/,
+  /为[^，。]{1,12}而生/,
+  /在[^，。]{1,16}的今天/,
+  /随着[^，。]{1,16}的发展/,
+  /不二之选/,
+  /您身边的[^，。]{1,10}专家/,
+  /专注[^，。]{1,16}只为/,
+  /触手可及/,
+  /(?:一键|轻松)搞定/,
+  /开启[^，。]{1,12}新时代/,
+  /值得信赖/,
+  /全新升级/,
+];
+const CJK_BANNED_LABELS = new Set([
+  "了解更多", "查看更多", "了解详情", "点击这里", "点击查看",
+  "立即体验", "开启之旅", "立即行动", "马上抢购", "探索", "发现",
+  "更多",
+]);
+
 // ---------------------------------------------------------------------------
 // Check registry. Order is report order. mode: "auto" FAILs on a match,
 // "semi" only WARNs (candidate finder, human confirms).
+//
+// Extension point: a new rule registers here with registerCheck(id,
+// mode, label) and reports through fail()/warn() with the same id;
+// the report, JSON, summary counts and the test suite's auto-rule
+// coverage assertion all read this registry, so a registered rule
+// is reported and coverage-checked with no further wiring. An
+// additional copy list (for example a CJK ban list supplied
+// separately) plugs in exactly this way: one registerCheck line
+// beside the other copy checks, one detector beside the other
+// copy-surface detectors, one positive fixture case in tests/.
 // ---------------------------------------------------------------------------
 
-const CHECKS = [
-  ["S01", "auto", "gradient wash (bg-gradient-to-* with purple/violet/indigo/blue/fuchsia stops)"],
-  ["S02", "auto", "emoji in shipped copy"],
-  ["S03", "semi", "more than one card-grid section (grid-cols-3/4)"],
-  ["S04", "auto", "ALL-CAPS eyebrow labels (cap 1 per page)"],
-  ["S05", "auto", "rounded-full on a button"],
-  ["S06", "semi", "nested cards (card element inside a card element)"],
-  ["S07", "semi", "round stat with no Source caption in the file"],
-  ["S12", "semi", "shadow class on a resting card"],
-  ["S13", "semi", "hover scale"],
-  ["S14", "auto", "filler copy / unfinished markers in shipped source"],
-  ["CHK2", "auto", "dead links and empty handlers (self-check Check 2)"],
-  ["S15", "semi", "identical icon + heading + sentence feature triples"],
-  ["S17", "semi", "gradient text (bg-clip-text + text-transparent)"],
-  ["S19/C05", "semi", "same CTA label 3+ times, or more than 10 distinct button labels"],
-  ["S24", "auto", "backdrop-blur / backdrop-filter utility in a component file"],
-  ["S25/C08-ban", "auto", "ban words (copy.md C08, 47)"],
-  ["S25/C08-stock", "auto", "stock lines (copy.md C08, 18)"],
-  ["C09-cast", "auto", "default cast names (copy.md C09)"],
-  ["C09-company", "auto", "default company names (copy.md C09, 11)"],
-  ["C09-process", "auto", "process talk (copy.md C09)"],
-  ["C04", "auto", "banned button labels (copy.md C04)"],
-  ["CHK6-framer", "auto", "framer-motion import (self-check Check 6)"],
-  ["CHK6-layout", "auto", "animating layout properties (self-check Check 6)"],
-  ["CHK6-duration", "auto", "feedback duration over 0.5s (self-check Check 6)"],
-  ["CHK6-spring", "auto", "inline spring object outside the presets file (self-check Check 6)"],
-  ["CHK7-colour", "auto", "hard-coded colour literal in a component file (self-check Check 7)"],
-  ["CHK7-arbitrary", "auto", "more than 3 unjustified arbitrary values in one file (self-check Check 7)"],
-  ["FOCUS", "auto", "bare outline-none with no focus replacement (self-check Check 8)"],
-  ["DT1", "auto", "Tailwind version mismatch (design-tokens section 1)"],
-  ["S29", "semi", "section grounds: more than 2 distinct, or a ground on a card"],
-  ["S30", "auto", "font token with no recorded source and licence"],
-  ["S31", "semi", "carousel autoplay interval with no pause control in the file"],
-  ["S32", "semi", "nav hidden at mobile widths with no aria-expanded toggle in the project"],
-  ["C12.3", "auto", "data-fill slots (cap 2 per page)"],
-];
+const CHECKS = [];
+function registerCheck(id, mode, label) {
+  if (CHECKS.some((c) => c.id === id)) throw new Error(`duplicate check id ${id}`);
+  CHECKS.push({ id, mode, label });
+}
+
+registerCheck("S01", "auto", "gradient wash (bg-gradient-to-* with purple/violet/indigo/blue/fuchsia stops)");
+registerCheck("S02", "auto", "emoji in shipped copy");
+registerCheck("S03", "semi", "more than one card-grid section (grid-cols-3/4)");
+registerCheck("S04", "auto", "ALL-CAPS eyebrow labels (cap 1 per page)");
+registerCheck("S05", "auto", "rounded-full on a button");
+registerCheck("S06", "semi", "nested cards (card element inside a card element)");
+registerCheck("S07", "semi", "round stat with no Source caption in the file");
+registerCheck("S12", "semi", "shadow class on a resting card");
+registerCheck("S13", "semi", "hover scale");
+registerCheck("S14", "auto", "filler copy / unfinished markers in shipped source");
+registerCheck("CHK2", "auto", "dead links and empty handlers (self-check Check 2)");
+registerCheck("S15", "semi", "identical icon + heading + sentence feature triples");
+registerCheck("S17", "semi", "gradient text (bg-clip-text + text-transparent)");
+registerCheck("S19/C05", "semi", "same CTA label 3+ times, or more than 10 distinct button labels");
+registerCheck("S24", "auto", "backdrop-blur / backdrop-filter utility in a component file");
+registerCheck("S25/C08-ban", "auto", "ban words (copy.md C08, 47)");
+registerCheck("S25/C08-stock", "auto", "stock lines (copy.md C08, 18)");
+registerCheck("C09-cast", "auto", "default cast names (copy.md C09)");
+registerCheck("C09-company", "auto", "default company names (copy.md C09, 11)");
+registerCheck("C09-process", "auto", "process talk (copy.md C09)");
+registerCheck("C04", "auto", "banned button labels (copy.md C04)");
+registerCheck("CHK6-framer", "auto", "framer-motion import (self-check Check 6)");
+registerCheck("CHK6-layout", "auto", "animating layout properties (self-check Check 6)");
+registerCheck("CHK6-duration", "auto", "feedback duration over 0.5s (self-check Check 6)");
+registerCheck("CHK6-spring", "auto", "inline spring object outside the presets file (self-check Check 6)");
+registerCheck("CHK7-colour", "auto", "hard-coded colour literal in a component file (self-check Check 7)");
+registerCheck("CHK7-arbitrary", "auto", "more than 3 unjustified arbitrary values in one file (self-check Check 7)");
+registerCheck("FOCUS", "auto", "bare outline-none with no focus replacement (self-check Check 8)");
+registerCheck("DT1", "auto", "Tailwind version mismatch (design-tokens section 1)");
+registerCheck("S29", "semi", "section grounds: more than 2 distinct, or a ground on a card");
+registerCheck("S30", "auto", "font token with no recorded source and licence");
+registerCheck("S31", "semi", "carousel autoplay interval with no pause control in the file");
+registerCheck("S32", "semi", "nav hidden at mobile widths with no aria-expanded toggle in the project");
+registerCheck("C12.3", "auto", "data-fill slots (cap 2 per page)");
+registerCheck("K10-ban", "auto", "Chinese ban terms, tier 1 (cjk.md K10, 39)");
+registerCheck("K10-stock", "auto", "Chinese stock constructions (cjk.md K10, 14)");
+registerCheck("K11-cta", "auto", "Chinese banned button labels (cjk.md K11, 12)");
+registerCheck("K10-warn", "semi", "Chinese marketing terms, tier 2 (cjk.md K10, 23)");
 
 const results = new Map(
-  CHECKS.map(([id, mode, label]) => [
-    id,
-    { id, mode, label, findings: [], notes: [] },
-  ]),
+  CHECKS.map((c) => [c.id, { ...c, findings: [], notes: [] }]),
 );
 
 function add(id, severity, file, line, text, detail) {
@@ -556,6 +620,39 @@ for (const file of files) {
       fail("C09-process", file.rel, line, rawLines[line - 1], `"${m[0]}"`),
     );
   }
+  // Chinese copy (K10): substring matching over the copy surface.
+  // Tier-2 hits inside a tier-1 span (the 闭环 in 生态闭环) are
+  // suppressed so the term reports once, at the higher severity.
+  for (const seg of file.copy) {
+    const tier1Spans = [];
+    for (const term of CJK_BAN_TIER1) {
+      const hay = seg.text.toLowerCase();
+      const needle = term.toLowerCase();
+      let at = hay.indexOf(needle);
+      while (at !== -1) {
+        tier1Spans.push([at, at + needle.length]);
+        const line = file.lineOf(seg.index + at);
+        fail("K10-ban", file.rel, line, rawLines[line - 1], `"${term}"`);
+        at = hay.indexOf(needle, at + needle.length);
+      }
+    }
+    for (const term of CJK_BAN_TIER2) {
+      let at = seg.text.indexOf(term);
+      while (at !== -1) {
+        const end = at + term.length;
+        if (!tier1Spans.some(([a, b]) => at < b && end > a)) {
+          const line = file.lineOf(seg.index + at);
+          warn("K10-warn", file.rel, line, rawLines[line - 1], `"${term}"`);
+        }
+        at = seg.text.indexOf(term, end);
+      }
+    }
+  }
+  for (const re of CJK_STOCK_LINES) {
+    eachCopyMatch(file, new RegExp(re.source, "g"), (m, line) =>
+      fail("K10-stock", file.rel, line, rawLines[line - 1], `"${m[0]}"`),
+    );
+  }
   eachCopyMatch(file, FILLER_RE, (m, line) => {
     // A marked data-fill slot is the sanctioned missing-fact form,
     // not filler (S14 / C12.3).
@@ -815,6 +912,9 @@ for (const file of files) {
       labels.push({ label, buttonish, file: file.rel, line, text: rawLines[line - 1] });
       if (BANNED_LABELS.has(label.toLowerCase())) {
         fail("C04", file.rel, line, rawLines[line - 1], `label "${label}"`);
+      }
+      if (CJK_BANNED_LABELS.has(label.replace(/[！!]$/, ""))) {
+        fail("K11-cta", file.rel, line, rawLines[line - 1], `label "${label}"`);
       }
     }
   }
@@ -1227,8 +1327,34 @@ for (const file of files) {
 // Report
 // ---------------------------------------------------------------------------
 
+/**
+ * Deterministic content hash over the scanned files: sha256 of a
+ * domain line, then per file (sorted by project-relative POSIX
+ * path) "path\0<byteLength>\0<bytes>\0". qa.mjs/perf.mjs hash the
+ * dist tree with the identical construction and verdict.mjs
+ * recomputes both, so keep the format in sync across the three.
+ */
+function contentHashOfFiles(entries) {
+  const hash = createHash("sha256");
+  hash.update("frontcraft-content-hash-v1\n");
+  const sorted = [...entries].sort((a, b) => (a.rel < b.rel ? -1 : 1));
+  for (const entry of sorted) {
+    const data = fs.readFileSync(entry.full);
+    hash.update(`${entry.rel}\0${data.length}\0`);
+    hash.update(data);
+    hash.update("\0");
+  }
+  return hash.digest("hex");
+}
+
+const generatedAt = new Date().toISOString();
+const contentHash = contentHashOfFiles(
+  files.map((f) => ({ rel: f.rel.split(path.sep).join("/"), full: f.full })),
+);
+const contentHashScope = `scanned source files (${files.length})`;
+
 const EVIDENCE_CAP = 10;
-const checkList = CHECKS.map(([id]) => {
+const checkList = CHECKS.map(({ id }) => {
   const r = results.get(id);
   const status = r.findings.some((f) => f.severity === "fail")
     ? "FAIL"
@@ -1248,6 +1374,10 @@ if (jsonOut) {
   console.log(
     JSON.stringify(
       {
+        generatedAt,
+        contentHash,
+        contentHashScope,
+        verdict: summary.fail > 0 ? "FAIL" : "PASS",
         project: projectDir,
         src: srcDir,
         filesScanned: files.length,
@@ -1272,6 +1402,9 @@ if (jsonOut) {
     `source: ${rel(srcDir)} (${files.length} files) · Tailwind ${
       tailwind.version === null ? "undetected" : `v${tailwind.version}`
     } (${tailwind.source})`,
+  );
+  console.log(
+    `generated: ${generatedAt} · content hash: ${contentHash.slice(0, 12)}… (${contentHashScope})`,
   );
   console.log("");
   for (const check of checkList) {

@@ -22,7 +22,7 @@
  *   --json                   machine-readable report on stdout.
  *
  * Browser discovery: $CHROME, else the Playwright browser cache
- * (~/.cache/ms-playwright, headless shell preferred), else common
+ * (the Playwright browser cache, headless shell preferred), else common
  * system paths. Exit 1 when any budget row FAILs, 0 otherwise
  * (WARN rows are reported and do not fail the run).
  *
@@ -44,9 +44,19 @@
  * - Runs are sequential, fresh target per run, cache disabled.
  *   Parallel runs on one machine contaminate CPU-sensitive
  *   metrics; medians hide nothing — raw runs print beside them.
+ * - Verifiable output: the report carries generatedAt, verdict,
+ *   and contentHash — a deterministic sha256 over the dist tree
+ *   (sorted relative paths + bytes, the same construction qa.mjs
+ *   uses over dist and check.mjs over scanned source, so qa and
+ *   perf hashes must match for one build). For a URL target the
+ *   hash covers the URL plus the fetched main document; when that
+ *   fetch fails it covers the URL descriptor alone and the scope
+ *   field says so. scripts/verdict.mjs recomputes and cross-checks
+ *   these.
  */
 
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -331,6 +341,69 @@ async function measureOnce(cdp, url, width, profile) {
   }
 }
 
+// Content hash: deterministic sha256 over a directory tree (sorted
+// relative POSIX paths + bytes), identical construction to
+// check.mjs/qa.mjs so verdict.mjs can recompute and cross-check.
+const HASH_SKIP_DIRS = new Set(["node_modules", ".git"]);
+function hashTree(dir) {
+  const entries = [];
+  const walk = (d) => {
+    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) {
+        if (!HASH_SKIP_DIRS.has(entry.name)) walk(full);
+      } else if (entry.isFile()) entries.push(full);
+    }
+  };
+  walk(dir);
+  entries.sort();
+  const hash = createHash("sha256");
+  hash.update("frontcraft-content-hash-v1\n");
+  for (const full of entries) {
+    const rel = path.relative(dir, full).split(path.sep).join("/");
+    const data = fs.readFileSync(full);
+    hash.update(`${rel}\0${data.length}\0`);
+    hash.update(data);
+    hash.update("\0");
+  }
+  return { contentHash: hash.digest("hex"), files: entries.length };
+}
+
+async function hashTarget(target) {
+  if (!/^https?:\/\//.test(target)) {
+    const { contentHash, files } = hashTree(path.resolve(target));
+    return { contentHash, contentHashScope: `dist tree (${files} files)` };
+  }
+  // URL target: hash the URL plus the fetched main document.
+  // Subresources are not hashed, which the scope field states.
+  try {
+    const res = await fetch(target, {
+      redirect: "follow",
+      signal: AbortSignal.timeout(10000),
+    });
+    const body = Buffer.from(await res.arrayBuffer());
+    const hash = createHash("sha256");
+    hash.update("frontcraft-content-hash-v1\n");
+    hash.update(`url\0${target}\0${body.length}\0`);
+    hash.update(body);
+    hash.update("\0");
+    return {
+      contentHash: hash.digest("hex"),
+      contentHashScope: "URL + fetched main document (subresources not hashed)",
+    };
+  } catch (err) {
+    const hash = createHash("sha256");
+    hash.update("frontcraft-content-hash-v1\n");
+    hash.update(`url-descriptor\0${target}\0`);
+    return {
+      contentHash: hash.digest("hex"),
+      contentHashScope:
+        `URL descriptor only — main document fetch failed (${err.message}); ` +
+        "hash proves the target string, not its content",
+    };
+  }
+}
+
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
@@ -346,12 +419,18 @@ async function main() {
       throw new Error(`${opts.target} has no index.html — pass a built dist dir or a URL`);
     ({ server, url } = await serveDir(path.resolve(opts.target)));
   }
+  const { contentHash, contentHashScope } = await hashTarget(opts.target);
   const chrome = findChrome();
   const { proc, userDataDir, wsUrl } = await launchChrome(chrome);
   const ws = new WebSocket(wsUrl);
   await new Promise((res, rej) => { ws.addEventListener("open", res); ws.addEventListener("error", rej); });
   const cdp = new CDP(ws);
-  const report = { target: opts.target, url, profile: opts.profile, widths: {} };
+  const report = {
+    generatedAt: new Date().toISOString(),
+    contentHash,
+    contentHashScope,
+    target: opts.target, url, profile: opts.profile, widths: {},
+  };
   let anyFail = false;
   try {
     for (const width of opts.widths) {
@@ -377,10 +456,13 @@ async function main() {
     if (server) server.close();
     fs.rmSync(userDataDir, { recursive: true, force: true });
   }
+  report.generatedAt = new Date().toISOString();
+  report.verdict = anyFail ? "FAIL" : "PASS";
   if (opts.json) {
     console.log(JSON.stringify(report, null, 2));
   } else {
     console.log(`perf: ${opts.target} (profile ${opts.profile}, median of ${opts.runs})`);
+    console.log(`  time: ${report.generatedAt}  content hash: ${contentHash.slice(0, 12)}… (${contentHashScope})`);
     for (const width of opts.widths) {
       const w = report.widths[width];
       console.log(`\n  width ${width}px  LCP element: ${w.lcpEl ?? "n/a"}`);

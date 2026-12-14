@@ -7,8 +7,11 @@
  * width, and runs the correctness checks the self-check skill
  * asks for: screenshots as evidence, horizontal overflow, console
  * and network errors, dead controls (static scan plus a click
- * probe), form smoke, contrast sampling, and tap-target sizes.
- * It detects errors; it does not score design quality.
+ * probe), form smoke, contrast sampling, tap-target sizes, and a
+ * keyboard traversal (real Tab key events over CDP: stop sequence,
+ * visible focus at every stop, focus obscured by sticky chrome,
+ * Escape behaviour on dialog/menu triggers). It detects errors;
+ * it does not score design quality.
  *
  *   node scripts/qa.mjs <dist-dir | http(s)://url> [options]
  *
@@ -20,7 +23,7 @@
  *   --json                   machine-readable report on stdout.
  *
  * Browser discovery: $CHROME, else the Playwright browser cache
- * (~/.cache/ms-playwright, headless shell preferred), else common
+ * (the Playwright browser cache, headless shell preferred), else common
  * system paths. Exit 1 when any check FAILs, 2 on a runtime error
  * (no browser, target unreachable), 0 otherwise. WARN rows are
  * reported and never block.
@@ -59,9 +62,38 @@
  *   not a FAIL: the token file must carry a fallback stack that
  *   renders the same roles, and that fallback is what rendered.
  *   First-party load failures stay FAIL.
+ * - Keyboard traversal sends real Tab/Enter/Escape key events, so
+ *   :focus-visible and sequential focus navigation behave as they
+ *   do for a keyboard user. Visible focus is a style delta against
+ *   the unfocused baseline captured before the walk (outline, ring
+ *   shadow, border, background, colour, underline); a stop with no
+ *   delta is a FAIL, a stop the baseline never saw (dialog content
+ *   mounted later) with no outline or ring is a WARN, not a guess.
+ *   The walk is capped, stops when focus cycles back to the first
+ *   stop or leaves the page, and flags a repeated stop as a trap.
+ *   Escape is tested only on triggers that safely identify an
+ *   overlay (aria-haspopup / aria-expanded / aria-controls to a
+ *   dialog or menu) plus any overlay already open on load; with
+ *   neither present the result is WARN (N/A), never a fake PASS.
+ *   A dialog/menu/listbox overlay that Escape does not close is a
+ *   FAIL; a plain aria-expanded disclosure (mobile nav) that stays
+ *   open is a WARN, because that pattern recommends but does not
+ *   require Escape.
+ *   Arrow-key navigation inside menus/selects and whether the Tab
+ *   order reads sensibly stay manual (self-check Check 10).
+ * - Verifiable output: the report carries generatedAt and
+ *   contentHash — a deterministic sha256 over the dist tree
+ *   (sorted relative paths + bytes, the same construction
+ *   check.mjs uses over scanned source and perf.mjs over dist, so
+ *   qa and perf hashes must match for one build). For a URL target
+ *   the hash covers the URL plus the fetched main document; when
+ *   that fetch fails it covers the URL descriptor alone and the
+ *   scope field says so. scripts/verdict.mjs recomputes and
+ *   cross-checks these.
  */
 
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -632,12 +664,199 @@ function installQa() {
     };
   }
 
+  // ---- keyboard traversal ---------------------------------------------
+  // Baseline focus-relevant styles are captured before the Tab walk;
+  // a stop's visible focus is the delta against its own baseline.
+  const KB_STYLE_PROPS = [
+    "outlineStyle", "outlineWidth", "outlineColor", "boxShadow",
+    "borderTopColor", "borderBottomColor", "borderTopWidth",
+    "backgroundColor", "color", "textDecorationLine", "textDecorationColor",
+  ];
+  function kbStyleOf(el) {
+    const s = getComputedStyle(el);
+    const out = {};
+    for (const p of KB_STYLE_PROPS) out[p] = s[p];
+    return out;
+  }
+
+  function kbPrepare() {
+    const sel = "a[href], button, input, select, textarea, summary, " +
+      "[tabindex], [contenteditable], iframe, audio[controls], video[controls]";
+    window.__qaKb = new Map();
+    let visible = 0;
+    const positiveTabindex = [];
+    let id = 0;
+    for (const el of document.querySelectorAll(sel)) {
+      if (el.tagName === "INPUT" && el.type === "hidden") continue;
+      if (el.disabled) continue;
+      const ti = el.getAttribute("tabindex");
+      if (ti !== null && Number(ti) < 0) continue;
+      // Tag even visually-hidden candidates (a skip link is sr-only
+      // until focused): the baseline is what proves it revealed.
+      el.setAttribute("data-qa-kb", String(id));
+      window.__qaKb.set(String(id), kbStyleOf(el));
+      if (isVisible(el)) visible++;
+      if (ti !== null && Number(ti) > 0) positiveTabindex.push(describe(el));
+      id++;
+    }
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+    scrollTo(0, 0);
+    return {
+      candidates: visible,
+      tagged: id,
+      positiveTabindex: positiveTabindex.slice(0, 10),
+      hasNav: !!document.querySelector("nav, [role=navigation]"),
+    };
+  }
+
+  function kbObscured(el, r) {
+    // Sample centre + quarter points; only a fixed/sticky obscurer
+    // counts (sticky chrome over focus, WCAG 2.4.11). Clipping by a
+    // scroll container is the container's own geometry, not chrome.
+    const points = [
+      [r.left + r.width / 2, r.top + r.height / 2],
+      [r.left + r.width / 4, r.top + r.height / 4],
+      [r.left + (3 * r.width) / 4, r.top + r.height / 4],
+      [r.left + r.width / 4, r.top + (3 * r.height) / 4],
+      [r.left + (3 * r.width) / 4, r.top + (3 * r.height) / 4],
+    ];
+    let covered = 0, obscurer = null;
+    for (const [x, y] of points) {
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || hit === el || el.contains(hit) || hit.contains(el)) continue;
+      let sticky = false;
+      for (let n = hit; n && n.tagName; n = n.parentElement) {
+        const pos = getComputedStyle(n).position;
+        if (pos === "fixed" || pos === "sticky") { sticky = true; break; }
+      }
+      if (sticky) { covered++; obscurer = describe(hit, false); }
+    }
+    if (covered === 0) return { level: "none", obscurer: null };
+    return { level: covered >= 3 ? "full" : "partial", obscurer };
+  }
+
+  async function kbState() {
+    const el = document.activeElement;
+    if (!el || el === document.body || el === document.documentElement) {
+      return { active: null };
+    }
+    // Let scroll-into-view (possibly smooth) settle before judging
+    // position: wait for a stable rect, bounded.
+    let r = el.getBoundingClientRect();
+    for (let i = 0; i < 7; i++) {
+      await sleep(50);
+      const next = el.getBoundingClientRect();
+      const stable = Math.abs(next.top - r.top) < 1 && Math.abs(next.left - r.left) < 1;
+      r = next;
+      if (stable) break;
+    }
+    const tagId = el.getAttribute("data-qa-kb");
+    const baseline = tagId !== null && window.__qaKb ? window.__qaKb.get(tagId) : null;
+    const now = kbStyleOf(el);
+    const outlineVisible =
+      now.outlineStyle !== "none" && now.outlineStyle !== "hidden" &&
+      parseFloat(now.outlineWidth) >= 1;
+    const ringVisible = now.boxShadow !== "none" && now.boxShadow !== "";
+    let visibleFocus, focusEvidence;
+    if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 ||
+        r.left > document.documentElement.clientWidth + 4) {
+      visibleFocus = false;
+      focusEvidence = `focused element has no visible box (${Math.round(r.width)}x${Math.round(r.height)} at ${Math.round(r.left)},${Math.round(r.top)})`;
+    } else if (baseline) {
+      const deltas = KB_STYLE_PROPS.filter((p) => now[p] !== baseline[p]);
+      visibleFocus = deltas.length > 0 && (outlineVisible || ringVisible ||
+        deltas.some((p) => p !== "outlineColor"));
+      focusEvidence = deltas.length
+        ? `focus delta: ${deltas.join(", ")}`
+        : "no computed-style change on focus";
+    } else if (outlineVisible || ringVisible) {
+      visibleFocus = true;
+      focusEvidence = outlineVisible ? "outline present (no baseline)" : "ring shadow present (no baseline)";
+    } else {
+      visibleFocus = null; // mounted after baseline; cannot prove either way
+      focusEvidence = "no baseline and no outline/ring — cannot prove visible focus";
+    }
+    const href = el.getAttribute && el.getAttribute("href");
+    const label = accessibleName(el) || text(el);
+    return {
+      active: describe(el),
+      key: tagId !== null ? `kb${tagId}` : `${describe(el, false)}@${Math.round(r.left)},${Math.round(r.top)}`,
+      tagId,
+      isIframe: el.tagName === "IFRAME",
+      focusVisible: !!(el.matches && el.matches(":focus-visible")),
+      visibleFocus,
+      focusEvidence,
+      obscured: kbObscured(el, r),
+      inViewport: r.bottom > 0 && r.top < innerHeight,
+      isSkipLink: !!(href && href.startsWith("#") && /skip/i.test(label)),
+      href: href || null,
+    };
+  }
+
+  function kbOverlayState() {
+    const visibleOverlays = [...document.querySelectorAll(
+      "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]",
+    )].filter(isVisible).length;
+    return {
+      openDialogs: document.querySelectorAll("dialog[open]").length,
+      visibleOverlays,
+      expandedTrue: document.querySelectorAll("[aria-expanded=true]").length,
+    };
+  }
+
+  function kbTriggers() {
+    // Only triggers that safely identify an overlay: a button-like
+    // element announcing a popup, an expanded state, or controlling
+    // a dialog/menu/listbox. Plain links navigate; never probed.
+    const out = [];
+    for (const el of document.querySelectorAll("button, [role=button]")) {
+      if (!isVisible(el) || el.disabled) continue;
+      const controls = el.getAttribute("aria-controls");
+      const controlled = controls ? document.getElementById(controls) : null;
+      const controlsOverlay = !!controlled && (
+        controlled.tagName === "DIALOG" ||
+        ["dialog", "alertdialog", "menu", "listbox"].includes(controlled.getAttribute("role") || ""));
+      if (!el.hasAttribute("aria-haspopup") && !el.hasAttribute("aria-expanded") && !controlsOverlay) {
+        continue;
+      }
+      // Dialog/menu/listbox triggers are overlays: Escape must close
+      // them. A plain aria-expanded disclosure (mobile nav) should
+      // close on Escape but the pattern does not require it, so the
+      // harness grades that WARN, not FAIL.
+      const haspopup = el.getAttribute("aria-haspopup");
+      const kind = controlsOverlay ||
+        (haspopup && ["dialog", "menu", "listbox", "tree", "grid", "true"].includes(haspopup))
+        ? "overlay"
+        : "disclosure";
+      const id = out.length;
+      el.setAttribute("data-qa-kb-trigger", String(id));
+      out.push({ id, el: describe(el), kind });
+    }
+    return out;
+  }
+
+  function kbFocusTrigger(id) {
+    const el = document.querySelector(`[data-qa-kb-trigger="${id}"]`);
+    if (!el) return false;
+    el.focus({ preventScroll: false });
+    return document.activeElement === el;
+  }
+
+  function kbActiveIsTrigger(id) {
+    const el = document.querySelector(`[data-qa-kb-trigger="${id}"]`);
+    return !!el && document.activeElement === el;
+  }
+
   window.__qa = {
     overflow, deadStatic, contrast, tapTargets,
     probeCandidates, probeOne, probeCleanup,
     formsCollect,
     formEmptySubmit: (i) => formSubmit(document.forms[i], false),
     formFillSubmit: (i) => formSubmit(document.forms[i], true),
+    kbPrepare, kbState, kbOverlayState, kbTriggers, kbFocusTrigger, kbActiveIsTrigger,
   };
 }
 
@@ -769,6 +988,74 @@ class CDP {
 }
 
 // ---------------------------------------------------------------------
+// Content hash: deterministic sha256 over a directory tree (sorted
+// relative POSIX paths + bytes), identical construction to
+// check.mjs/perf.mjs so verdict.mjs can recompute and cross-check.
+// Computed before the browser launches, so qa-report screenshots
+// can never hash themselves even if --out points inside dist.
+// ---------------------------------------------------------------------
+const HASH_SKIP_DIRS = new Set(["node_modules", ".git"]);
+function hashTree(dir) {
+  const entries = [];
+  const walk = (d) => {
+    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) {
+        if (!HASH_SKIP_DIRS.has(entry.name)) walk(full);
+      } else if (entry.isFile()) entries.push(full);
+    }
+  };
+  walk(dir);
+  entries.sort();
+  const hash = createHash("sha256");
+  hash.update("frontcraft-content-hash-v1\n");
+  for (const full of entries) {
+    const rel = path.relative(dir, full).split(path.sep).join("/");
+    const data = fs.readFileSync(full);
+    hash.update(`${rel}\0${data.length}\0`);
+    hash.update(data);
+    hash.update("\0");
+  }
+  return { contentHash: hash.digest("hex"), files: entries.length };
+}
+
+async function hashTarget(target) {
+  if (!/^https?:\/\//.test(target)) {
+    const { contentHash, files } = hashTree(path.resolve(target));
+    return { contentHash, contentHashScope: `dist tree (${files} files)` };
+  }
+  // URL target: hash the URL plus the fetched main document. The
+  // document is what the browser is about to render; subresources
+  // are not hashed, which the scope field states.
+  try {
+    const res = await fetch(target, {
+      redirect: "follow",
+      signal: AbortSignal.timeout(10000),
+    });
+    const body = Buffer.from(await res.arrayBuffer());
+    const hash = createHash("sha256");
+    hash.update("frontcraft-content-hash-v1\n");
+    hash.update(`url\0${target}\0${body.length}\0`);
+    hash.update(body);
+    hash.update("\0");
+    return {
+      contentHash: hash.digest("hex"),
+      contentHashScope: "URL + fetched main document (subresources not hashed)",
+    };
+  } catch (err) {
+    const hash = createHash("sha256");
+    hash.update("frontcraft-content-hash-v1\n");
+    hash.update(`url-descriptor\0${target}\0`);
+    return {
+      contentHash: hash.digest("hex"),
+      contentHashScope:
+        `URL descriptor only — main document fetch failed (${err.message}); ` +
+        "hash proves the target string, not its content",
+    };
+  }
+}
+
+// ---------------------------------------------------------------------
 // Check bookkeeping: evidence lines carry a level; a check's status
 // is the worst level it collected. PASS < WARN < FAIL.
 // ---------------------------------------------------------------------
@@ -886,6 +1173,180 @@ async function openPage(cdp, url, width, tag) {
   };
 }
 
+const KB_TAB_CAP = 80;
+const KB_TRIGGER_CAP = 3;
+
+async function pressKey(S, key, code, vk) {
+  const base = { key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk };
+  // Enter/Space need the text payload or Chromium does not run the
+  // button activation behaviour for the synthetic key event.
+  const text = key === "Enter" ? "\r" : key === " " ? " " : undefined;
+  await S("Input.dispatchKeyEvent", { type: "keyDown", ...base, ...(text ? { text } : {}) });
+  await S("Input.dispatchKeyEvent", { type: "keyUp", ...base });
+}
+
+// Keyboard traversal on a fresh page at the primary width: Tab walk
+// with visible-focus and obscured-focus evidence, then Escape on
+// identifiable overlay triggers. See the header method notes.
+async function runKeyboard(cdp, url, width, check, collectConsole) {
+  let page = await openPage(cdp, url, width, "keyboard");
+  try {
+    const prep = await evaluate(page.S, "window.__qa.kbPrepare()");
+    for (const el of prep.positiveTabindex) {
+      addEvidence(check, "warn",
+        `positive tabindex reorders the Tab sequence: ${el}`, width);
+    }
+    if (prep.candidates === 0) {
+      addEvidence(check, "warn",
+        "no keyboard-focusable elements found — Tab order and visible focus not tested", width);
+    } else {
+      const visited = [];
+      const flagged = new Set();
+      let firstKey = null;
+      let prevKey = null;
+      let repeats = 0;
+      let ending = "cap";
+      for (let step = 0; step < KB_TAB_CAP; step++) {
+        await pressKey(page.S, "Tab", "Tab", 9);
+        await sleep(40);
+        const state = await evaluate(page.S, "window.__qa.kbState()");
+        if (!state.active) { ending = "left-page"; break; }
+        if (firstKey === null) firstKey = state.key;
+        else if (state.key === firstKey) { ending = "cycle"; break; }
+        if (state.key === prevKey) {
+          repeats++;
+          if (state.isIframe) { ending = "iframe"; break; }
+          if (repeats >= 2) {
+            addEvidence(check, "fail",
+              `keyboard trap: Tab stays on ${state.active} (3 stops in a row)`, width);
+            ending = "trap";
+            break;
+          }
+          continue;
+        }
+        repeats = 0;
+        prevKey = state.key;
+        visited.push(state);
+        if (!flagged.has(state.key)) {
+          flagged.add(state.key);
+          if (state.visibleFocus === false) {
+            addEvidence(check, "fail",
+              `no visible focus on ${state.active} (${state.focusEvidence})`, width);
+          } else if (state.visibleFocus === null) {
+            addEvidence(check, "warn",
+              `visible focus unproven on ${state.active} (${state.focusEvidence})`, width);
+          }
+          if (state.obscured.level === "full") {
+            addEvidence(check, "fail",
+              `focus obscured by sticky chrome: ${state.active} under ${state.obscured.obscurer}`, width);
+          } else if (state.obscured.level === "partial") {
+            addEvidence(check, "warn",
+              `focus partly obscured by sticky chrome: ${state.active} under ${state.obscured.obscurer}`, width);
+          }
+          if (!state.inViewport) {
+            addEvidence(check, "warn",
+              `focused element outside the viewport after Tab: ${state.active}`, width);
+          }
+        }
+      }
+      const sequence = visited.slice(0, 12).map((v) => v.active).join(" → ");
+      addEvidence(check, "info",
+        `Tab walk: ${visited.length} stops visited (${prep.candidates} visible focusable candidates; a revealed skip link counts as a stop, not a candidate); ` +
+        (ending === "cycle" ? "focus cycled back to the first stop"
+          : ending === "left-page" ? "focus left the page after the last stop"
+          : ending === "trap" ? "walk stopped at the trap above"
+          : ending === "iframe" ? "walk stopped inside an iframe (its internal order is not visible here)"
+          : `walk hit the ${KB_TAB_CAP}-stop cap`) +
+        (sequence ? `; sequence: ${sequence}${visited.length > 12 ? " → …" : ""}` : ""), width);
+      const invisible = visited.filter((v) => v.visibleFocus === false).length;
+      if (visited.length > 0 && invisible === 0) {
+        addEvidence(check, "info",
+          `visible focus confirmed at ${visited.filter((v) => v.visibleFocus === true).length} of ${visited.length} stops`, width);
+      }
+      if (prep.hasNav && visited.length > 0 && !visited[0].isSkipLink) {
+        addEvidence(check, "warn",
+          `first Tab stop is ${visited[0].active}, not a skip link (page has navigation)`, width);
+      } else if (visited.length > 0 && visited[0].isSkipLink) {
+        addEvidence(check, "info", "skip link is the first Tab stop", width);
+      }
+    }
+
+    // Escape behaviour: an overlay already open on load first, then
+    // identifiable triggers (focus, Enter to open, Escape to close,
+    // focus must return to the trigger).
+    const initial = await evaluate(page.S, "window.__qa.kbOverlayState()");
+    let escapeTested = false;
+    if (initial.openDialogs > 0 || initial.visibleOverlays > 0) {
+      escapeTested = true;
+      await pressKey(page.S, "Escape", "Escape", 27);
+      await sleep(250);
+      const after = await evaluate(page.S, "window.__qa.kbOverlayState()");
+      if (after.openDialogs === 0 && after.visibleOverlays === 0) {
+        addEvidence(check, "info",
+          "Escape closed the overlay that was open on load", width);
+      } else {
+        addEvidence(check, "fail",
+          "Escape did not close the overlay that was open on load", width);
+        await page.navigate(url);
+      }
+    }
+    let triggers = await evaluate(page.S, "window.__qa.kbTriggers()");
+    if (triggers.length === 0 && !escapeTested) {
+      addEvidence(check, "warn",
+        "Escape N/A: no dialog/menu triggers identifiable (aria-haspopup/aria-expanded/aria-controls) and no overlay open on load — not tested", width);
+    }
+    for (const trigger of triggers.slice(0, KB_TRIGGER_CAP)) {
+      escapeTested = true;
+      const before = await evaluate(page.S, "window.__qa.kbOverlayState()");
+      const focused = await evaluate(page.S, `window.__qa.kbFocusTrigger(${trigger.id})`);
+      if (!focused) {
+        addEvidence(check, "warn",
+          `could not focus overlay trigger ${trigger.el}; Escape not tested on it`, width);
+        continue;
+      }
+      await pressKey(page.S, "Enter", "Enter", 13);
+      await sleep(300);
+      const opened = await evaluate(page.S, "window.__qa.kbOverlayState()");
+      const didOpen = opened.openDialogs > before.openDialogs ||
+        opened.visibleOverlays > before.visibleOverlays ||
+        opened.expandedTrue > before.expandedTrue;
+      if (!didOpen) {
+        addEvidence(check, "warn",
+          `Enter on ${trigger.el} opened no observable overlay — Escape not tested on it`, width);
+        continue;
+      }
+      await pressKey(page.S, "Escape", "Escape", 27);
+      await sleep(250);
+      const after = await evaluate(page.S, "window.__qa.kbOverlayState()");
+      const closed = after.openDialogs <= before.openDialogs &&
+        after.visibleOverlays <= before.visibleOverlays &&
+        after.expandedTrue <= before.expandedTrue;
+      const focusBack = await evaluate(page.S, `window.__qa.kbActiveIsTrigger(${trigger.id})`);
+      if (!closed) {
+        addEvidence(check, trigger.kind === "overlay" ? "fail" : "warn",
+          trigger.kind === "overlay"
+            ? `Escape did not close the overlay opened by ${trigger.el}`
+            : `Escape did not close the disclosure opened by ${trigger.el} (recommended, not required for a disclosure)`, width);
+        await page.navigate(url);
+        triggers = await evaluate(page.S, "window.__qa.kbTriggers()");
+      } else if (!focusBack) {
+        addEvidence(check, "warn",
+          `Escape closed the overlay from ${trigger.el} but focus did not return to the trigger`, width);
+      } else {
+        addEvidence(check, "info",
+          `Escape closed the overlay from ${trigger.el} and focus returned to the trigger`, width);
+      }
+    }
+    if (triggers.length > KB_TRIGGER_CAP) {
+      addEvidence(check, "info",
+        `Escape tested on first ${KB_TRIGGER_CAP} of ${triggers.length} overlay triggers (cap)`, width);
+    }
+  } finally {
+    collectConsole(page);
+    await page.close();
+  }
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   let server = null;
@@ -897,6 +1358,7 @@ async function main() {
   }
   const outDir = path.resolve(opts.out);
   fs.mkdirSync(outDir, { recursive: true });
+  const { contentHash, contentHashScope } = await hashTarget(opts.target);
 
   const checks = {
     screenshots: makeCheck("screenshots", "Screenshots"),
@@ -907,6 +1369,7 @@ async function main() {
     forms: makeCheck("forms", "Form smoke"),
     contrast: makeCheck("contrast", "Contrast sampling"),
     tap: makeCheck("tap-targets", "Tap targets"),
+    keyboard: makeCheck("keyboard", "Keyboard traversal"),
   };
   const screenshots = [];
   const consoleSeen = new Map(); // dedupe identical errors across widths
@@ -1135,6 +1598,9 @@ async function main() {
       collectConsole(page);
       await page.close();
     }
+
+    // 9. Keyboard traversal on a fresh page at the primary width.
+    await runKeyboard(cdp, url, primaryWidth, checks.keyboard, collectConsole);
   } finally {
     ws.close(); proc.kill();
     if (server) server.close();
@@ -1152,8 +1618,12 @@ async function main() {
   const checkList = Object.values(checks);
   const failCount = checkList.filter((c) => c.status === "FAIL").length;
   const warnCount = checkList.filter((c) => c.status === "WARN").length;
+  const generatedAt = new Date().toISOString();
   const report = {
-    timestamp: new Date().toISOString(),
+    generatedAt,
+    timestamp: generatedAt,
+    contentHash,
+    contentHashScope,
     target: opts.target, url, widths: opts.widths, reportDir: outDir,
     screenshots, checks: checkList,
     verdict: failCount ? "FAIL" : "PASS",
@@ -1164,7 +1634,7 @@ async function main() {
     console.log(JSON.stringify(report, null, 2));
   } else {
     console.log(`qa: ${opts.target}`);
-    console.log(`  time: ${report.timestamp}`);
+    console.log(`  time: ${report.timestamp}  content hash: ${contentHash.slice(0, 12)}… (${contentHashScope})`);
     console.log(`  url: ${url}  widths: ${opts.widths.join(", ")}px  report dir: ${outDir}`);
     for (const check of checkList) {
       const counts = { fail: 0, warn: 0, info: 0 };

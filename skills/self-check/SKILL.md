@@ -7,15 +7,16 @@ description: "Use at the end of every build, before claiming done — the handov
 
 The handover gate. Run every check, in order, before claiming a page is done. A check is PASS or FAIL — no partial passes. Max 3 fix rounds (one round = run all 16, fix every failure, re-run from check 1); after round 3, stop and report the failing checks.
 
-## Executors — run these first, paste the verdicts
+## Executors — run these first, paste the verdict
 
 ```bash
 node scripts/check.mjs <project-dir>   # source rules (checks 2,3,6,7,8,15)
-node scripts/qa.mjs <dist-dir>         # browser QA (checks 4,9,12 in part)
+node scripts/qa.mjs <dist-dir>         # browser QA (checks 4,9,10,12 in part)
 node scripts/perf.mjs <dist-dir>       # check 13 budgets
+node scripts/verdict.mjs <project-dir> <dist-dir>   # check 16, computed
 ```
 
-Paste each verdict block into the handover (check 16) — a verdict that cannot be pasted was not run. Executors detect errors; they do not judge whether the page is good. That stays with the manual items below and looking at the qa.mjs screenshots. Where an executor and a rule disagree, the rule text wins and the executor is wrong.
+verdict.mjs runs the three executors (or reads saved `--check-json` / `--qa-json` / `--perf-json`), validates each report's timestamp and content hash against the directories named, and computes the check-16 block mechanically: machine FAILs fail it, manual remainders hold it at INCOMPLETE until attested with `--manual-pass <n,...>` (recorded as attested, never machine-verified), `--manual-fail` and `--na "<n>:<reason>"` record the other outcomes. Paste its block verbatim — a verdict that cannot be pasted was not run, and a conclusion typed by hand is not a verdict. Executors detect errors; they do not judge whether the page is good. That stays with the manual items below and looking at the qa.mjs screenshots. Where an executor and a rule disagree, the rule text wins and the executor is wrong.
 
 ## Check 1 — Build + typecheck green · auto
 
@@ -53,9 +54,9 @@ Machine subset in check.mjs. Manual remainder, judged on the page: gradient wash
 
 qa.mjs screenshots all four widths and machine-checks overflow (offenders named), console/network errors, dead controls, forms, contrast, tap targets. Then look at each screenshot: 1440 content column and hero; 1024 sidebar/two-column squeeze; 768 table scroll and nav; 390 overflow, clipping, heading ≤36px. Tap targets at 390: <24px FAIL, <44px WARN passing only with a padded hit area recorded in the verdict; inline paragraph links exempt. Container-query components also pass the multi-slot test (~18/28/42rem slots at one viewport; narrow slot at 320px + 200% zoom, no horizontal scroll).
 
-## Check 10 — Keyboard walk · manual
+## Check 10 — Keyboard walk · semi-auto (qa.mjs + manual)
 
-Tab through the page: order follows visual order; focus ring visible at every step (2px, 2px offset); Escape closes dialogs and returns focus to the trigger; menus/selects arrow-navigable; skip link is the first Tab stop on pages with navigation; no traps outside dialogs. One failure is a FAIL.
+qa.mjs sends real Tab key events and machine-checks: stop sequence (capped, ends on cycle or focus leaving the page), visible focus at every stop (style delta against the unfocused baseline; no delta is a FAIL), focus obscured by sticky chrome, positive tabindex, skip link first on pages with navigation, traps (Tab stuck on one stop), and Escape on identifiable overlay triggers — a dialog/menu Escape does not close is a FAIL, focus must return to the trigger, a plain disclosure staying open is a WARN, and no identifiable trigger is WARN (N/A), never a pass. Manual remainder, attested in verdict.mjs: order follows visual order; ring is 2px with 2px offset and 3:1 against adjacent colours; menus/selects arrow-navigable; skip link lands somewhere useful; complex widgets trap only inside dialogs. One failure is a FAIL.
 
 ## Check 11 — Charts, numbers & KPI context · manual
 
@@ -63,7 +64,7 @@ Main trend chart is line/area (1.5–2px stroke, ≤12% fill); bars only categor
 
 ## Check 12 — Accessibility (WCAG 2.2) · semi-auto (qa.mjs + manual)
 
-Hit areas ≥24×24px (2.5.8; aim 44 touch / 40 desktop); focus ring 3:1 against adjacent colours (1.4.11), never fully hidden behind sticky chrome (2.4.11); submit not pre-disabled; `role="status"` non-urgent, `role="alert"` urgent untied errors only; polite live region rendered empty first; every drag has a single-pointer alternative (2.5.7); motion over 5s has a pause control (2.2.2); 0 `maximum-scale=1` / `user-scalable=no`; 200% resize and 320px reflow with no horizontal scroll. Findings cite criterion numbers.
+Hit areas ≥24×24px (2.5.8; aim 44 touch / 40 desktop); focus ring 3:1 against adjacent colours (1.4.11), never fully hidden behind sticky chrome (2.4.11) — qa.mjs keyboard traversal machine-checks visible and obscured focus, the 3:1 ring ratio stays manual; submit not pre-disabled; `role="status"` non-urgent, `role="alert"` urgent untied errors only; polite live region rendered empty first; every drag has a single-pointer alternative (2.5.7); motion over 5s has a pause control (2.2.2); 0 `maximum-scale=1` / `user-scalable=no`; 200% resize and 320px reflow with no horizontal scroll. Findings cite criterion numbers.
 
 ## Check 13 — Performance budgets · auto (perf.mjs)
 
@@ -81,17 +82,14 @@ HIGH on sight, exempt from the 15-finding cap, never averaged down: control with
 
 0 ban words, stock lines, default-cast/company names, process talk (check.mjs lists, verbatim from `rules/copy.md`). Manual: device counts at/under C07 budgets (over = WARN with reason, ≥2×budget+1 = FAIL), h1 names the category in 2–8 words, ≤10 distinct button labels, main action identical everywhere and ≤2 per screen, copyright year current. Four manual checks from copy.md C14: rival's name, sameness across pages, read-aloud, over-correction. Review note carries the voice card in one line and every assumed price or hour.
 
-## Check 16 — Handover verdict · manual assembly
+## Check 16 — Handover verdict · mechanical (verdict.mjs)
 
-Paste this, filled in. PASS only if checks 1–15 all PASS (or N/A with a stated reason). FAIL after round 3: stop, report, do not start a fourth round.
+Run verdict.mjs with the manual outcomes attested and paste its block verbatim. The conclusion is computed: PASS only if checks 1–15 all PASS (or N/A with a stated reason), FAIL on any machine or manual FAIL, INCOMPLETE while a manual remainder, a WARN candidate, or a hash/timestamp integrity problem is unresolved — INCOMPLETE is not a pass and is never rounded up by hand. FAIL after round 3: stop, report, do not start a fourth round.
 
-```
-HANDOVER VERDICT — <page> — <date> · Fix rounds: <n>/3
-1 Build+typecheck · 2 No TODO/filler · 3 No fabricated content · 4 Contrast (ratios listed) ·
-5 Primitives · 6 Motion budgets · 7 Arbitrary ≤3 · 8 Anti-slop spot-checks · 9 Render 4 widths
-(qa verdict + screenshots looked at) · 10 Keyboard walk · 11 Charts/KPI · 12 Accessibility ·
-13 Performance (WARNs listed) · 14 Gate mechanism (waivers listed) · 15 Copy-lint
-Each line: PASS / FAIL + one-line evidence.
-Executor verdicts pasted verbatim: check.mjs / qa.mjs / perf.mjs
-VERDICT: PASS / FAIL
+```bash
+node scripts/verdict.mjs <project-dir> <dist-dir> \
+  --rounds <n> --manual-pass <n,...> [--manual-fail <n,...>] [--na "<n>:<reason>"]
+# emits: executor lines with content hashes + timestamps, integrity line,
+# one line per check 1–15 (PASS / FAIL / PENDING / N/A + evidence),
+# and the computed VERDICT line. Exit 0 PASS, 1 FAIL, 3 INCOMPLETE.
 ```
