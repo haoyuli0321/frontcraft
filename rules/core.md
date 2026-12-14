@@ -1,18 +1,17 @@
 # frontcraft core — the always-loaded kernel
 
-The whole mandatory pre-read, with `AGENTS.md`, one preset file, and
-one scenario skill. Everything else in `rules/` and `patterns/` is
-reference — read it when a trigger below fires. Bans are one line
-each here; full text with replacements is `rules/anti-slop.md`, and
-`scripts/check.mjs` enforces the machine-checkable subset.
+The whole mandatory pre-read, with `AGENTS.md`, one preset, one
+scenario skill. Everything else is reference — read it when a
+trigger below fires. Bans are one line each; full text
+`rules/anti-slop.md`; `scripts/check.mjs` enforces the subset.
 
 ## Build order (do not reorder)
 
 1. Pick exactly one preset (below); record it in the plan and token
    header. Read only that preset's file.
 2. Write the token file before any component.
-3. Load exactly one scenario skill. Copy pattern Good forms; do not
-   invent a layout a pattern covers.
+3. Load one scenario skill. Copy pattern Good forms; do not invent
+   a layout a pattern covers.
 4. Build, then type-check. Both green.
 5. Run the self-check gate (below). Max 3 fix rounds; a failing
    page is not done, however good it looks.
@@ -93,7 +92,8 @@ each here; full text with replacements is `rules/anti-slop.md`, and
   viewport, 0 on dense screens, `.glass-*` token classes only.
 - S25 Copy discipline: 0 ban words, stock lines, cast names,
   process talk. H1 names the category (2–8 words); buttons verb +
-  object from the allowlist. Full spec `rules/copy.md`.
+  object from the allowlist. Full spec `rules/copy.md`; CJK
+  `rules/cjk.md`.
 - S26 Honest diagrams: ≤9 nodes, ≤12 arrows, shared scales,
   waterfall reconciles exactly. Full spec `patterns/diagrams.md`.
 - S27 Merged into S04 (section openings).
@@ -112,7 +112,7 @@ each here; full text with replacements is `rules/anti-slop.md`, and
 ## Pick one preset (P0)
 
 Bans alone converge on a bare white page with a blue button. No two
-categories ship the same canvas, primary, radius, type treatment.
+categories share canvas, primary, radius, type treatment.
 
 - SaaS console / dashboard / admin → `rules/presets/precision-saas.md`
 - Brand / editorial landing, food & drink → `rules/presets/editorial-warm.md`
@@ -137,18 +137,17 @@ P0 test: `rules/aesthetic-presets.md`.
 ## The gate (executors first, judgement second)
 
 ```bash
-node scripts/check.mjs <project-dir>   # source rules, 34 checks
+node scripts/check.mjs <project-dir>   # source rules, 38 checks
 node scripts/qa.mjs <dist-dir>         # browser QA, 4 widths
 node scripts/perf.mjs <dist-dir>       # performance budgets
 ```
 
 Fix every FAIL, re-run, max 3 rounds. Then finish
 `skills/self-check/SKILL.md` (16 checks; executors cover the machine
-parts, you cover keyboard walk, chart honesty, copy devices, and
-looking at the screenshots). Paste each verdict block into the
-handover — a verdict that cannot be pasted was not run. PASS only
-when checks 1–15 pass. Executors detect errors; they do not score
-whether the page is good.
+parts, you cover keyboard, chart honesty, copy, screenshots). Paste
+each verdict block into the handover — a verdict that cannot be
+pasted was not run. PASS only when checks 1–15 pass. Executors
+detect errors; they do not score whether the page is good.
 
 ## Read on demand (L2 triggers)
 
@@ -159,4 +158,6 @@ whether the page is good.
 - `rules/primitives.md` — before any dialog, menu, select,
   tooltip, or popover. Never hand-roll an overlay.
 - `rules/copy.md` — before writing page copy.
+- `rules/cjk.md` — before any zh/ja/ko page; overrides Latin
+  type and copy values.
 - `patterns/<name>.md` — building that component/section type.

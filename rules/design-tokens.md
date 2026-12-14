@@ -121,6 +121,13 @@ module.exports = {
 
 ## 2. Type ramp
 
+CJK text (Chinese, Japanese, Korean) keeps this ramp's sizes and
+overrides its Latin values: line length, line-height, tracking,
+label weight, font stacks, and the loading budget are in
+`rules/cjk.md` K02–K06. Read it before setting tokens for a CJK
+page. In particular, S09 display tracking and the 45–75ch body
+measure below do not apply to CJK text.
+
 ### 2.1 The ramp (9 steps maximum, no size off the ramp)
 
 | Step | Size | Line-height | Tracking | Tailwind class | Use |
@@ -293,6 +300,10 @@ never `font-synthesis: none` on body or interface text.
   body, mono (§2.1); a single-family preset loads 2. The budget counts
   loaded webfont families, not fallback names, and self-check Check 13
   fails above 3. A fourth family for one heading fails the budget.
+  CJK exception (`rules/cjk.md` K06): a CJK system stack counts as 0
+  loaded families; a CJK webfont is display-only, subset to the
+  page's glyphs at ≤ 120 KB per weight, or unicode-range sliced with
+  the file-count exception recorded in the token header.
 
 #### 2.4.1 Assertions
 

@@ -126,6 +126,43 @@ Overlays (dialog/menu/select/tooltip/popover) compose Radix or Base
 UI primitives — never hand-rolled, never duplicate role/aria-modal.
 No outline:none without a visible :focus-visible ring (2px, offset 2).
 
+## CJK pages (Chinese / Japanese / Korean)
+
+These values override the Latin ones above for CJK text.
+`<html lang="zh-CN">` (or zh-TW/zh-HK/ja/ko). Body measure 30–40
+characters, `max-width: 35em` (never `ch`); line-height body
+1.65–1.8, headings 1.3–1.45, display 1.25–1.35, never
+leading-none. Tracking never negative on CJK: body/headings 0,
+labels 0 to +0.05em, one spaced label above a heading max.
+Punctuation full-width in CJK sentences （，。；：？！、（）《》「」“”——……),
+half-width in Latin runs; no space after full-width punctuation;
+one thin gap between CJK and Latin/numbers (`text-autospace:
+ideograph-alpha ideograph-numeric` or one typed space, never
+both); 3个 / 299元 / 38% take no gap, 50 kg takes one.
+Fonts system-first: Latin family, then PingFang SC / Microsoft
+YaHei (zh-CN), PingFang TC / Microsoft JhengHei (zh-TW),
+Hiragino Sans / Yu Gothic (ja), Apple SD Gothic Neo / Malgun
+Gothic (ko). Weights 400/600 (500 smears on Windows system
+fonts). No CJK webfont for body text; a display face only,
+subset to the page's glyphs, ≤120KB per weight, font-display:
+swap. Numerals Arabic for data, 万/亿 in prose (1.2万人）,
+separators in tables (12,480), dates 2026年12月13日， no
+full-width digits. Enter handlers check `isComposing` — IME
+Enter confirms a candidate, it does not submit.
+Chinese copy: 0 of these 39 terms — 赋能、一站式、极致、重新定义、生态闭环、颠覆、引领、匠心、沉浸式、全场景、多维度、抓手、打法、组合拳、护城河、颗粒度、流量池、品效合一、降本增效、重磅、震撼、惊艳、破圈、种草、保姆级、干货、未来已来、开启新篇章、砥砺前行、不忘初心、臻选、尊享、卓越、非凡、黑科技、神器、遥遥领先、yyds、绝绝子.
+WARN terms, keep only the plain meaning: 打造、助力、闭环、调性、对齐、触达、场景化、智能化、数字化、全链路、私域、心智、天花板、旗舰、标杆、奢华、高级感、氛围感、仪式感、松弛感、宝藏、颜值、丝滑.
+Stock lines banned: 不仅…更…、无论你是…还是…、告别…拥抱…、为…而生、在…的今天、随着…的发展、…的不二之选、您身边的…专家、专注…只为…、触手可及、一键搞定、开启…新时代、值得信赖、全新升级.
+Buttons verb + object, 2–6 characters （查看价格、开始试用）;
+never 了解更多、查看更多、点击这里、立即体验、探索、更多.
+Budgets in characters: h1 6–16字 naming the category, hero
+sub-line 20–45字， section heading 4–12字 with a noun (no
+four-character slogans like 智享未来）, card body ≤40字， nav
+2–4字， page ~800字. No translated syntax: 致力于、被…所…、通过…来…、进行优化、一个解决方案.
+Japanese/Korean have their own tells, not the Chinese list:
+ja 革新的・次世代・シームレス・ワンストップ banned, one register
+（です・ます or である), 詳しく見る banned; ko 혁신적인・차세대・원스톱・완벽한
+banned, one speech level, 자세히 보기 banned.
+
 ## Self-check before claiming done
 
 Build + typecheck exit 0. Zero TODO/lorem/href="#"/empty handlers.
@@ -138,5 +175,6 @@ Tab order = visual order, focus always visible, Escape closes dialogs
 and returns focus, skip link first on pages with nav. Charts: main
 trend line/area, KPIs carry trend context, numbers via one
 Intl.NumberFormat ($1,907.00). Copy: 0 ban words, h1 names category,
-buttons verb + object. Report PASS/FAIL per item; one FAIL = not
+buttons verb + object; CJK pages 0 tier-1 terms, character budgets.
+Report PASS/FAIL per item; one FAIL = not
 done. Fix and re-check, max 3 rounds, then report what still fails.

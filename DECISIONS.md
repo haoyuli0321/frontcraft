@@ -193,7 +193,7 @@ asset extraction with byte verification), and anti-slop rule S23
 **Source.** Method adapted from
 [JCodesMore/ai-website-cloner-template](https://github.com/JCodesMore/ai-website-cloner-template)
 (MIT, Copyright (c) 2025 JCodesMore), studied 2026-12-05 in a separate
-research directory (`~/workspace/research/ai-website-cloner-template`,
+research directory (a local research clone,
 never merged into this repo). Rewritten in frontcraft's own system —
 tokens, anti-slop rules, self-check gate — not copied. The source's
 value is method, not tooling: its `scripts/` directory is empty and
@@ -237,7 +237,7 @@ light) in the example's token file.
 **Source.** Material values adapted from
 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)
 (MIT, 1,391 stars, studied 2026-12-06 in a separate research directory
-(`~/workspace/research/liquid-glass`, never merged into this repo):
+(a local research clone, never merged into this repo):
 its WebGL refraction engine constants (press-light values, spring
 values, card frost/tint numbers), its per-component "use it for /
 not for" boundaries, and its layout rules (one height per row,
@@ -296,12 +296,12 @@ style discovery, 12 presets, the 34-template index schema,
 animation mapping, PPT extraction, the image pipeline, and the
 inline-editing hover lesson: adapted from Frontend Slides (MIT,
 33,905 stars), studied 2026-12-06 in a separate research directory
-(`~/workspace/research/frontend-slides`, never merged into this
+(a local research clone, never merged into this
 repo). 15 deck structures, emotion arcs, Duarte Sparkline, 25
 layouts, copywriting formulas, and the formula-to-slide mapping:
 adapted from the UI/UX Pro Max slides skill (MIT, 159,755 stars),
 studied 2026-12-06 in a separate research directory
-(`~/workspace/research/ui-ux-pro-max-skill`, never merged into this
+(a local research clone, never merged into this
 repo). Both rewritten in frontcraft's own system — tokens,
 anti-slop rules, self-check gate — not copied. The licences are
 recorded here per D11.
@@ -375,13 +375,13 @@ dealt moment, never both (M4 itself is unchanged).
 
 **Source.** Method and numbers adapted from three MIT sources, each
 studied in a separate research directory, never merged into this repo:
-Scroll World (MIT, 11,638 stars, studied 2026-12-06 in
-`~/workspace/research/scroll-world`) for the scrub engine, seam
+Scroll World (MIT, 11,638 stars, studied 2026-12-06 in a
+local research clone) for the scrub engine, seam
 method, camera grammar, hardening checklist, encoding parameters, and
 QA method; Hallmark scroll-choreography (MIT, 67,640 stars, studied
-2026-12-06 in `~/workspace/research/hallmark`) for the four CSS
+2026-12-06 in a local research clone) for the four CSS
 recipes; Taste Skill moments, scenes, and effects-usage (MIT, 126,281
-stars, studied 2026-12-06 in `~/workspace/research/taste-skill`) for
+stars, studied 2026-12-06 in a local research clone) for
 the dealt-moment budget, the still rule, and the big-scene relation.
 Rewritten in frontcraft's own system — tokens, anti-slop rules,
 self-check gate — not copied. The licences are recorded here per D11.
@@ -395,13 +395,13 @@ crossfade 0.12 (0.08 in architecture A), rAF smoothing 0.18, seek
 thresholds 0.02 / 0.008, 5–7 beats, one narrative per page. Those
 numbers become the pattern file and S28, so a scroll narrative is
 checkable like every other rule. The DOM example proves the contract
-holds without a video file, which matters because generated video is
-not available on this account's region.
+holds without a video file, which matters where generated video is
+unavailable.
 
 **Deliberately not taken.** The Scroll World paid video-generation
 pipeline (paid clip generation, its cost model, its model list) is not
 taken: frontcraft is a zero-cost design system, and the pipeline
-cannot run on this account's region in any case. Architecture B's
+depends on generated video, which is unavailable in any case. Architecture B's
 per-seam reversal is not taken as a default: it is allowed only for a
 diorama / miniature-model perspective, never for a realistic scene.
 Background-removal tooling is not copied; a page that needs a cut-out
@@ -503,7 +503,8 @@ Sankey, dumbbell). No CLI or validator script; no Mermaid import
 extractor; no Archify CLI, finalize pipeline, JSON schema, code
 analysis, PR review, or brand-marks. The sources' visual skins are
 not taken (Diagram Design's Instrument Serif / Geist / focus orange
-`#bf4520` conflicts with the three frontcraft presets; Archify's
+`#bf4520` conflicts with the three frontcraft presets that
+  existed at the time (seven now, one file each — D34); Archify's
 all-JetBrains-Mono skin on a `#020617` canvas is not taken — only
 its structure and numbers). No terminal/sketchy variants. The pie /
 donut / gauge allowance in Pro Max (≤ 5 categories) is not taken:
@@ -638,8 +639,10 @@ rules (`rules/design-tokens.md` §2.3: line-height by role, tracking
 by size, wrap and trim rules, the iOS 16px input fixes), a dark-mode
 derivation table (`rules/design-tokens.md` §4.3: per-token derivation
 from light values), ground-token values in the three aesthetic
-presets (`rules/aesthetic-presets.md` §1–§3: main / alt / dark
-grounds and the brand band), and two pattern files —
+presets that existed then (`rules/aesthetic-presets.md` §1–§3 at
+the time: main / alt / dark grounds and the brand band; the chooser
+now covers seven presets, one file each under `rules/presets/` —
+D34), and two pattern files —
 `patterns/surface-polish.md` (concentric radius, the three-layer
 light shadow recipe and the dark ring-only recipe, the transparent
 border under every ring, image outlines, icon stroke by text
@@ -819,7 +822,9 @@ source scale and need a justified arbitrary value to use. No theme
 file, script, demo, or fragment is copied; no file in the research
 directories is modified. The job anatomy stands at 10 jobs (the source
 anatomy lists 10, not 9 as first recorded). The two pilot
-presets (§6 Paper Desk, §7 Type Specimen) are contents only: their
+presets (§6 Paper Desk, §7 Type Specimen in the single-file
+layout of the time; now `rules/presets/paper-desk.md` and
+`rules/presets/type-specimen.md`) are contents only: their
 token values are assigned at first use from the ramp method (§4.5),
 not invented up front.
 
@@ -977,9 +982,11 @@ page carries one site's values, not a documented system).
 verified free-commercial table, the Fontshare CSS API loading
 recipe, the Font Loading API verification), new rule S30 (every
 `--font-*` token names its source and licence), `rules/design-tokens.md`
-§2.4 (font sourcing), complete `rules/aesthetic-presets.md` §7
-Type Specimen with its assigned trio — display Gambetta, body
-General Sans, mono JetBrains Mono — and add the runnable specimen
+§2.4 (font sourcing), complete the Type Specimen preset
+(`rules/aesthetic-presets.md` §7 at the time; now
+`rules/presets/type-specimen.md`) with its assigned trio — display
+Gambetta, body General Sans, mono JetBrains Mono — and add the
+runnable specimen
 `examples/type-specimen/`, which reports the load status of all
 eleven faces from `document.fonts.check` after
 `document.fonts.ready`.
@@ -1024,7 +1031,8 @@ uses.
 **Constraint.** A family outside the §3 table is unverified, not
 banned: to use one, check its licence at the source and record it
 the same way. "Free" in a search result is not a licence. The
-specimen page is the first use of §7, so the preset graduates
+specimen page is the first use of that preset (§7 at the time), so
+it graduates
 from pilot with its values assigned; its checklist now requires
 all three faces named with roles, sources, and licences.
 
@@ -1072,8 +1080,8 @@ what the result must satisfy once it exists. The MotionSites MCP
 and the Studio product are not taken (see below). A scroll
 narrative and a motion hero never share a page: each claims the
 page's one hero effect. The demo proves the contract with a
-procedural canvas scene, not a video file — no generated video is
-available on this account's region, and a stock clip would be
+procedural canvas scene, not a video file — generated video is
+unavailable, and a stock clip would be
 someone else's footage — and the check record states what the
 canvas does not prove (real video compression, a video file's
 transfer size).
@@ -1559,6 +1567,35 @@ where they disagree, the rule file wins and core.md is fixed.
 and llms-lite.txt and the preset file count, so the kernel cannot
 drift from the rules it summarises.
 
+## D35 — Verifiable verdicts, CJK rules, CI, and repo slimming
+
+**Decision.** The executors now emit timestamped, content-hashed
+JSON, and `scripts/verdict.mjs` assembles the self-check verdict
+mechanically from that evidence: machine failures fail the gate,
+manual items stay pending until attested, and no conclusion is
+hand-written. `scripts/qa.mjs` gains CDP keyboard traversal (tab
+order, visible focus, Escape on overlays). Fixture tests cover
+every registered source rule, the browser checks, and verdict
+aggregation; CI runs documentation checks, tests, and repo
+verification on push and pull requests. `rules/cjk.md` (K01–K12)
+adds Chinese/Japanese/Korean typography and copy discipline,
+including Chinese ban lists enforced by `scripts/check.mjs`
+(registry 34 → 38 checks). Duplicate screenshots were removed and
+large preview PNGs converted to WebP, cutting the repository from
+about 27 MB to about 20 MB excluding dependencies and git data.
+
+**Reason.** A pasted verdict that cannot be tied to the checked
+source and build is still self-report. Hashes, timestamps, tests,
+and CI make the gate evidence reproducible; CJK pages need their
+own measure, leading, tracking, font, and copy values rather than
+Latin defaults; duplicate and oversized screenshots tax every
+clone without adding evidence.
+
+**Deliberately not taken.** A visual quality score inside the
+executors (error detection is not design judgment), generated
+single-source indexes, config tiers, and hosted galleries. Those
+remain separate decisions if the project grows into them.
+
 ## Directory structure
 
 ```
@@ -1568,6 +1605,7 @@ frontcraft/
 ├── DECISIONS.md               # this file
 ├── LICENSE                    # MIT
 ├── README.md                  # project overview, usage, examples
+├── CHANGELOG.md               # release notes (v0.1.0, untagged)
 ├── llms.txt                   # full condensed rulebook (long-context agents)
 ├── llms-lite.txt              # D34 — self-contained lite rulebook for web chat
 ├── previews/                  # example + A/B screenshots
@@ -1585,6 +1623,7 @@ frontcraft/
 │   ├── aesthetic-presets.md   # preset chooser: P0 + category map (D17, D22, D34)
 │   ├── presets/               # D34 — one file per preset, read only the chosen one
 │   ├── copy.md                # copy system C01–C14 (D20)
+│   ├── cjk.md                 # CJK type + copy K01–K12 (D35)
 │   └── primitives.md          # Radix/Base UI composition + a11y lint rules
 ├── skills/
 │   ├── landing-page/
@@ -1645,10 +1684,13 @@ frontcraft/
 │   │   ├── podcast-dashboard-dark/  # Dark Technical arm of the podcast page
 │   │   └── shots/
 │   └── ab-shots/              # reviewer evidence, round 1 + re-run `r2-`
+├── tests/                    # executor fixture tests (D35)
+├── .github/workflows/        # CI: docs, tests, verify (D35)
 └── scripts/
     ├── verify.mjs             # repo-wide checks (no TODOs, no dead links)
-    ├── check.mjs              # D33 — source checker (34 rules, no deps)
+    ├── check.mjs              # D33 — source checker (38 rules, no deps)
     ├── check-docs.mjs         # frontmatter + stated-count consistency (verify check 6)
-    ├── qa.mjs                 # D33 — browser QA executor (CDP, no deps)
-    └── perf.mjs               # D32 — Check 13 measurement harness (CDP, no deps)
+    ├── qa.mjs                 # D33/D35 — browser QA + keyboard traversal (CDP, no deps)
+    ├── perf.mjs               # D32 — Check 13 measurement harness (CDP, no deps)
+    └── verdict.mjs            # D35 — mechanical verdict from executor evidence
 ```

@@ -69,6 +69,10 @@ recorded reason):**
 | SaaS console, dashboard, settings, admin, data product | [Precision SaaS](presets/precision-saas.md) | Density, borders as structure, 14 px product type |
 | Brand / consumer landing page, editorial / magazine page, food & drink, lifestyle | [Editorial Warm](presets/editorial-warm.md) | Display serif, warm surfaces, spec tables, photography |
 | Developer tool, CLI / API product, docs, code-first console (dark) | [Dark Technical](presets/dark-technical.md) | Dark surfaces, mono-forward type, restrained data colour |
+| Clean, grid-led product or institutional page; precision brand page | [Swiss Modern](presets/swiss-modern.md) | Pure white, pure black, one red signal, visible grid |
+| Literary / long-form editorial, publishing, essay, cultural page | [Paper & Ink](presets/paper-and-ink.md) | Warm cream paper, charcoal ink, one crimson accent, drop caps |
+| Stationery, paperwork, document- or form-led product | [Paper Desk](presets/paper-desk.md) (pilot) | Warm grey paper, one warm signal colour, grotesk sans |
+| Type-led brand or editorial page where typography is the visual | [Type Specimen](presets/type-specimen.md) | Large serif display, asymmetric spans, hairline rules |
 
 A page whose category is not in the table picks the nearest row and
 records why. A page that picks no row fails P0.

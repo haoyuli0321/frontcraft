@@ -22,6 +22,8 @@ Everything else is reference, read when its trigger fires — core.md
 lists the triggers. In short: `rules/primitives.md` before any
 dialog, menu, select, tooltip or popover (never hand-roll an
 overlay); `rules/copy.md` before writing page copy;
+`rules/cjk.md` before any zh/ja/ko page (it overrides Latin
+type/copy values);
 `rules/design-tokens.md` when setting up tokens or charts;
 `rules/anti-slop.md` full text when `scripts/check.mjs` flags a ban.
 Do not pre-read the big rule files in full; the executors enforce
@@ -66,8 +68,10 @@ build that component or section type, not before.
    (`skills/self-check/SKILL.md`): `node scripts/check.mjs <project-dir>`
    for the source rules, `node scripts/qa.mjs <dist-dir>` for browser QA
    (screenshots, overflow, console errors, dead controls, forms,
-   contrast, tap targets), `node scripts/perf.mjs <dist-dir>` for the
-   performance budgets. Paste each verdict block into the handover.
+   contrast, tap targets, keyboard traversal),
+   `node scripts/perf.mjs <dist-dir>` for the performance budgets,
+   then `node scripts/verdict.mjs <project-dir> <dist-dir>` to
+   assemble the mechanical handover verdict from executor evidence.
 4. Look at the qa.mjs screenshots at 1440 / 1024 / 768 / 390 px. Fix what
    you see. Maximum 3 fix rounds.
 5. Hand over only when every check passes. A page that fails a check is not

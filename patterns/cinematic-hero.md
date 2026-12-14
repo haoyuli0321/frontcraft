@@ -105,8 +105,7 @@ actually reads against.
 
 ## 3. The canvas stand-in
 
-A real looping video is a file the repo does not ship (no
-generated video is available on this account's region, and a
+A real looping video is a file the repo does not ship (generated video is unavailable in some regions, and a
 stock clip would be someone else's footage). The demo
 (`examples/cinematic-hero/`) proves the contract with a
 procedural canvas scene instead: layered waves drawn from sine

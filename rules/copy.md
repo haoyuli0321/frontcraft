@@ -8,6 +8,14 @@ filler copy, S20 bans fabricated testimonials — this file says what the
 words must do instead. Where this file and a scenario skill disagree on
 wording, this file wins on copy and the skill wins on layout.
 
+CJK exception: on a Chinese, Japanese, or Korean page, `rules/cjk.md`
+governs the copy. Its character budgets replace C01's word count and
+C06's word budgets, its verb list and banned labels replace C04's,
+and its ban lists and stock constructions replace C08's for CJK text
+(K10–K12). C02, C03, C05, C07, and C09–C14 apply unchanged. Read
+`rules/cjk.md` before writing CJK copy; do not translate the English
+lists.
+
 Conventions used in this file:
 
 - **Rule ID:** `C01`–`C13`. Cite the ID in review comments (for example,
@@ -1161,8 +1169,10 @@ list, in the same order, every time.
 
 **Replacement:** run in order:
 
-1. **Lint the countable tells.** Ban words (C08: 0 matches), stock
-   lines (C08: 0 matches), residue (C08: 0 matches), device counts
+1. **Lint the countable tells.** Ban words (C08: 0 matches; CJK
+   pages: `rules/cjk.md` K10 tier 1, 0 matches, tier 2 WARN each),
+   stock lines (C08: 0 matches; CJK: K10 constructions), residue
+   (C08: 0 matches), device counts
    (C07: over budget WARN, at or above the FAIL count FAIL), default
    cast and company names (C09: 0 matches), process talk (C09: 0
    matches), stale year (C09: the copyright year is the current year).
@@ -1214,3 +1224,4 @@ gate's own checks, its WARNs do not.
 - [ ] C12: every headline passes the three-question test; headline ≤ 7 words (h1: C01); section heads ≤ 6 words; paragraphs ≤ 2 short sentences; lists ≤ 4 items; tables ≤ 5 rows; missing facts are slots (≤ 2 per page) or cut; a form with no endpoint carries an empty `data-endpoint` and says plainly nothing was sent.
 - [ ] C13: address is street + district only; no phone unless the brief gives one; email behind a `.example` mailto, never printed; maps are OpenStreetMap search links, no iframe, no loaded map; each fact once; footer holds facts only; the coined name is searched and recorded in `names.json`.
 - [ ] C14: the lint ran in order; 0 FAILs; every WARN is fixed or recorded with a reason in the review note.
+- [ ] CJK pages: `rules/cjk.md` K10–K12 hold instead of C01/C04/C06/C08 counts and lists — 0 tier-1 terms, 0 stock constructions, buttons verb + object in 2–6 characters, character budgets met or WARN recorded.

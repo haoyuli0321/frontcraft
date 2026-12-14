@@ -360,8 +360,8 @@ uses.
 - **The paid video-generation pipeline.** The source engine's
   generation chain (paid clip generation, its cost model, its model
   list) is not part of this pattern. frontcraft is a zero-cost design
-  system, and generated video is not available on this account's
-  region in any case — a pipeline that cannot run here is not shipped
+  system, and generated video is not available in some
+  regions in any case — a pipeline that cannot run here is not shipped
   as a pattern.
 - **Per-seam reversal as a default.** Architecture B's reversal at
   every seam is allowed only under the diorama / miniature-model
