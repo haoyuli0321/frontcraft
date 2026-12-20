@@ -208,8 +208,24 @@ async function launchChrome(chrome) {
     }
     await new Promise((r) => setTimeout(r, 100));
   }
-  proc.kill();
+  await closeChrome(null, proc, userDataDir);
   throw new Error("Chromium did not start (no DevToolsActivePort)");
+}
+
+async function closeChrome(ws, proc, userDataDir) {
+  try { ws?.close(); } catch {}
+  if (proc && proc.exitCode === null && proc.signalCode === null) {
+    const exited = new Promise((res) => proc.once("exit", res));
+    proc.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 3000))]);
+    if (proc.exitCode === null && proc.signalCode === null) {
+      try { proc.kill("SIGKILL"); } catch {}
+      await Promise.race([exited, new Promise((r) => setTimeout(r, 1000))]);
+    }
+  }
+  try {
+    fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  } catch {}
 }
 
 class CDP {
@@ -452,9 +468,8 @@ async function main() {
       report.widths[width] = { runs, medians, rows, lcpEl: runs[0].lcpEl };
     }
   } finally {
-    ws.close(); proc.kill();
+    await closeChrome(ws, proc, userDataDir);
     if (server) server.close();
-    fs.rmSync(userDataDir, { recursive: true, force: true });
   }
   report.generatedAt = new Date().toISOString();
   report.verdict = anyFail ? "FAIL" : "PASS";
